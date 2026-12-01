@@ -297,7 +297,10 @@
       if (resizeFrame) return;
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
-        if (!destroyed) measure();
+        if (destroyed) return;
+        // Narrowing a desktop window to a phone layout hands back to the orb.
+        if (window.innerWidth < 900) { destroy(); return; }
+        measure();
       });
     });
     resizer.observe(stage);
