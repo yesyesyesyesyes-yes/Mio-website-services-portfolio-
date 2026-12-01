@@ -38,7 +38,15 @@
     });
 
     nav.addEventListener("click", event => {
-      if (event.target.closest("a")) closeMenu();
+      const link = event.target.closest("a[href^='#']");
+      if (!link) return;
+      closeMenu();
+      // Re-selecting the current view should return to the top instead of doing nothing.
+      const route = link.getAttribute("href").slice(1);
+      if (route === currentRoute) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
     });
 
     document.addEventListener("keydown", event => {
@@ -95,7 +103,20 @@
 
   window.addEventListener("hashchange", () => {
     const route = location.hash.slice(1);
+    // No hash means the home view, so browser back/forward can leave every route.
+    if (!route) {
+      if (currentRoute !== "home") renderRoute("home", true);
+      return;
+    }
     if (ROUTES.includes(route) && route !== currentRoute) renderRoute(route, true);
+  });
+
+  // The skip link must not replace the current route in the URL.
+  const skipLink = document.querySelector(".skip-link");
+  skipLink?.addEventListener("click", event => {
+    event.preventDefault();
+    main?.focus({ preventScroll: true });
+    main?.scrollIntoView({ block: "start" });
   });
 
   // A direct link to a route should render that route without an initial transition.
@@ -180,7 +201,12 @@
 
     const heading = document.createElement("h3");
     const link = document.createElement("a");
-    const safeUrl = new URL(repo.html_url);
+    let safeUrl;
+    try {
+      safeUrl = new URL(String(repo.html_url));
+    } catch (_) {
+      return null;
+    }
     if (safeUrl.protocol !== "https:" || safeUrl.hostname !== "github.com") return null;
     link.href = safeUrl.href;
     link.target = "_blank";
@@ -238,9 +264,8 @@
 
   repoMore?.addEventListener("click", loadRepositories);
   repoRetry?.addEventListener("click", () => {
-    if (repoList) repoList.replaceChildren();
-    page = 0;
-    loadedOnce = false;
+    // Keep repositories already on screen when only "Load more" failed.
+    if (page === 0 && repoList) repoList.replaceChildren();
     loadRepositories();
   });
 })();
