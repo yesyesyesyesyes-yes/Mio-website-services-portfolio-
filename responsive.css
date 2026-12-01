@@ -141,9 +141,9 @@
   .hero { padding-top: 64px; }
   .hero__lead,
   .page-hero__lead { font-size: 15px; }
-  .hero__meta { flex-wrap: wrap; font-size: 9px; }
+  .hero__meta { flex-wrap: wrap; font-size: 10px; }
   .hero-card__top,
-  .hero-card__bottom { padding-inline: 14px; font-size: 8px; }
+  .hero-card__bottom { padding-inline: 14px; font-size: 9px; }
 
   .section-heading--row { flex-direction: column; align-items: flex-start; }
   .about-main { padding: 25px; }
@@ -159,9 +159,9 @@
   .stepper__tab { min-height: 0; }
 
   .service-row { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 26px 0; }
-  .service-row h2 { font-size: 23px; }
-  .tag-row span { font-size: 8px; }
-  .project-card__meta { font-size: 8px; }
+  .service-row h3 { font-size: 23px; }
+  .tag-row span { font-size: 10px; }
+  .project-card__meta { font-size: 10px; }
 
   .contact-copy { padding: 22px 18px; }
   .form-card { padding: 20px 18px; }

@@ -35,7 +35,7 @@
   gap: 13px;
   margin-top: 35px;
   color: var(--quiet);
-  font: 10px/1.5 var(--font-mono);
+  font: 11px/1.5 var(--font-mono);
   letter-spacing: .12em;
 }
 .meta-divider { width: 22px; height: 1px; background: var(--line-strong); }
@@ -254,9 +254,67 @@
 .featured-project__art--board {
   background: radial-gradient(ellipse at 42% 0%, rgba(110, 140, 214, .22), transparent 62%), #101320;
 }
+/* Artwork labels and the browser mock inside the featured cards. Both classes
+   existed in the markup with no rule behind them, so the spans fell back to
+   16px body text and read as stray paragraphs in the middle of the art. */
+.art-label {
+  position: absolute;
+  top: 22px;
+  inset-inline-start: 22px;
+  color: var(--quiet);
+  font: 10px/1 var(--font-mono);
+  letter-spacing: .12em;
+}
+
+.art-caption {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  max-width: 62%;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.art-browser {
+  position: absolute;
+  top: 62px;
+  right: 26px;
+  width: min(72%, 290px);
+  padding: 10px 11px 12px;
+  border: 1px solid rgba(196, 181, 253, .22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .035);
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, .95);
+}
+.art-browser span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 3px;
+  border-radius: 50%;
+  background: rgba(196, 181, 253, .5);
+  vertical-align: middle;
+}
+.art-browser__line {
+  width: 58%;
+  height: 12px;
+  margin: 13px 0 8px;
+  border-radius: 3px;
+  background: rgba(244, 240, 255, .45);
+}
+.art-browser__block {
+  height: 62px;
+  border: 1px solid rgba(196, 181, 253, .16);
+  border-radius: 6px;
+  background: repeating-linear-gradient(180deg, rgba(196, 181, 253, .14) 0 6px, transparent 6px 15px);
+}
+
 .board-art {
   position: absolute;
-  inset: 58px 26px 22px;
+  inset: 58px 26px 76px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
@@ -287,7 +345,7 @@
   padding: 17px 22px;
   border-top: 1px solid var(--line);
 }
-.featured-project__info .mono-label { margin-bottom: 7px; font-size: 9px; }
+.featured-project__info .mono-label { margin-bottom: 7px; font-size: 10px; }
 .featured-project__info h3 { margin: 0; font-size: 17px; }
 
 .closing-band {
@@ -396,7 +454,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--quiet);
-  font: 9px var(--font-mono);
+  font: 10px var(--font-mono);
   letter-spacing: .09em;
 }
 
@@ -410,7 +468,7 @@
   border-bottom: 1px solid var(--line);
 }
 .skill-line__number { color: var(--accent-bright); font: 11px var(--font-mono); }
-.skill-line h2 { margin-bottom: 5px; font-size: 21px; letter-spacing: -.03em; }
+.skill-line h3 { margin-bottom: 5px; font-size: 21px; letter-spacing: -.03em; }
 .skill-line p { max-width: 690px; margin: 0; color: var(--muted); font-size: 13px; }
 .skill-level {
   justify-self: end;
@@ -418,7 +476,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: #a5a8b3;
-  font: 9px var(--font-mono);
+  font: 10px var(--font-mono);
   letter-spacing: .08em;
   text-align: center;
 }
@@ -481,7 +539,7 @@
   font: 9px var(--font-mono);
   letter-spacing: .11em;
 }
-.project-card__body h2 {
+.project-card__body h3 {
   margin-bottom: 10px;
   font-size: 23px;
   letter-spacing: -.035em;
@@ -868,12 +926,9 @@
   border-bottom: 1px solid var(--line);
 }
 .service-row__index { padding-top: 7px; color: var(--accent-bright); font: 12px var(--font-mono); }
-.service-row h2 { margin-bottom: 11px; font-size: clamp(23px, 3vw, 31px); }
+.service-row h3 { margin-bottom: 11px; font-size: clamp(23px, 3vw, 31px); }
 .service-row p { max-width: 690px; margin-bottom: 19px; color: var(--muted); font-size: 14px; }
 .service-row__symbol { padding-top: 4px; color: var(--accent-bright); }
-.service-row .service-includes { margin: -5px 0 19px; color: var(--body); font-size: 13px; }
-.service-row .service-includes strong { color: var(--accent-bright); font-weight: 600; }
-
 .deliverables {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -59,7 +59,10 @@
 [dir="rtl"] .project-card__meta,
 [dir="rtl"] .timeline__tag,
 [dir="rtl"] .skill-level,
-[dir="rtl"] .filter-chip__count {
+[dir="rtl"] .filter-chip__count,
+/* Without this, "01 / 12" is reordered to "12 / 01" by the bidi algorithm. */
+[dir="rtl"] .art-label,
+[dir="rtl"] .art-glyph {
   direction: ltr;
   unicode-bidi: isolate;
 }

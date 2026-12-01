@@ -25,7 +25,7 @@ export function initProjects() {
   // rebuilt after a language switch, or a Russian search would match nothing.
   function buildIndex() {
     for (const card of cards) {
-      const title = card.querySelector("h2")?.textContent || "";
+      const title = card.querySelector("h3, h2")?.textContent || "";
       const copy = card.querySelector(".project-card__body > p")?.textContent || "";
       card.dataset.index = `${title} ${copy} ${card.dataset.category || ""} ${card.dataset.tags || ""}`
         .toLowerCase();

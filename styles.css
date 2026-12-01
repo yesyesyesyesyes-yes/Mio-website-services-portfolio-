@@ -57,7 +57,6 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --spring: cubic-bezier(.22, 1, .36, 1);
   --fast: .18s;
-  --med: .28s;
 }
 
 * { box-sizing: border-box; }
@@ -296,7 +295,12 @@ h4 {
   flex-wrap: wrap;
   gap: 6px 18px;
 }
+/* min-height keeps the footer links at the 24px WCAG 2.5.8 target size; at
+   12px type they were only ~15px tall. */
 .footer-nav a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
   color: var(--muted);
   text-decoration: none;
   font-size: 12px;
@@ -306,6 +310,10 @@ h4 {
 /* A real button, not an anchor: it scrolls, so it must not write a hash into
    the URL or leave a history entry behind. */
 .footer-top {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 2px;
   border: 0;
   background: none;
@@ -323,7 +331,7 @@ h4 {
   gap: 20px;
   border-top: 1px solid rgba(255, 255, 255, .055);
   color: var(--quiet);
-  font: 9px var(--font-mono);
+  font: 10px var(--font-mono);
   letter-spacing: .1em;
 }
 

@@ -126,8 +126,6 @@ function initCursorRing() {
    first version moved 12px and the buttons felt loose. */
 function initMagneticControls() {
   document.querySelectorAll(".button, .details-toggle, .round-arrow").forEach(element => {
-    element.classList.add("magnetic");
-
     element.addEventListener("pointermove", event => {
       const rect = element.getBoundingClientRect();
       const dx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
