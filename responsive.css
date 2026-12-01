@@ -81,6 +81,10 @@
   .about-main { min-height: 0; }
   .surface__label { margin-bottom: 35px; }
   .featured-project__art { min-height: 235px; }
+  /* A shorter browser mock so it clears the caption on a 235px-tall card. */
+  .art-browser { top: 56px; width: min(66%, 210px); padding: 8px 9px 10px; }
+  .art-browser__line { height: 10px; margin: 9px 0 6px; }
+  .art-browser__block { height: 44px; }
 
   .closing-band {
     flex-direction: column;
