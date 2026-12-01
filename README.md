@@ -27,6 +27,7 @@ pages.css         page-specific layout and all twelve project illustrations
 animations.css    cosmos layers, reveals, transitions, pointer effects
 rtl.css           right-to-left corrections (active only for Arabic)
 responsive.css    three breakpoints, loaded last
+sitemap.xml       the five canonical URLs, for search engines
 js/main.js        entry point; loads one page module per page
 js/i18n.js        language selection, dictionary loading, text swapping
 js/locales/*.js   ru, ja, es, ar, fr, de, fil
