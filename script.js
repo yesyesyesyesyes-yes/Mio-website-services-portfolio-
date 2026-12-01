@@ -87,6 +87,7 @@
     updateNavigation(route);
     closeMenu();
     window.scrollTo({ top: 0, behavior: "auto" });
+    observeReveals(document.querySelector(`[data-page="${route}"]`));
 
     if (moveFocus) {
       main?.focus({ preventScroll: true });
@@ -243,6 +244,7 @@
         const card = createRepoCard(repo);
         if (card) repoList.append(card);
       });
+      observeReveals(repoList);
 
       page += 1;
       loadedOnce = true;
@@ -268,4 +270,169 @@
     if (page === 0 && repoList) repoList.replaceChildren();
     loadRepositories();
   });
+
+  /* ------------------------------------------------------------------------
+     Motion layer.
+     Reveals use one IntersectionObserver and CSS keyframes, so they run on
+     any device that has not asked for reduced motion. Pointer effects —
+     magnetic buttons, card tilt, the trailing ring, the sliding nav glow —
+     are only enabled for fine pointers without a reduced-motion preference,
+     so a touch device never depends on hover. Nothing here is required for
+     the page to work: with JS off or motion reduced, every element is simply
+     in its final state.
+     ------------------------------------------------------------------------ */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const smoothPointer = !reduceMotion.matches && finePointer.matches;
+
+  const REVEAL_SELECTORS = [
+    ".hero__copy > *",
+    ".page-hero > *",
+    ".section-heading",
+    ".about-main",
+    ".about-side > *",
+    ".featured-project",
+    ".closing-band",
+    ".service-row",
+    ".process-card",
+    ".notice",
+    ".project-entry",
+    ".skill-line",
+    ".contact-layout > *",
+    ".next-section",
+    ".repo-card"
+  ];
+
+  const revealObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-inview");
+          revealObserver.unobserve(entry.target);
+        }
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.1 })
+    : null;
+
+  function observeReveals(scope) {
+    if (!revealObserver || reduceMotion.matches || !scope) return;
+    for (const selector of REVEAL_SELECTORS) {
+      scope.querySelectorAll(selector).forEach((element, index) => {
+        if (element.dataset.reveal === "set") return;
+        element.dataset.reveal = "set";
+        element.classList.add("reveal");
+        element.style.setProperty("--reveal-delay", `${Math.min(index * 55, 330)}ms`);
+        revealObserver.observe(element);
+      });
+    }
+  }
+
+  observeReveals(document.querySelector(`[data-page="${currentRoute}"]`));
+
+  if (smoothPointer) {
+    root.classList.add("pointer-motion");
+
+    /* Trailing ring. The native cursor is left alone; this is an accent. */
+    const ring = document.createElement("div");
+    ring.className = "cursor-ring";
+    ring.setAttribute("aria-hidden", "true");
+    document.body.append(ring);
+
+    let targetX = -80, targetY = -80, ringX = -80, ringY = -80;
+    let targetScale = 1, ringScale = 1;
+    let ringFrame = 0, ringLive = false;
+
+    function ringTick() {
+      ringFrame = 0;
+      ringX += (targetX - ringX) * 0.2;
+      ringY += (targetY - ringY) * 0.2;
+      ringScale += (targetScale - ringScale) * 0.18;
+      ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0) translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
+      if (Math.abs(targetX - ringX) + Math.abs(targetY - ringY) > 0.4 ||
+          Math.abs(targetScale - ringScale) > 0.004) {
+        ringFrame = requestAnimationFrame(ringTick);
+      }
+    }
+
+    function wakeRing() {
+      if (!ringFrame) ringFrame = requestAnimationFrame(ringTick);
+    }
+
+    window.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!ringLive) {
+        ringLive = true;
+        ringX = targetX;
+        ringY = targetY;
+        ring.classList.add("is-live");
+      }
+      wakeRing();
+    }, { passive: true });
+
+    document.addEventListener("pointerover", event => {
+      const target = event.target instanceof Element ? event.target.closest("a, button") : null;
+      targetScale = target ? 1.85 : 1;
+      ring.classList.toggle("is-hot", Boolean(target));
+      wakeRing();
+    }, { passive: true });
+
+    window.addEventListener("pointerdown", () => ring.classList.add("is-down"), { passive: true });
+    window.addEventListener("pointerup", () => ring.classList.remove("is-down"), { passive: true });
+    window.addEventListener("blur", () => ring.classList.remove("is-live"));
+
+    /* Magnetic controls: a few pixels toward the pointer, handed back on exit. */
+    document.querySelectorAll(".button, .details-toggle, .round-arrow").forEach(element => {
+      element.classList.add("magnetic");
+      element.addEventListener("pointermove", event => {
+        const rect = element.getBoundingClientRect();
+        const dx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const dy = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        element.style.setProperty("--mx", `${(dx * 4).toFixed(2)}px`);
+        element.style.setProperty("--my", `${(dy * 3).toFixed(2)}px`);
+      }, { passive: true });
+      element.addEventListener("pointerleave", () => {
+        element.style.setProperty("--mx", "0px");
+        element.style.setProperty("--my", "0px");
+      }, { passive: true });
+    });
+
+    /* Card tilt and glare, limited to artwork so text never moves. */
+    document.querySelectorAll(".project-entry__visual, .featured-project__art").forEach(element => {
+      element.classList.add("tilts");
+      element.addEventListener("pointermove", event => {
+        const rect = element.getBoundingClientRect();
+        const dx = (event.clientX - rect.left) / rect.width - 0.5;
+        const dy = (event.clientY - rect.top) / rect.height - 0.5;
+        element.style.setProperty("--tilt-x", `${(-dy * 5).toFixed(2)}deg`);
+        element.style.setProperty("--tilt-y", `${(dx * 6).toFixed(2)}deg`);
+        element.style.setProperty("--glare-x", `${((dx + 0.5) * 100).toFixed(1)}%`);
+        element.style.setProperty("--glare-y", `${((dy + 0.5) * 100).toFixed(1)}%`);
+      }, { passive: true });
+      element.addEventListener("pointerleave", () => {
+        element.style.setProperty("--tilt-x", "0deg");
+        element.style.setProperty("--tilt-y", "0deg");
+      }, { passive: true });
+    });
+
+    /* Sliding highlight behind the hovered navigation link. */
+    if (nav) {
+      const navGlow = document.createElement("span");
+      navGlow.className = "nav__glow";
+      navGlow.setAttribute("aria-hidden", "true");
+      nav.append(navGlow);
+
+      nav.querySelectorAll("a[href^='#']").forEach(link => {
+        link.addEventListener("pointerenter", () => {
+          const linkRect = link.getBoundingClientRect();
+          const navRect = nav.getBoundingClientRect();
+          navGlow.style.width = `${linkRect.width.toFixed(1)}px`;
+          navGlow.style.transform = `translate(${(linkRect.left - navRect.left).toFixed(1)}px, -50%)`;
+          navGlow.classList.add("is-on");
+        }, { passive: true });
+      });
+
+      nav.addEventListener("pointerleave", () => navGlow.classList.remove("is-on"), { passive: true });
+    }
+  }
 })();
