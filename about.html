@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06081a">
+  <title>About — Mio</title>
+  <meta name="description" content="How Mio started building websites, what the learning process looks like, the current toolkit, and what comes next.">
+  <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/about.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mio">
+  <meta property="og:title" content="About — Mio">
+  <meta property="og:description" content="A student developer's path through HTML, CSS and JavaScript — what I know, what I'm learning, and how I work.">
+  <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/about.html">
+  <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
+  <meta property="og:image:alt" content="A violet nebula texture used as the site background.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="nebula-violet.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="responsive.css">
+
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/cosmos.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="cosmos" id="cosmos" aria-hidden="true">
+    <div class="cosmos__base"></div>
+    <div class="cosmos__plane cosmos__plane--deep">
+      <div class="cosmos__galaxy"></div>
+      <div class="cosmos__stars cosmos__stars--far" data-stars="far"></div>
+    </div>
+    <div class="cosmos__plane cosmos__plane--mid">
+      <div class="cosmos__nebula cosmos__nebula--haze"></div>
+      <div class="cosmos__nebula cosmos__nebula--violet"></div>
+      <div class="cosmos__nebula cosmos__nebula--blue"></div>
+      <div class="cosmos__stars cosmos__stars--mid" data-stars="mid"></div>
+    </div>
+    <div class="cosmos__plane cosmos__plane--near">
+      <div class="cosmos__rays"></div>
+      <div class="cosmos__stars cosmos__stars--dust" data-stars="dust"></div>
+      <div class="cosmos__bright" data-stars="bright"></div>
+    </div>
+    <div class="cosmos__vignette"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Mio — home">
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">MIO<span class="brand__period">.</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button"
+        aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="page-hero shell">
+      <p class="eyebrow">01 / ABOUT</p>
+      <h1>A student developer,<br><span class="text-accent">learning in public.</span></h1>
+      <p class="page-hero__lead">I’m Mio, a student in the Philippines. Everything on this site was built by me — including the parts that took three attempts to get right.</p>
+    </section>
+
+    <!-- My story. I kept the first paragraph short on purpose: a long
+         introduction here would push the work further down the page. -->
+    <section class="section shell" aria-labelledby="story-heading">
+      <div class="section-heading">
+        <p class="eyebrow">02 / THE SHORT VERSION</p>
+        <h2 id="story-heading">How I got <span class="text-accent">here.</span></h2>
+      </div>
+
+      <div class="story-grid">
+        <div class="prose" data-reveal>
+          <p>I started with HTML because I wanted to know how a web page is actually put together. The first pages I made were plain documents with headings and paragraphs — no styling, no layout, just structure. That turned out to be the most useful part to learn first, because every layout problem afterwards was really a structure problem in disguise.</p>
+          <p>CSS was where it got difficult. I could make one section look right and then break two others. Learning to work with a set of variables, a spacing scale and a small number of breakpoints made the difference: instead of fixing each page separately, I started changing one value and watching everything settle.</p>
+          <p>JavaScript came last and is still the part I’m working hardest at. I use it for things the page genuinely needs — the mobile menu, filtering projects, reading my GitHub repositories, validating the contact form — rather than for decoration. If a piece of JavaScript can be a line of CSS instead, I try to make it CSS.</p>
+          <p><strong>What I care about:</strong> pages that load quickly, text that is readable, focus states that are visible, and layouts that don’t fall apart at 320px.</p>
+        </div>
+
+        <aside class="surface fact-card" data-reveal aria-label="Quick facts">
+          <p class="fact-card__label">AT A GLANCE</p>
+          <dl class="fact-list">
+            <div><dt>Based in</dt><dd>The Philippines</dd></div>
+            <div><dt>Focus</dt><dd>Front-end</dd></div>
+            <div><dt>Working with</dt><dd>HTML, CSS, JavaScript</dd></div>
+            <div><dt>Also learning</dt><dd>Python basics</dd></div>
+            <div><dt>Approach</dt><dd>Build, test, refine</dd></div>
+            <div><dt>Open to</dt><dd>Small projects</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="journey-heading">
+      <div class="section-heading">
+        <p class="eyebrow">03 / THE JOURNEY</p>
+        <h2 id="journey-heading">Learning by <span class="text-accent">making things.</span></h2>
+        <p class="section-intro">No timeline with invented dates — just the order it actually happened in.</p>
+      </div>
+
+      <div class="timeline">
+        <article class="timeline__item" data-reveal>
+          <span class="timeline__marker">01</span>
+          <div>
+            <h3>First pages</h3>
+            <p>Semantic HTML, links, forms and images. The goal was simple: a page that makes sense when the stylesheet is switched off.</p>
+            <span class="timeline__tag">HTML</span>
+          </div>
+        </article>
+        <article class="timeline__item" data-reveal>
+          <span class="timeline__marker">02</span>
+          <div>
+            <h3>Learning to lay things out</h3>
+            <p>Flexbox, grid and a lot of failed attempts at spacing. The habit that helped most was checking every page at 320px before working on the desktop view.</p>
+            <span class="timeline__tag">CSS</span>
+          </div>
+        </article>
+        <article class="timeline__item" data-reveal>
+          <span class="timeline__marker">03</span>
+          <div>
+            <h3>Making pages do something</h3>
+            <p>The mobile menu, the repository feed and the project details on this site were my first real JavaScript — and the first place I had to think about failure states.</p>
+            <span class="timeline__tag">JAVASCRIPT</span>
+          </div>
+        </article>
+        <article class="timeline__item" data-reveal>
+          <span class="timeline__marker">04</span>
+          <div>
+            <h3>Where I am now</h3>
+            <p>Splitting this site into real pages, keeping each file responsible for one job, and writing code that someone else could read without me explaining it.</p>
+            <span class="timeline__tag">STRUCTURE</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="skills-heading">
+      <div class="section-heading">
+        <p class="eyebrow">04 / SKILLS</p>
+        <h2 id="skills-heading">What I know.<br><span class="text-accent">What I’m learning.</span></h2>
+        <p class="section-intro">A realistic snapshot. I’d rather describe what I can actually do than put a percentage on it.</p>
+      </div>
+
+      <div class="skill-table">
+        <article class="skill-line" data-reveal>
+          <span class="skill-line__number">01</span>
+          <div>
+            <h2>HTML</h2>
+            <p>Semantic structure, page sections, links, forms, and accessible markup.</p>
+          </div>
+          <span class="skill-level skill-level--steady">CONFIDENT FOUNDATIONS</span>
+        </article>
+        <article class="skill-line" data-reveal>
+          <span class="skill-line__number">02</span>
+          <div>
+            <h2>CSS</h2>
+            <p>Styling, responsive layouts, selectors, spacing, and visual effects. Improving design consistency and layout judgement.</p>
+          </div>
+          <span class="skill-level">DEVELOPING</span>
+        </article>
+        <article class="skill-line" data-reveal>
+          <span class="skill-line__number">03</span>
+          <div>
+            <h2>JavaScript</h2>
+            <p>DOM interaction, event handling, functions, modules, and working with APIs.</p>
+          </div>
+          <span class="skill-level">DEVELOPING</span>
+        </article>
+        <article class="skill-line" data-reveal>
+          <span class="skill-line__number">04</span>
+          <div>
+            <h2>Python</h2>
+            <p>Basic syntax and programming fundamentals.</p>
+          </div>
+          <span class="skill-level">FOUNDATIONS</span>
+        </article>
+        <article class="skill-line" data-reveal>
+          <span class="skill-line__number">05</span>
+          <div>
+            <h2>Testing &amp; debugging</h2>
+            <p>Reproducing issues, checking responsive behaviour, and refining front-end code.</p>
+          </div>
+          <span class="skill-level">PRACTICING</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="next-heading">
+      <div class="section-heading">
+        <p class="eyebrow">05 / NEXT STEPS</p>
+        <h2 id="next-heading">Keep getting <span class="text-accent">better.</span></h2>
+      </div>
+
+      <div class="trio-grid">
+        <article class="surface trio-card" data-reveal>
+          <span>01</span>
+          <h3>Visual design</h3>
+          <p>Improve composition, hierarchy, and consistency — not just "make it look nicer".</p>
+        </article>
+        <article class="surface trio-card" data-reveal>
+          <span>02</span>
+          <h3>JavaScript depth</h3>
+          <p>Write clearer logic and build interactions that hold up when something fails.</p>
+        </article>
+        <article class="surface trio-card" data-reveal>
+          <span>03</span>
+          <h3>Web fundamentals</h3>
+          <p>Strengthen accessibility, performance, and the parts of a page I can’t see.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing-band shell" aria-labelledby="about-cta">
+      <div>
+        <p class="eyebrow">SEE THE WORK</p>
+        <h2 id="about-cta">The proof is in the <span class="text-accent">pages.</span></h2>
+      </div>
+      <a class="button button--solid" href="projects.html">Browse projects <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <div class="next-section shell">
+      <span class="mono-label">MIO / ABOUT</span>
+      <a class="text-link" href="projects.html">Next: Projects <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-main">
+      <a class="brand" href="index.html" aria-label="Mio — home">
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">MIO<span class="brand__period">.</span></span>
+      </a>
+      <p>Built with curiosity and a lot of iteration.</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="about.html">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a class="footer-top" href="#main">Back to top ↑</a>
+    </div>
+    <div class="shell footer-bottom">
+      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
+      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+    </div>
+  </footer>
+</body>
+</html>

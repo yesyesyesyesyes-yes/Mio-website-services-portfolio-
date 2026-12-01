@@ -4,33 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06081a">
-  <meta name="description" content="Mio is a student web developer building responsive websites and practical front-end projects with HTML, CSS and JavaScript.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Mio — Web Developer">
-  <meta property="og:description" content="A collection of web projects, experiments and services by Mio.">
-  <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/">
-  <meta property="og:site_name" content="Mio">
-  <meta name="twitter:card" content="summary">
+  <title>Mio — Student web developer</title>
+  <meta name="description" content="Mio is a student web developer in the Philippines building small, responsive websites and front-end projects with HTML, CSS and JavaScript.">
   <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mio">
+  <meta property="og:title" content="Mio — Student web developer">
+  <meta property="og:description" content="Small, responsive websites built carefully with HTML, CSS and JavaScript.">
+  <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/">
+  <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
+  <meta property="og:image:alt" content="A violet nebula texture used as the site background.">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="nebula-violet.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="styles.css">
-  <title>Mio — Web Developer</title>
-  <script>
-    (() => {
-      const routes = ["home", "services", "projects", "skills", "github", "contact"];
-      const route = location.hash.slice(1);
-      document.documentElement.dataset.view = routes.includes(route) ? route : "home";
-      document.documentElement.classList.add("js");
-    })();
-  </script>
-  <script src="script.js" defer></script>
-  <script src="cosmos.js" defer></script>
-  <script src="hero3d.js" defer></script>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="responsive.css">
+
+  <!-- Adds .js before first paint so reveal animations can start hidden without
+       a flash of finished content. Everything still reads fine without it. -->
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/cosmos.js" defer></script>
+  <script src="js/hero3d.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- Background. Repeated in each page because there is no build step; it has
+       to be in the HTML or it would only appear once JS runs. -->
   <div class="cosmos" id="cosmos" aria-hidden="true">
     <div class="cosmos__base"></div>
     <div class="cosmos__plane cosmos__plane--deep">
@@ -53,7 +59,7 @@
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="#home" aria-label="Mio home">
+      <a class="brand" href="index.html" aria-label="Mio — home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
@@ -64,261 +70,212 @@
       </button>
 
       <nav class="nav" id="primaryNav" aria-label="Primary navigation">
-        <a href="#home">Home</a>
-        <a href="#services">Services</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#github">GitHub</a>
-        <a href="#contact" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="about.html">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- HOME -->
-    <div class="page page--home" data-page="home">
-      <section class="hero shell">
-        <div class="hero__copy">
-          <p class="eyebrow"><span class="status-dot"></span> STUDENT WEB DEVELOPER</p>
-          <h1>Clear websites.<br><span class="text-accent">Carefully built.</span></h1>
-          <p class="hero__lead">I’m Mio, a student web developer in the Philippines. I build small, responsive websites — portfolios, landing pages and layout fixes — with HTML, CSS and JavaScript.</p>
-          <div class="button-row">
-            <a class="button button--solid" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
-            <a class="button button--outline" href="#contact">Get in touch</a>
-          </div>
-          <div class="hero__meta">
-            <span>HTML / CSS / JAVASCRIPT</span>
-            <span class="meta-divider" aria-hidden="true"></span>
-            <span>LEARNING BY BUILDING</span>
-          </div>
+    <!-- Main introduction. Kept to one idea so the work below gets attention. -->
+    <section class="hero shell">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="status-dot"></span> STUDENT WEB DEVELOPER · PHILIPPINES</p>
+        <h1>Clear websites.<br><span class="text-accent">Carefully built.</span></h1>
+        <p class="hero__lead">I’m Mio. I build small, responsive websites — portfolios, landing pages and layout fixes — with hand-written HTML, CSS and JavaScript.</p>
+        <div class="button-row">
+          <a class="button button--solid" href="projects.html">Explore my work <span aria-hidden="true">↗</span></a>
+          <a class="button button--outline" href="services.html">What I offer</a>
         </div>
-
-        <div class="hero-card" role="img" aria-label="A faceted crystal orb lit in violet and blue, held inside a thin tilted orbit ring, slowly turning.">
-          <div class="hero-card__top">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="mono-label">BUILD / 001</span>
-            <span class="hero-card__live"><span class="status-dot"></span> IN PROGRESS</span>
-          </div>
-          <div class="hero-stage" data-hero-stage>
-            <div class="hero-orb" aria-hidden="true">
-              <span class="hero-orb__glow"></span>
-              <span class="hero-orb__ring"></span>
-              <span class="hero-orb__ring hero-orb__ring--alt"></span>
-              <span class="hero-orb__body"></span>
-              <span class="hero-orb__facet"></span>
-            </div>
-            <p class="hero-stage__caption">// A simple idea, made real.</p>
-          </div>
-          <div class="hero-card__bottom">
-            <span>DESIGN / DEVELOPMENT</span>
-            <span>PHILIPPINES <span aria-hidden="true">↗</span></span>
-          </div>
+        <div class="hero__meta">
+          <span>HTML / CSS / JAVASCRIPT</span>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <span>LEARNING BY BUILDING</span>
         </div>
-      </section>
+      </div>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker__track">
+      <!-- The stage holds either a WebGL scene or the CSS orb underneath it.
+           The orb is what most phones will see, so it is a finished visual. -->
+      <div class="hero-card" data-parallax="0.035"
+        role="img" aria-label="A faceted crystal orb lit in violet and blue, held inside a thin tilted orbit ring, slowly turning.">
+        <div class="hero-card__top">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mono-label">BUILD / 001</span>
+          <span class="hero-card__live"><span class="status-dot"></span> IN PROGRESS</span>
+        </div>
+        <div class="hero-stage" data-hero-stage>
+          <div class="hero-orb" aria-hidden="true">
+            <span class="hero-orb__glow"></span>
+            <span class="hero-orb__ring"></span>
+            <span class="hero-orb__ring hero-orb__ring--alt"></span>
+            <span class="hero-orb__body"></span>
+            <span class="hero-orb__facet"></span>
+          </div>
+          <p class="hero-stage__caption">// A simple idea, made real.</p>
+        </div>
+        <div class="hero-card__bottom">
+          <span>DESIGN / DEVELOPMENT</span>
+          <span>PHILIPPINES <span aria-hidden="true">↗</span></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__run">
           <span>RESPONSIVE DESIGN</span><b>✳</b><span>FRONT-END DEVELOPMENT</span><b>✳</b>
           <span>USER EXPERIENCE</span><b>✳</b><span>CONTINUOUS LEARNING</span><b>✳</b>
+        </div>
+        <div class="ticker__run">
           <span>RESPONSIVE DESIGN</span><b>✳</b><span>FRONT-END DEVELOPMENT</span><b>✳</b>
           <span>USER EXPERIENCE</span><b>✳</b><span>CONTINUOUS LEARNING</span><b>✳</b>
         </div>
       </div>
+    </div>
 
-      <section class="section shell">
-        <div class="section-heading">
-          <p class="eyebrow">01 / ABOUT</p>
-          <h2>Learning through <span class="text-accent">real work.</span></h2>
-          <p class="section-intro">I’m building my skills by making complete projects, testing them, and improving what doesn’t work.</p>
-        </div>
-        <div class="about-grid">
-          <article class="surface about-main">
-            <p class="surface__label">A PRACTICAL APPROACH</p>
-            <h3>Understand the goal.<br>Build the interface.<br>Improve the details.</h3>
-            <p>I’m most interested in the part of web development where design and functionality meet. I care about clear layouts, useful interactions, and making a site work properly on smaller screens.</p>
+    <section class="section shell" aria-labelledby="about-heading">
+      <div class="section-heading">
+        <p class="eyebrow">01 / ABOUT</p>
+        <h2 id="about-heading">Learning through <span class="text-accent">real work.</span></h2>
+        <p class="section-intro">I’m building my skills by making complete projects, testing them, and improving what doesn’t work.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="surface about-main" data-reveal>
+          <p class="surface__label">A PRACTICAL APPROACH</p>
+          <h3>Understand the goal.<br>Build the interface.<br>Improve the details.</h3>
+          <p>I’m most interested in the part of web development where design and functionality meet. I care about clear layouts, useful interactions, and making a page work properly on a smaller screen.</p>
+        </article>
+        <div class="about-side">
+          <article class="surface mini-card" data-reveal>
+            <span class="mini-card__number">01</span>
+            <div><h3>Build</h3><p>Turn ideas into working pages.</p></div>
           </article>
-          <div class="about-side">
-            <article class="surface mini-card">
-              <span class="mini-card__number">01</span>
-              <div><h3>Build</h3><p>Turn ideas into working pages.</p></div>
-            </article>
-            <article class="surface mini-card">
-              <span class="mini-card__number">02</span>
-              <div><h3>Test</h3><p>Check the experience across screens.</p></div>
-            </article>
-            <article class="surface mini-card">
-              <span class="mini-card__number">03</span>
-              <div><h3>Refine</h3><p>Fix issues and improve the details.</p></div>
-            </article>
-          </div>
+          <article class="surface mini-card" data-reveal>
+            <span class="mini-card__number">02</span>
+            <div><h3>Test</h3><p>Check the experience across screens.</p></div>
+          </article>
+          <article class="surface mini-card" data-reveal>
+            <span class="mini-card__number">03</span>
+            <div><h3>Refine</h3><p>Fix issues and improve the details.</p></div>
+          </article>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="section section--compact shell">
-        <div class="section-heading section-heading--row">
-          <div>
-            <p class="eyebrow">02 / SELECTED WORK</p>
-            <h2>Made to <span class="text-accent">learn.</span></h2>
-          </div>
-          <a class="text-link" href="#projects">All projects <span aria-hidden="true">↗</span></a>
+    <!-- Project showcase. Two entries here; the full set lives on projects.html. -->
+    <section class="section section--compact shell" aria-labelledby="work-heading">
+      <div class="section-heading section-heading--row">
+        <div>
+          <p class="eyebrow">02 / SELECTED WORK</p>
+          <h2 id="work-heading">Made to <span class="text-accent">learn.</span></h2>
         </div>
-        <div class="featured-grid">
-          <a class="featured-project featured-project--large" href="#projects">
-            <div class="featured-project__art featured-project__art--portfolio">
-              <span class="art-label">MIO / PERSONAL</span>
-              <div class="art-browser"><span></span><span></span><span></span><div class="art-browser__line"></div><div class="art-browser__block"></div></div>
-              <span class="art-caption">A personal space<br>for the work.</span>
+        <a class="text-link" href="projects.html">All projects <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="featured-grid">
+        <a class="featured-project" href="projects.html#project-portfolio" data-reveal>
+          <div class="featured-project__art featured-project__art--portfolio">
+            <span class="art-label">MIO / PERSONAL</span>
+            <div class="art-browser" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <div class="art-browser__line"></div>
+              <div class="art-browser__block"></div>
             </div>
-            <div class="featured-project__info"><div><p class="mono-label">01 — PERSONAL PROJECT</p><h3>My portfolio</h3></div><span class="round-arrow">↗</span></div>
-          </a>
-          <a class="featured-project" href="#projects">
-            <div class="featured-project__art featured-project__art--shop">
-              <span class="art-label">WEB CONCEPT / 02</span>
-              <div class="shop-art"><span>CAKE<br>STUDIO</span><i></i><i></i><i></i></div>
-            </div>
-            <div class="featured-project__info"><div><p class="mono-label">02 — LIVE DEMO</p><h3>Bakery website concept</h3></div><span class="round-arrow">↗</span></div>
-          </a>
-        </div>
-      </section>
-
-      <section class="closing-band shell">
-        <div><p class="eyebrow">HAVE AN IDEA?</p><h2>Let’s make something <span class="text-accent">useful.</span></h2></div>
-        <a class="button button--solid" href="#contact">Start a conversation <span aria-hidden="true">↗</span></a>
-      </section>
-    </div>
-
-    <!-- SERVICES -->
-    <div class="page" data-page="services">
-      <section class="page-hero shell">
-        <p class="eyebrow">01 / SERVICES</p>
-        <h1>Small websites.<br><span class="text-accent">Carefully made.</span></h1>
-        <p class="page-hero__lead">I build small websites end to end — structure, styling and the interactions that make them usable. Here is what I currently take on, and what each project includes.</p>
-      </section>
-      <section class="section shell">
-        <div class="service-list">
-          <article class="service-row"><span class="service-row__index">01</span><div><h2>Personal & portfolio websites</h2><p>A simple, well-organised place to introduce yourself, show your work, and share contact details.</p><p class="service-includes"><strong>Includes:</strong> a landing view, an about section, a project or gallery list, and contact links — laid out for phone, tablet and desktop.</p><div class="tag-row"><span>PERSONAL BRAND</span><span>PROJECT SHOWCASE</span><span>RESPONSIVE LAYOUT</span></div></div><span class="service-row__symbol">↗</span></article>
-          <article class="service-row"><span class="service-row__index">02</span><div><h2>Landing pages</h2><p>A focused page for a project, event, or small business, with a clear message and an obvious next step.</p><p class="service-includes"><strong>Includes:</strong> a hero section, supporting information, and one clear action — an enquiry link or a form destination.</p><div class="tag-row"><span>HERO SECTION</span><span>CALL TO ACTION</span><span>INFORMATION DESIGN</span></div></div><span class="service-row__symbol">↗</span></article>
-          <article class="service-row"><span class="service-row__index">03</span><div><h2>Layout fixes & visual refreshes</h2><p>Improving spacing, readability, mobile layouts, and small front-end issues in existing pages.</p><p class="service-includes"><strong>Includes:</strong> a review of an existing page, spacing and typography corrections, mobile layout fixes, and a short summary of what changed.</p><div class="tag-row"><span>CSS REFINEMENT</span><span>RESPONSIVE FIXES</span><span>UI POLISH</span></div></div><span class="service-row__symbol">↗</span></article>
-        </div>
-        <div class="notice"><span class="notice__icon">i</span><p><strong>Clear scope, honest delivery.</strong> I’m still developing my skills, so each project is agreed around what I can confidently build and test. I won’t claim features or guarantees I haven’t verified.</p></div>
-      </section>
-      <section class="section shell">
-        <div class="section-heading"><p class="eyebrow">02 / PROCESS</p><h2>How a project <span class="text-accent">moves.</span></h2><p class="section-intro">A straightforward process keeps expectations clear from the beginning.</p></div>
-        <div class="process-grid">
-          <article class="surface process-card"><span>01</span><h3>Brief</h3><p>Define the goal, audience, content, and visual direction.</p></article>
-          <article class="surface process-card"><span>02</span><h3>First version</h3><p>Build the core page structure and share a working preview.</p></article>
-          <article class="surface process-card"><span>03</span><h3>Refinement</h3><p>Adjust the layout, content, and interactions based on feedback.</p></article>
-          <article class="surface process-card"><span>04</span><h3>Review</h3><p>Check links, responsive behaviour, and the agreed features.</p></article>
-        </div>
-        <div class="button-row"><a class="button button--solid" href="#contact">Discuss a project <span aria-hidden="true">↗</span></a></div>
-      </section>
-    </div>
-
-    <!-- PROJECTS -->
-    <div class="page" data-page="projects">
-      <section class="page-hero shell">
-        <p class="eyebrow">02 / PROJECTS</p>
-        <h1>Experiments become<br><span class="text-accent">experience.</span></h1>
-        <p class="page-hero__lead">A transparent look at what I’ve built so far — including practice work, a personal project, and a published concept demo.</p>
-      </section>
-      <section class="section shell">
-        <div class="project-list">
-          <article class="project-entry">
-            <div class="project-entry__visual project-entry__visual--one"><span class="visual-index">PROJECT / 01</span><div class="visual-type">CSS<br>LAB<span>_</span></div><div class="visual-lines"></div></div>
-            <div class="project-entry__body"><div class="entry-meta"><span>ONGOING EXPERIMENTS</span><span>HTML / CSS</span></div><h2>CSS layout lab</h2><p>Small experiments with layout, spacing, typography, and visual effects. The goal is to understand how CSS decisions change the feel and usability of a page.</p><div class="tag-row"><span>LAYOUT</span><span>TYPOGRAPHY</span><span>ANIMATION</span></div><p class="project-status">STATUS <strong>Ongoing practice</strong></p><button class="details-toggle" type="button" aria-expanded="false" aria-controls="project-01-notes">Project notes</button><div class="project-details" id="project-01-notes" hidden><dl><div><dt>Purpose</dt><dd>Practise the parts of CSS that decide how a page feels: layout, spacing, type and motion.</dd></div><div><dt>What I built</dt><dd>Small isolated pages that each test one idea — grid and flex layouts, a type scale, card compositions and simple transitions — instead of a single large site.</dd></div><div><dt>Decision</dt><dd>Keep the experiments small and share one set of CSS variables, so a change to spacing or colour is made once and applies everywhere.</dd></div><div><dt>Status</dt><dd>Ongoing practice. Nothing here is presented as client work.</dd></div></dl></div></div>
-          </article>
-          <article class="project-entry">
-            <div class="project-entry__visual project-entry__visual--two"><span class="visual-index">PROJECT / 02</span><div class="wireframe"><i></i><i></i><i></i><b></b></div><span class="visual-word">TEST<br>ITERATE</span></div>
-            <div class="project-entry__body"><div class="entry-meta"><span>DEVELOPMENT PROCESS</span><span>FRONT-END</span></div><h2>Responsive testing</h2><p>A collection of checks I apply to my own pages: navigation, link behaviour, text wrapping, touch targets, and layouts at different viewport widths.</p><div class="tag-row"><span>QA</span><span>MOBILE</span><span>DEBUGGING</span></div><p class="project-status">STATUS <strong>Applied to personal projects</strong></p><button class="details-toggle" type="button" aria-expanded="false" aria-controls="project-02-notes">Project notes</button><div class="project-details" id="project-02-notes" hidden><dl><div><dt>Purpose</dt><dd>A repeatable check I run on my own pages before calling a layout finished.</dd></div><div><dt>What I built</dt><dd>A written checklist covering navigation, link targets, text wrapping, touch target size, and layouts at phone, tablet and laptop widths, applied while each page is being built.</dd></div><div><dt>Decision</dt><dd>Check the narrowest layout first. Problems that only appear at small widths are easier to fix in the structure than in a media query added at the end.</dd></div><div><dt>Status</dt><dd>A working process rather than a finished deliverable.</dd></div></dl></div></div>
-          </article>
-          <article class="project-entry">
-            <div class="project-entry__visual project-entry__visual--three"><span class="visual-index">PROJECT / 03</span><div class="portfolio-mark">M<span>.</span></div><div class="portfolio-bars"><i></i><i></i><i></i></div></div>
-            <div class="project-entry__body"><div class="entry-meta"><span>PERSONAL PROJECT</span><span>HTML / CSS / JS</span></div><h2>Mio portfolio</h2><p>This website. A multi-view portfolio with hash-based navigation, responsive layouts, expandable project details, and an optional live GitHub repository feed.</p><div class="tag-row"><span>ACCESSIBILITY</span><span>ROUTING</span><span>GITHUB API</span></div><p class="project-status">STATUS <strong>Published · Iterating</strong></p><button class="details-toggle" type="button" aria-expanded="false" aria-controls="project-03-notes">Project notes</button><div class="project-details" id="project-03-notes" hidden><dl><div><dt>Purpose</dt><dd>One place to present projects, services and contact details without reloading the page.</dd></div><div><dt>What I built</dt><dd>Hash-based navigation across six views, a layered CSS cosmic background with a generated star field, expandable project notes, and a GitHub repository feed that caches results and handles failures.</dd></div><div><dt>Decision</dt><dd>The active view is set on the &lt;html&gt; element before first paint, so a direct link to #projects renders without a flash of the home page. The background picks a low, medium or high detail level from device signals and stops animating when the tab is hidden.</dd></div><div><dt>Status</dt><dd>Published and still being refined.</dd></div></dl></div></div>
-          </article>
-          <article class="project-entry">
-            <div class="project-entry__visual project-entry__visual--four"><span class="visual-index">PROJECT / 04</span><div class="cake-mark">BAKERY<br><span>CONCEPT</span></div><div class="cake-shapes"><i></i><i></i><i></i></div></div>
-            <div class="project-entry__body"><div class="entry-meta"><span>PUBLISHED DEMO</span><span>HTML / CSS</span></div><h2>Goldilocks cake website demo</h2><p>A student-made bakery website concept featuring product listings, images, and prices. It is a visual practice project, not an official business website.</p><div class="tag-row"><span>PRODUCT LAYOUT</span><span>CONTENT STRUCTURE</span></div><p class="project-status">STATUS <strong>Published demo</strong></p><button class="details-toggle" type="button" aria-expanded="false" aria-controls="project-04-notes">Project notes</button><div class="project-details" id="project-04-notes" hidden><dl><div><dt>Purpose</dt><dd>A visual practice project: a bakery-style product page built to test content structure and image-led layouts.</dd></div><div><dt>What I built</dt><dd>Product listings with images and prices, a clear section structure, and a responsive layout in plain HTML and CSS.</dd></div><div><dt>Decision</dt><dd>Use static content instead of a framework, so the page stays light and every layout decision is visible in the stylesheet.</dd></div><div><dt>Status</dt><dd>Published demo. An unofficial student project, not connected to the real business.</dd></div></dl></div><a class="text-link" href="https://goldilock-website-demo.netlify.app/" target="_blank" rel="noopener noreferrer">Open live demo <span aria-hidden="true">↗</span></a><p class="disclaimer">Unofficial student project. Not affiliated with or endorsed by Goldilocks. Trademarks and product imagery belong to their respective owners.</p></div>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <!-- SKILLS -->
-    <div class="page" data-page="skills">
-      <section class="page-hero shell">
-        <p class="eyebrow">03 / SKILLS</p>
-        <h1>What I know.<br><span class="text-accent">What I’m learning.</span></h1>
-        <p class="page-hero__lead">A realistic snapshot of my current toolkit. I prefer showing what I can do and where I’m still improving instead of using inflated skill levels.</p>
-      </section>
-      <section class="section shell">
-        <div class="skill-table">
-          <article class="skill-line"><span class="skill-line__number">01</span><div><h2>HTML</h2><p>Semantic structure, page sections, links, forms, and accessible markup.</p></div><span class="skill-level skill-level--steady">CONFIDENT FOUNDATIONS</span></article>
-          <article class="skill-line"><span class="skill-line__number">02</span><div><h2>CSS</h2><p>Styling, responsive layouts, selectors, spacing, and visual effects. Improving design consistency and layout judgement.</p></div><span class="skill-level">DEVELOPING</span></article>
-          <article class="skill-line"><span class="skill-line__number">03</span><div><h2>JavaScript</h2><p>DOM interaction, event handling, functions, navigation, and working with APIs.</p></div><span class="skill-level">DEVELOPING</span></article>
-          <article class="skill-line"><span class="skill-line__number">04</span><div><h2>Python</h2><p>Basic syntax and programming fundamentals.</p></div><span class="skill-level">FOUNDATIONS</span></article>
-          <article class="skill-line"><span class="skill-line__number">05</span><div><h2>Testing & debugging</h2><p>Reproducing issues, checking responsive behaviour, and refining front-end code.</p></div><span class="skill-level">PRACTICING</span></article>
-        </div>
-      </section>
-      <section class="section shell">
-        <div class="section-heading"><p class="eyebrow">NEXT STEPS</p><h2>Keep getting <span class="text-accent">better.</span></h2></div>
-        <div class="focus-grid">
-          <div class="surface focus-card"><span>01</span><h3>Visual design</h3><p>Improve composition, hierarchy, and consistency.</p></div>
-          <div class="surface focus-card"><span>02</span><h3>JavaScript depth</h3><p>Write clearer logic and build more useful interactions.</p></div>
-          <div class="surface focus-card"><span>03</span><h3>Web fundamentals</h3><p>Strengthen accessibility, performance, and maintainability.</p></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- GITHUB -->
-    <div class="page" data-page="github">
-      <section class="page-hero shell">
-        <p class="eyebrow">04 / GITHUB</p>
-        <h1>Code, commits<br><span class="text-accent">& experiments.</span></h1>
-        <p class="page-hero__lead">Public repositories from my GitHub profile. They include finished pages, experiments and work in progress — not every repository is a completed open-source project. The list is read from the GitHub API when you open this page.</p>
-        <a class="button button--outline" href="https://github.com/yesyesyesyesyes-yes" target="_blank" rel="noopener noreferrer">Visit GitHub profile <span aria-hidden="true">↗</span></a>
-      </section>
-      <section class="section shell">
-        <div class="section-heading section-heading--row">
-          <div><p class="eyebrow">PUBLIC REPOSITORIES</p><h2>Recent <span class="text-accent">work.</span></h2></div>
-          <span class="mono-label">SOURCE: GITHUB API</span>
-        </div>
-        <p class="repo-status" id="repoStatus" role="status" aria-live="polite">Repositories load when this page is opened.</p>
-        <div class="repo-grid" id="repoList" aria-busy="false"></div>
-        <div class="button-row repo-actions"><button class="button button--outline" id="repoMore" type="button" hidden>Load more</button><button class="button button--outline" id="repoRetry" type="button" hidden>Try again</button></div>
-      </section>
-    </div>
-
-    <!-- CONTACT -->
-    <div class="page" data-page="contact">
-      <section class="contact-hero shell">
-        <p class="eyebrow">05 / CONTACT</p>
-        <h1>Have something<br>in <span class="text-accent">mind?</span></h1>
-        <p class="page-hero__lead">For project enquiries, questions, or just to connect, use one of the links below.</p>
-      </section>
-      <section class="section shell">
-        <div class="contact-layout">
-          <div class="contact-copy"><p class="mono-label">GET IN TOUCH</p><h2>Let’s start with<br>a clear <span class="text-accent">conversation.</span></h2><p class="contact-copy__lead">Share what you’re trying to build, what it should do, and any references you already have. I’ll be clear about what I can take on.</p><p class="enquiry-label">Helpful to include</p><ul class="enquiry-list"><li>The goal of the site and who it’s for</li><li>The pages or sections you need</li><li>Any text, images or links you already have</li><li>Two or three sites whose look you like</li></ul><p class="contact-note">Email is the most reliable way to reach me. Discord is fine for a quick question.</p></div>
-          <div class="contact-links">
-            <a class="contact-link" href="mailto:miyahaimio@gmail.com"><span><small>EMAIL</small><strong>miyahaimio@gmail.com</strong></span><b>↗</b></a>
-            <a class="contact-link" href="https://discord.com/users/1139763158660165662" target="_blank" rel="noopener noreferrer"><span><small>DISCORD</small><strong>Open Discord profile</strong></span><b>↗</b></a>
+            <span class="art-caption">A personal space<br>for the work.</span>
           </div>
-        </div>
-      </section>
-    </div>
+          <div class="featured-project__info">
+            <div>
+              <p class="mono-label">01 — PERSONAL PROJECT</p>
+              <h3>Mio portfolio</h3>
+            </div>
+            <span class="round-arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+
+        <a class="featured-project" href="projects.html#project-bakery" data-reveal>
+          <div class="featured-project__art featured-project__art--shop">
+            <span class="art-label">PUBLISHED DEMO / 02</span>
+            <div class="shop-art" aria-hidden="true">
+              <span>CAKE<br>STUDIO</span><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="featured-project__info">
+            <div>
+              <p class="mono-label">02 — STUDENT DEMO</p>
+              <h3>Bakery website concept</h3>
+            </div>
+            <span class="round-arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="services-heading">
+      <div class="section-heading">
+        <p class="eyebrow">03 / SERVICES</p>
+        <h2 id="services-heading">What I can <span class="text-accent">take on.</span></h2>
+        <p class="section-intro">Three kinds of work I’m comfortable doing end to end. Anything outside this I’d rather say no to than guess at.</p>
+      </div>
+
+      <div class="trio-grid">
+        <article class="surface trio-card" data-reveal>
+          <span>01</span>
+          <h3>Personal sites</h3>
+          <p>A place to introduce yourself, show a few projects, and give people a way to reach you.</p>
+          <a class="text-link" href="services.html#service-personal">Details <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="surface trio-card" data-reveal>
+          <span>02</span>
+          <h3>Landing pages</h3>
+          <p>One focused page for a project, an event or a small business, with a clear next step.</p>
+          <a class="text-link" href="services.html#service-landing">Details <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="surface trio-card" data-reveal>
+          <span>03</span>
+          <h3>Layout fixes</h3>
+          <p>Spacing, typography and mobile problems in a page that already exists.</p>
+          <a class="text-link" href="services.html#service-fixes">Details <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing-band shell" aria-labelledby="cta-heading">
+      <div>
+        <p class="eyebrow">HAVE AN IDEA?</p>
+        <h2 id="cta-heading">Let’s make something <span class="text-accent">useful.</span></h2>
+      </div>
+      <a class="button button--solid" href="contact.html">Start a conversation <span aria-hidden="true">↗</span></a>
+    </section>
 
     <div class="next-section shell">
       <span class="mono-label">MIO / WEB DEVELOPMENT</span>
-      <a class="text-link" id="nextLink" href="#services">Next section <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="about.html">Next: About me <span aria-hidden="true">→</span></a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-main">
-      <a class="brand" href="#home" aria-label="Mio home"><span class="brand__mark" aria-hidden="true">M</span><span class="brand__name">MIO<span class="brand__period">.</span></span></a>
+      <a class="brand" href="index.html" aria-label="Mio — home">
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">MIO<span class="brand__period">.</span></span>
+      </a>
       <p>Built with curiosity and a lot of iteration.</p>
-      <a class="footer-top" href="#home">Back to top ↑</a>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="about.html">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a class="footer-top" href="#main">Back to top ↑</a>
     </div>
-    <div class="shell footer-bottom"><span>© <span id="year"></span> Mio. All rights reserved.</span><span>DESIGNED & BUILT WITH HTML / CSS / JS</span></div>
+    <div class="shell footer-bottom">
+      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
+      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+    </div>
   </footer>
 </body>
 </html>

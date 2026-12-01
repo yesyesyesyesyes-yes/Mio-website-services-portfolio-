@@ -1,0 +1,740 @@
+/* ==========================================================================
+   components.css — the reusable pieces
+   Anything that appears on more than one page lives here: the header, buttons,
+   card shells, form controls and the project filter toolbar.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Header and navigation
+   Sticky with a blur. On phones the blur made scrolling stutter, so
+   responsive.css swaps it for a nearly opaque background.
+   -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .075);
+  background: rgba(9, 10, 13, .84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.header-inner {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(196, 181, 253, .5);
+  border-radius: 11px;
+  background: var(--accent-wash);
+  color: var(--accent-bright);
+  font-size: 15px;
+  font-weight: 650;
+}
+.brand__name {
+  font-size: 14px;
+  font-weight: 720;
+  letter-spacing: .13em;
+}
+.brand__period { color: var(--accent-bright); }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.nav a {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color var(--fast), background var(--fast), border-color var(--fast);
+}
+.nav a:hover { color: var(--ink); background: rgba(255, 255, 255, .045); }
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .11);
+}
+.nav .nav__contact {
+  margin-left: 8px;
+  padding-inline: 17px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 650;
+}
+.nav .nav__contact:hover {
+  border-color: var(--accent-bright);
+  background: var(--accent-bright);
+  color: var(--bg);
+}
+
+.menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.menu-toggle span {
+  display: block;
+  width: 17px;
+  height: 1px;
+  margin: 5px auto;
+  background: var(--ink);
+  transition: transform .2s;
+}
+.menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3px) rotate(-45deg); }
+
+/* The travelling highlight needs the nav as its positioning context. Scoped to
+   the desktop breakpoint — making .nav relative on mobile broke the dropdown,
+   which is absolutely positioned against the header. */
+@media (min-width: 761px) {
+  .nav { position: relative; }
+}
+
+/* --------------------------------------------------------------------------
+   Buttons and links
+   -------------------------------------------------------------------------- */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+}
+.button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 0 19px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: background var(--fast), border-color var(--fast), color var(--fast), transform var(--fast);
+}
+.button:hover {
+  border-color: #737987;
+  background: rgba(255, 255, 255, .055);
+  transform: translateY(-1px);
+}
+.button--solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.button--solid:hover {
+  border-color: var(--accent-bright);
+  background: var(--accent-bright);
+  color: var(--bg);
+}
+.button--outline {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, .015);
+}
+.button--quiet {
+  min-height: 40px;
+  padding-inline: 15px;
+  font-size: 12px;
+}
+.button[disabled],
+.button[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.text-link span { color: var(--accent-bright); transition: transform var(--fast); }
+.text-link:hover span { transform: translate(3px, -2px); }
+
+.round-arrow {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--accent-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Tags, pills, notices
+   -------------------------------------------------------------------------- */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tag-row span {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #999daa;
+  font: 9px/1.2 var(--font-mono);
+  letter-spacing: .08em;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 25px;
+  padding: 19px 20px;
+  border: 1px solid rgba(167, 139, 250, .22);
+  border-radius: 13px;
+  background: rgba(167, 139, 250, .055);
+}
+.notice__icon {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(196, 181, 253, .5);
+  border-radius: 50%;
+  color: var(--accent-bright);
+  font: 12px var(--font-serif);
+}
+.notice p { margin: 0; color: var(--muted); font-size: 13px; }
+.notice strong { color: var(--ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+.mini-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 24px;
+}
+.mini-card__number {
+  color: var(--accent-bright);
+  font: 12px var(--font-mono);
+}
+.mini-card h3 { margin-bottom: 3px; font-size: 16px; }
+.mini-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* --------------------------------------------------------------------------
+   Disclosure
+   A native button with aria-expanded, so it works with a keyboard and with
+   JS disabled (the panel simply stays closed, which is the safe default).
+   -------------------------------------------------------------------------- */
+.details-toggle {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast), border-color var(--fast);
+}
+.details-toggle:hover {
+  border-color: #737987;
+  background: rgba(255, 255, 255, .055);
+}
+.details-toggle::after {
+  content: "+";
+  color: var(--accent-bright);
+  font: 13px/1 var(--font-mono);
+}
+.details-toggle[aria-expanded="true"]::after { content: "−"; }
+
+.details-panel {
+  margin-top: 16px;
+  padding: 19px 21px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .02);
+}
+.details-panel dl { display: grid; gap: 14px; margin: 0; }
+.details-panel dt {
+  margin-bottom: 3px;
+  color: var(--accent-bright);
+  font: 9px/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.details-panel dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   Ticker
+   -------------------------------------------------------------------------- */
+.ticker {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: rgba(255, 255, 255, .012);
+}
+/* Two identical runs side by side. The track slides by exactly -50%, which is
+   one full run, so the loop has no visible jump. Each run carries half the gap
+   on both sides to keep the spacing even across the seam. */
+.ticker__track {
+  width: max-content;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+}
+.ticker__run {
+  display: flex;
+  align-items: center;
+  gap: 29px;
+  padding-inline: 14.5px;
+  color: #9699a4;
+  font: 10px/1 var(--font-mono);
+  letter-spacing: .15em;
+  white-space: nowrap;
+}
+.ticker__run b { color: var(--accent); font-size: 12px; font-weight: 400; }
+
+/* --------------------------------------------------------------------------
+   Project filter toolbar
+   Hidden until JS runs, because filtering without JS would silently hide
+   projects. The grid itself is always visible.
+   -------------------------------------------------------------------------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.filter-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color var(--fast), border-color var(--fast), background var(--fast);
+}
+.filter-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+.filter-chip[aria-pressed="true"] {
+  border-color: rgba(196, 181, 253, .5);
+  background: var(--accent-wash);
+  color: var(--accent-bright);
+}
+.filter-chip__count {
+  margin-left: 7px;
+  color: var(--quiet);
+  font: 10px var(--font-mono);
+}
+
+.search-field {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+.search-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .025);
+  color: var(--ink);
+  font-size: 13px;
+}
+.search-field input::placeholder { color: var(--quiet); }
+.search-field input:focus {
+  border-color: rgba(196, 181, 253, .55);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, .13);
+}
+.search-field__hint {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--quiet);
+  font: 10px var(--font-mono);
+  pointer-events: none;
+}
+
+.result-count {
+  margin: 0 0 18px;
+  color: var(--quiet);
+  font: 10px var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.empty-state {
+  padding: 42px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+.empty-state h3 { margin-bottom: 6px; }
+.empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
+.empty-state .button { margin-top: 18px; }
+
+/* --------------------------------------------------------------------------
+   Stepper tabs (services process)
+   -------------------------------------------------------------------------- */
+.stepper__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stepper__tab {
+  min-height: 78px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .015);
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--fast), border-color var(--fast), background var(--fast);
+}
+.stepper__tab:hover { color: var(--ink); border-color: var(--line-strong); }
+.stepper__tab[aria-selected="true"] {
+  border-color: rgba(196, 181, 253, .45);
+  background: linear-gradient(150deg, rgba(167, 139, 250, .16), rgba(255, 255, 255, .02));
+  color: var(--ink);
+}
+.stepper__tab span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent-bright);
+  font: 10px var(--font-mono);
+  letter-spacing: .1em;
+}
+.stepper__tab strong { font-size: 14px; font-weight: 600; }
+.stepper__panel {
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .02);
+}
+.stepper__panel h3 { font-size: 20px; }
+.stepper__panel p { max-width: 660px; margin-bottom: 0; color: var(--muted); font-size: 14px; }
+.stepper__panel ul {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stepper__panel li {
+  position: relative;
+  padding-left: 19px;
+  color: var(--body);
+  font-size: 13px;
+}
+.stepper__panel li::before {
+  content: "";
+  position: absolute;
+  top: .58em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   One control style, used by the contact form and the search field. Error
+   styling hangs off aria-invalid so the visual state and the announced state
+   can never disagree.
+   -------------------------------------------------------------------------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.field { display: grid; gap: 7px; }
+.field--full { grid-column: 1 / -1; }
+.field label {
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.field .optional {
+  margin-left: 6px;
+  color: var(--quiet);
+  font: 10px var(--font-mono);
+  text-transform: uppercase;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .025);
+  color: var(--ink);
+  font: 14px/1.5 var(--font-sans);
+  transition: border-color var(--fast), background var(--fast), box-shadow var(--fast);
+}
+.field textarea {
+  min-height: 148px;
+  resize: vertical;
+}
+.field select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+.field input::placeholder,
+.field textarea::placeholder { color: var(--quiet); }
+.field input:hover,
+.field select:hover,
+.field textarea:hover { border-color: var(--line-strong); }
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: rgba(196, 181, 253, .6);
+  background: rgba(255, 255, 255, .04);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, .14);
+}
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: rgba(231, 156, 156, .7);
+  background: rgba(231, 156, 156, .05);
+}
+.field__hint {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.field__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.field__error:empty { display: none; }
+
+/* Bots fill this in; it is off-screen and out of the tab order, never
+   display:none, because some bots skip hidden fields. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.form-note {
+  max-width: 380px;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.form-status {
+  min-height: 24px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.form-status.is-error { color: var(--danger); }
+.form-status.is-ok { color: var(--ok); }
+
+/* --------------------------------------------------------------------------
+   GitHub repository cards
+   -------------------------------------------------------------------------- */
+.repo-status {
+  min-height: 24px;
+  margin: -18px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.repo-status.error { color: var(--danger); }
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.repo-card {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .018);
+  transition: border-color .2s, background .2s;
+}
+.repo-card:hover {
+  border-color: #555064;
+  background: rgba(255, 255, 255, .035);
+}
+.repo-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--quiet);
+  font: 9px var(--font-mono);
+  letter-spacing: .09em;
+}
+.repo-card h3 { overflow-wrap: anywhere; }
+.repo-card h3 a { text-decoration: none; }
+.repo-card h3 a:hover { color: var(--accent-bright); }
+.repo-card p {
+  min-height: 42px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.repo-actions { margin-top: 23px; }
+
+/* Loading skeleton — three lines that pulse, replaced when the data lands. */
+.repo-skeleton {
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .015);
+}
+.repo-skeleton span {
+  display: block;
+  height: 9px;
+  margin-bottom: 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .12), rgba(255, 255, 255, .06));
+  background-size: 200% 100%;
+}
+.repo-skeleton span:nth-child(1) { width: 34%; }
+.repo-skeleton span:nth-child(2) { width: 72%; height: 13px; }
+.repo-skeleton span:nth-child(3) { width: 88%; }
+
+/* --------------------------------------------------------------------------
+   Contact links
+   -------------------------------------------------------------------------- */
+.contact-links { align-self: center; }
+.contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 21px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.contact-link:first-child { border-top: 1px solid var(--line); }
+.contact-link small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--quiet);
+  font: 9px var(--font-mono);
+  letter-spacing: .13em;
+}
+.contact-link strong {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+}
+.contact-link b { color: var(--accent-bright); font-weight: 400; transition: transform var(--fast); }
+.contact-link:hover b { transform: translate(3px, -3px); }
+
+/* --------------------------------------------------------------------------
+   Bulleted lists used inside copy blocks
+   -------------------------------------------------------------------------- */
+.list-dots {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.list-dots li {
+  position: relative;
+  padding-left: 19px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.list-dots li::before {
+  content: "";
+  position: absolute;
+  top: .58em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}

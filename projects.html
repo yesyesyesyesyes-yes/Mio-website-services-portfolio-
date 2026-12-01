@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06081a">
+  <title>Projects — Mio</title>
+  <meta name="description" content="A transparent look at Mio's front-end projects: a personal portfolio, a published bakery demo, CSS experiments, a responsive testing process and a 3D hero study.">
+  <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/projects.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mio">
+  <meta property="og:title" content="Projects — Mio">
+  <meta property="og:description" content="The projects, experiments and practice work behind this portfolio — filterable, searchable, with notes on each decision.">
+  <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/projects.html">
+  <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
+  <meta property="og:image:alt" content="A violet nebula texture used as the site background.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="nebula-violet.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="responsive.css">
+
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/cosmos.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-page="projects">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="cosmos" id="cosmos" aria-hidden="true">
+    <div class="cosmos__base"></div>
+    <div class="cosmos__plane cosmos__plane--deep">
+      <div class="cosmos__galaxy"></div>
+      <div class="cosmos__stars cosmos__stars--far" data-stars="far"></div>
+    </div>
+    <div class="cosmos__plane cosmos__plane--mid">
+      <div class="cosmos__nebula cosmos__nebula--haze"></div>
+      <div class="cosmos__nebula cosmos__nebula--violet"></div>
+      <div class="cosmos__nebula cosmos__nebula--blue"></div>
+      <div class="cosmos__stars cosmos__stars--mid" data-stars="mid"></div>
+    </div>
+    <div class="cosmos__plane cosmos__plane--near">
+      <div class="cosmos__rays"></div>
+      <div class="cosmos__stars cosmos__stars--dust" data-stars="dust"></div>
+      <div class="cosmos__bright" data-stars="bright"></div>
+    </div>
+    <div class="cosmos__vignette"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Mio — home">
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">MIO<span class="brand__period">.</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button"
+        aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="projects.html" aria-current="page">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="page-hero shell">
+      <p class="eyebrow">02 / PROJECTS</p>
+      <h1>Experiments become<br><span class="text-accent">experience.</span></h1>
+      <p class="page-hero__lead">What I’ve built so far — a personal project, a published student demo, and the practice work that taught me the rest. Nothing here is presented as client work.</p>
+    </section>
+
+    <section class="section shell" aria-labelledby="projects-heading">
+      <div class="section-heading">
+        <p class="eyebrow">THE ARCHIVE</p>
+        <h2 id="projects-heading">Five things I’ve <span class="text-accent">made.</span></h2>
+        <p class="section-intro">Filter by type or search by technique. Each card has notes on what it was for and what I’d change.</p>
+      </div>
+
+      <!-- Filtering needs JS; without it the grid simply shows everything. -->
+      <div class="filter-bar">
+        <div class="filter-chips" role="group" aria-label="Filter projects by type">
+          <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">
+            All projects <span class="filter-chip__count" data-count-for="all"></span>
+          </button>
+          <button class="filter-chip" type="button" data-filter="personal" aria-pressed="false">
+            Personal <span class="filter-chip__count" data-count-for="personal"></span>
+          </button>
+          <button class="filter-chip" type="button" data-filter="practice" aria-pressed="false">
+            Practice <span class="filter-chip__count" data-count-for="practice"></span>
+          </button>
+          <button class="filter-chip" type="button" data-filter="demo" aria-pressed="false">
+            Published demos <span class="filter-chip__count" data-count-for="demo"></span>
+          </button>
+        </div>
+
+        <div class="search-field">
+          <label class="sr-only" for="projectSearch">Search projects</label>
+          <input type="search" id="projectSearch" placeholder="Search a technique…"
+            autocomplete="off" data-project-search aria-describedby="projectCount">
+          <span class="search-field__hint" aria-hidden="true">/</span>
+        </div>
+      </div>
+
+      <p class="result-count" id="projectCount" data-project-count role="status" aria-live="polite">
+        Showing 5 projects
+      </p>
+
+      <div class="project-grid" data-project-grid>
+        <article class="project-card" id="project-portfolio" data-project
+          data-category="personal"
+          data-tags="html css javascript es modules accessibility routing github api webgl three.js responsive layout">
+          <div class="project-card__art project-art--portfolio">
+            <span class="art-label">PROJECT / 01</span>
+            <span class="art-mono" aria-hidden="true">M<span>.</span></span>
+            <span class="art-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <div class="project-card__body">
+            <p class="project-card__meta"><span>PERSONAL PROJECT</span><span>HTML / CSS / JS</span></p>
+            <h2>Mio portfolio</h2>
+            <p>This website. Five real pages, a layered CSS background, a WebGL hero with a CSS fallback, and a GitHub feed that knows how to fail.</p>
+            <div class="tag-row"><span>ACCESSIBILITY</span><span>LAYOUT SYSTEM</span><span>GITHUB API</span></div>
+            <div class="project-card__foot">
+              <p class="project-status">STATUS <strong>Published · Iterating</strong></p>
+              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-portfolio">Project notes</button>
+            </div>
+            <div class="details-panel" id="notes-portfolio" hidden>
+              <dl>
+                <div><dt>Purpose</dt><dd>One place to present my projects, services and contact details without hiding everything behind a single page.</dd></div>
+                <div><dt>What I built</dt><dd>Five linked pages sharing one design system, split stylesheets, ES modules per page, a cosmic background that picks its own detail level, and expandable notes on each project.</dd></div>
+                <div><dt>Decision</dt><dd>Real pages instead of hash routing. Deep links now work without JavaScript, each page gets its own title and description, and the browser’s back button behaves normally.</dd></div>
+                <div><dt>Next</dt><dd>Fewer transitions, and a proper pass on Firefox and Safari — I’ve mostly tested in Chromium.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" id="project-bakery" data-project
+          data-category="demo"
+          data-tags="html css product layout content structure responsive images bakery landing page">
+          <div class="project-card__art project-art--bakery">
+            <span class="art-label">PROJECT / 02</span>
+            <span class="art-serif" aria-hidden="true">BAKERY<span>CONCEPT</span></span>
+            <span class="art-circles" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <div class="project-card__body">
+            <p class="project-card__meta"><span>PUBLISHED DEMO</span><span>HTML / CSS</span></p>
+            <h2>Goldilocks cake website demo</h2>
+            <p>A student-made bakery concept with product listings, images and prices. Built to practise image-led layout, not as a business site.</p>
+            <div class="tag-row"><span>PRODUCT LAYOUT</span><span>CONTENT STRUCTURE</span></div>
+            <div class="project-card__foot">
+              <p class="project-status">STATUS <strong>Published demo</strong></p>
+              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-bakery">Project notes</button>
+            </div>
+            <div class="details-panel" id="notes-bakery" hidden>
+              <dl>
+                <div><dt>Purpose</dt><dd>Practise a page where images carry the design: product cards, prices, and a clear order of information.</dd></div>
+                <div><dt>What I built</dt><dd>Product listings with images and prices, a readable section structure, and a responsive layout in plain HTML and CSS.</dd></div>
+                <div><dt>Decision</dt><dd>No framework. Every layout decision stays visible in the stylesheet, which is what I wanted to learn from it.</dd></div>
+                <div><dt>Note</dt><dd>Unofficial student project. Not affiliated with or endorsed by Goldilocks. Trademarks and product imagery belong to their respective owners.</dd></div>
+              </dl>
+              <a class="text-link" href="https://goldilock-website-demo.netlify.app/" target="_blank" rel="noopener noreferrer" style="margin-top:16px">Open live demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" id="project-css-lab" data-project
+          data-category="practice"
+          data-tags="css layout grid flexbox typography spacing animation variables design system">
+          <div class="project-card__art project-art--css">
+            <span class="art-label">PROJECT / 03</span>
+            <span class="art-type" aria-hidden="true">CSS<br>LAB<span>_</span></span>
+            <span class="art-lines" aria-hidden="true"></span>
+          </div>
+          <div class="project-card__body">
+            <p class="project-card__meta"><span>ONGOING EXPERIMENTS</span><span>HTML / CSS</span></p>
+            <h2>CSS layout lab</h2>
+            <p>Small isolated experiments with layout, spacing, typography and visual effects — one idea per page, so I can see what actually changed.</p>
+            <div class="tag-row"><span>LAYOUT</span><span>TYPOGRAPHY</span><span>ANIMATION</span></div>
+            <div class="project-card__foot">
+              <p class="project-status">STATUS <strong>Ongoing practice</strong></p>
+              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-css-lab">Project notes</button>
+            </div>
+            <div class="details-panel" id="notes-css-lab" hidden>
+              <dl>
+                <div><dt>Purpose</dt><dd>Practise the parts of CSS that decide how a page feels: layout, spacing, type and motion.</dd></div>
+                <div><dt>What I built</dt><dd>Small pages that each test one idea — grid and flex layouts, a type scale, card compositions and simple transitions — instead of one large site.</dd></div>
+                <div><dt>Decision</dt><dd>Keep each experiment small and share one set of custom properties, so a change to spacing or colour is made once and applies everywhere.</dd></div>
+                <div><dt>Status</dt><dd>Ongoing practice. Nothing here is presented as client work.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" id="project-testing" data-project
+          data-category="practice"
+          data-tags="qa testing debugging responsive mobile touch targets accessibility keyboard form validation">
+          <div class="project-card__art project-art--testing">
+            <span class="art-label">PROJECT / 04</span>
+            <span class="art-wire" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+            <span class="art-word" aria-hidden="true">TEST<br>ITERATE</span>
+          </div>
+          <div class="project-card__body">
+            <p class="project-card__meta"><span>DEVELOPMENT PROCESS</span><span>FRONT-END</span></p>
+            <h2>Responsive testing</h2>
+            <p>The checklist I run before calling a layout finished: navigation, link targets, text wrapping, touch targets and the narrowest viewport.</p>
+            <div class="tag-row"><span>QA</span><span>MOBILE</span><span>DEBUGGING</span></div>
+            <div class="project-card__foot">
+              <p class="project-status">STATUS <strong>Applied to personal projects</strong></p>
+              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-testing">Project notes</button>
+            </div>
+            <div class="details-panel" id="notes-testing" hidden>
+              <dl>
+                <div><dt>Purpose</dt><dd>A repeatable check I run on my own pages before calling a layout finished.</dd></div>
+                <div><dt>What I built</dt><dd>A written checklist covering navigation, link targets, text wrapping, touch target size, keyboard focus and layouts at 320, 390, 768 and 1440 pixels.</dd></div>
+                <div><dt>Decision</dt><dd>Check the narrowest layout first. Problems that only appear at small widths are usually structural, so fixing them late means rewriting a media query.</dd></div>
+                <div><dt>Status</dt><dd>A working process rather than a finished deliverable.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" id="project-motion" data-project
+          data-category="practice"
+          data-tags="webgl three.js javascript animation performance fallback prefers-reduced-motion canvas 3d">
+          <div class="project-card__art project-art--motion">
+            <span class="art-label">PROJECT / 05</span>
+            <span class="art-orbit" aria-hidden="true"></span>
+            <span class="art-orb" aria-hidden="true"></span>
+          </div>
+          <div class="project-card__body">
+            <p class="project-card__meta"><span>EXPERIMENT</span><span>WEBGL / JS</span></p>
+            <h2>Hero motion study</h2>
+            <p>One faceted object, about eighty triangles, and a hard budget. The interesting part was deciding when <em>not</em> to load it.</p>
+            <div class="tag-row"><span>THREE.JS</span><span>PERFORMANCE</span><span>FALLBACKS</span></div>
+            <div class="project-card__foot">
+              <p class="project-status">STATUS <strong>In use on the home page</strong></p>
+              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-motion">Project notes</button>
+            </div>
+            <div class="details-panel" id="notes-motion" hidden>
+              <dl>
+                <div><dt>Purpose</dt><dd>Give the home page one real focal point without turning the site into a 3D demo.</dd></div>
+                <div><dt>What I built</dt><dd>An icosahedron with edge lines, a glow sprite drawn at runtime, one orbit ring and a satellite. No textures, no shadows, no post-processing.</dd></div>
+                <div><dt>Decision</dt><dd>Three.js is only fetched on a wide, fine-pointer, non-reduced-motion device. Phones, save-data users and anyone who asked for less motion get a CSS orb that is designed to be the final visual — and nothing is downloaded for it.</dd></div>
+                <div><dt>Next</dt><dd>The scene pauses when the card scrolls away, but I haven’t measured frame rate on a genuinely low-end Android phone.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" id="projectEmpty" hidden>
+        <h3>Nothing matches that yet</h3>
+        <p>Try a shorter search, or clear the filters to see all five projects.</p>
+        <button class="button button--quiet" type="button" data-filter-reset>Clear filters</button>
+      </div>
+    </section>
+
+    <!-- Live repository feed. Loaded only when this section is near the
+         viewport, so the API is not hit on every page of the site. -->
+    <section class="section github-section shell" id="github" aria-labelledby="github-heading">
+      <div class="github-head">
+        <div>
+          <p class="eyebrow">03 / GITHUB</p>
+          <h2 id="github-heading">Recent <span class="text-accent">repositories.</span></h2>
+        </div>
+        <a class="button button--outline" href="https://github.com/yesyesyesyesyes-yes" target="_blank" rel="noopener noreferrer">
+          Visit GitHub profile <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="mono-label" style="margin-bottom:16px">SOURCE: GITHUB PUBLIC API</p>
+      <p class="repo-status" id="repoStatus" role="status" aria-live="polite">Repositories load when this section is reached.</p>
+      <div class="repo-grid" id="repoList" aria-busy="false"></div>
+      <div class="button-row repo-actions">
+        <button class="button button--outline" id="repoMore" type="button" hidden>Load more</button>
+        <button class="button button--outline" id="repoRetry" type="button" hidden>Try again</button>
+      </div>
+    </section>
+
+    <div class="next-section shell">
+      <span class="mono-label">MIO / PROJECTS</span>
+      <a class="text-link" href="services.html">Next: Services <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-main">
+      <a class="brand" href="index.html" aria-label="Mio — home">
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">MIO<span class="brand__period">.</span></span>
+      </a>
+      <p>Built with curiosity and a lot of iteration.</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="about.html">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a class="footer-top" href="#main">Back to top ↑</a>
+    </div>
+    <div class="shell footer-bottom">
+      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
+      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+    </div>
+  </footer>
+</body>
+</html>

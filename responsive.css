@@ -1,0 +1,178 @@
+/* ==========================================================================
+   responsive.css — breakpoints
+   Loaded last so a media query here always beats a base rule in another file.
+   Three widths only: 900 (tablet), 760 (phone nav), 480 (small phone).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Tablet
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .nav { gap: 1px; }
+  .nav a { padding-inline: 10px; font-size: 12px; }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, .85fr);
+    gap: 42px;
+  }
+  .hero-stage { aspect-ratio: 5 / 4; }
+
+  .story-grid { grid-template-columns: 1fr; }
+  .contact-layout { grid-template-columns: 1fr; gap: 22px; }
+  .contact-copy { padding: 28px; }
+
+  .stepper__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trio-grid > :last-child { grid-column: 1 / -1; }
+}
+
+/* --------------------------------------------------------------------------
+   Phone
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .shell { width: min(var(--shell), calc(100% - 36px)); }
+
+  /* Header: the blur cost more than it gave on a phone, so the panel is solid
+     and only the header keeps a light blur. */
+  .site-header {
+    background: rgba(9, 10, 13, .94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .header-inner { min-height: 68px; }
+  .menu-toggle { display: block; }
+  .nav {
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 18px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #090a0d;
+  }
+  .nav.is-open { display: flex; }
+  .nav a { min-height: 46px; padding-inline: 14px; font-size: 14px; }
+  .nav .nav__contact { margin: 5px 0 0; justify-content: center; }
+  .nav__glow { display: none; }
+
+  .hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 46px;
+    padding-top: 76px;
+    padding-bottom: 58px;
+  }
+  .hero h1 { font-size: clamp(46px, 12vw, 72px); }
+  .hero-card { max-width: 560px; }
+  .hero-stage { aspect-ratio: 4 / 3; min-height: 260px; }
+
+  .section { padding-top: var(--space-2xl); }
+  .section--compact { padding-top: 76px; }
+  .page-hero { padding-top: 78px; }
+
+  .about-grid,
+  .featured-grid { grid-template-columns: 1fr; }
+  .about-main { min-height: 0; }
+  .surface__label { margin-bottom: 35px; }
+  .featured-project__art { min-height: 235px; }
+
+  .closing-band {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 80px;
+    margin-bottom: 65px;
+    padding: 27px;
+  }
+
+  .project-grid { grid-template-columns: 1fr; }
+  .project-card__art { min-height: 190px; }
+  .filter-bar { align-items: stretch; flex-direction: column; }
+  .search-field { max-width: none; }
+
+  .timeline__item { grid-template-columns: 38px minmax(0, 1fr); gap: 14px; }
+  .skill-line { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+  .skill-level { grid-column: 2; justify-self: start; margin-top: 3px; }
+
+  .service-row { grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
+  .service-row__symbol { display: none; }
+  .deliverables { grid-template-columns: 1fr; }
+  .stepper__panel { padding: 22px; }
+
+  .form-card { padding: 24px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field--full { grid-column: auto; }
+
+  .details-panel { padding: 16px 17px; }
+  .next-section { margin-top: 75px; }
+
+  /* Re-composed mobile cosmos rather than a scaled desktop version: the
+     nebulae move to the top and bottom edges so the text column stays clear. */
+  .cosmos__base {
+    background:
+      radial-gradient(ellipse 130% 36% at 85% -4%, rgba(var(--c-violet), .22), transparent 72%),
+      radial-gradient(ellipse 120% 32% at 5% 104%, rgba(var(--c-blue), .22), transparent 72%),
+      radial-gradient(ellipse 90% 60% at 50% 50%, rgba(8, 10, 28, 0), rgba(2, 3, 10, .5) 100%),
+      linear-gradient(180deg, #080a1f 0%, #060818 55%, #05060f 100%);
+  }
+  .cosmos__nebula--violet { top: -6%; right: -80%; width: 210vw; height: 54vh; opacity: .72; }
+  .cosmos__nebula--blue { bottom: -10%; left: -90%; width: 200vw; height: 50vh; opacity: .62; }
+  .cosmos__galaxy { top: 66%; left: 56%; width: 110px; height: 32px; }
+  .cosmos__vignette { background: radial-gradient(ellipse 150% 110% at 50% 46%, transparent 55%, rgba(2, 3, 9, .42) 100%); }
+}
+
+/* --------------------------------------------------------------------------
+   Small phone
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .shell { width: calc(100% - 32px); }
+  h1 { font-size: clamp(43px, 13vw, 60px); }
+
+  .hero { padding-top: 64px; }
+  .hero__lead,
+  .page-hero__lead { font-size: 15px; }
+  .hero__meta { flex-wrap: wrap; font-size: 9px; }
+  .hero-card__top,
+  .hero-card__bottom { padding-inline: 14px; font-size: 8px; }
+
+  .section-heading--row { flex-direction: column; align-items: flex-start; }
+  .about-main { padding: 25px; }
+  .mini-card { padding: 17px; }
+
+  .trio-grid { grid-template-columns: 1fr; }
+  .trio-grid > :last-child { grid-column: auto; }
+  .trio-card { min-height: 150px; }
+  .trio-card > span { margin-bottom: 22px; }
+
+  .repo-grid { grid-template-columns: 1fr; }
+  .stepper__tabs { grid-template-columns: 1fr; }
+  .stepper__tab { min-height: 0; }
+
+  .service-row { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 26px 0; }
+  .service-row h2 { font-size: 23px; }
+  .tag-row span { font-size: 8px; }
+  .project-card__meta { font-size: 8px; }
+
+  .contact-copy { padding: 22px 18px; }
+  .form-card { padding: 20px 18px; }
+  .form-footer { flex-direction: column; align-items: flex-start; }
+  .form-footer .button { width: 100%; }
+
+  .footer-main {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 25px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 16px;
+  }
+  .ticker__run { min-height: 50px; gap: 20px; font-size: 9px; }
+  .next-section { flex-direction: column; align-items: flex-start; }
+}

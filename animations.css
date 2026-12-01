@@ -1,0 +1,424 @@
+/* ==========================================================================
+   animations.css — atmosphere, keyframes, motion
+   Everything that moves lives here so I can answer one question quickly:
+   "what is animating, and does it stop when the user asks it to?"
+   Only transform and opacity are animated. Pointer-driven effects are gated
+   by .pointer-motion, which interactions.js sets for a fine pointer without a
+   reduced-motion preference.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Cosmic background
+   Fixed, page-independent, pointer-transparent. Layer order back to front:
+   base -> deep plane (galaxy, far stars) -> mid plane (nebulae, mid stars)
+   -> near plane (rays, dust, bright stars) -> vignette.
+   Tier comes from cosmos.js as data-tier="high|medium|low".
+   -------------------------------------------------------------------------- */
+.cosmos {
+  --c-violet: 139, 92, 246;
+  --c-lav: 196, 181, 253;
+  --c-blue: 56, 88, 200;
+  --c-cyan: 120, 200, 240;
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background: #06081a;
+}
+.cosmos__base,
+.cosmos__plane,
+.cosmos__vignette { position: absolute; inset: 0; }
+.cosmos__base {
+  background:
+    radial-gradient(ellipse 70% 55% at 88% -8%, rgba(var(--c-violet), .20), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 2% 108%, rgba(var(--c-blue), .20), transparent 72%),
+    radial-gradient(ellipse 45% 70% at 100% 62%, rgba(60, 40, 150, .16), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 50%, rgba(8, 10, 28, 0), rgba(2, 3, 10, .55) 100%),
+    linear-gradient(180deg, #080a1f 0%, #060818 55%, #05060f 100%);
+}
+
+/* Nebula images are pre-baked webp textures, positioned away from the text
+   column so they never compete with body copy. */
+.cosmos__nebula {
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.cosmos__nebula--haze {
+  inset: -20% -30% -10% 20%;
+  opacity: .55;
+  background-image:
+    radial-gradient(ellipse 50% 40% at 62% 34%, rgba(110, 70, 210, .20), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 30% 70%, rgba(150, 60, 150, .10), transparent 70%);
+}
+.cosmos__nebula--violet {
+  top: -18%;
+  right: -34%;
+  width: 118vw;
+  height: 82vh;
+  opacity: .82;
+  background-image: url("nebula-violet.webp");
+  transform: rotate(-8deg);
+}
+.cosmos__nebula--blue {
+  bottom: -22%;
+  left: -38%;
+  width: 112vw;
+  height: 78vh;
+  opacity: .7;
+  background-image: url("nebula-blue.webp");
+  transform: rotate(6deg) scaleX(-1);
+}
+
+.cosmos__galaxy {
+  position: absolute;
+  top: 61%;
+  left: 70%;
+  width: 150px;
+  height: 42px;
+  opacity: .55;
+  transform: rotate(-24deg);
+  background: radial-gradient(ellipse at center, rgba(var(--c-lav), .5), rgba(var(--c-violet), .16) 38%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+}
+
+.cosmos__rays {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 70%;
+  height: 120%;
+  opacity: .5;
+  background: repeating-linear-gradient(112deg, transparent 0 9%, rgba(var(--c-lav), .035) 11%, transparent 14% 24%);
+  -webkit-mask-image: radial-gradient(ellipse at 100% 0, #000, transparent 68%);
+  mask-image: radial-gradient(ellipse at 100% 0, #000, transparent 68%);
+}
+
+/* Star layers are filled by cosmos.js with box-shadow points. Without JS the
+   composition still works from the gradients above. */
+.cosmos__stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: transparent;
+}
+.cosmos__stars--far { opacity: .75; }
+.cosmos__stars--mid { opacity: .85; }
+.cosmos__stars--dust { opacity: .55; }
+.cosmos__bright { position: absolute; inset: 0; }
+.cosmos__star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f4f1ff;
+  opacity: var(--o);
+  box-shadow: 0 0 calc(var(--s) * 4) calc(var(--s) * .8) rgba(var(--c-lav), .38);
+}
+.cosmos__star--cross::before,
+.cosmos__star--cross::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: rgba(230, 224, 255, .5);
+  transform: translate(-50%, -50%);
+}
+.cosmos__star--cross::before {
+  width: calc(var(--s) * 9);
+  height: 1px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000, transparent);
+}
+.cosmos__star--cross::after {
+  width: 1px;
+  height: calc(var(--s) * 9);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000, transparent);
+}
+
+.cosmos__vignette {
+  background: radial-gradient(ellipse 120% 105% at 50% 46%, transparent 52%, rgba(2, 3, 9, .38) 82%, rgba(1, 2, 6, .6) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cosmos[data-motion="on"]:not([data-tier="low"]) .cosmos__nebula--violet {
+    animation: nebula-a 140s ease-in-out -35s infinite alternate;
+    will-change: transform;
+  }
+  .cosmos[data-motion="on"]:not([data-tier="low"]) .cosmos__nebula--blue {
+    animation: nebula-b 175s ease-in-out -90s infinite alternate;
+    will-change: transform;
+  }
+  .cosmos[data-motion="on"][data-tier="high"] .cosmos__nebula--haze {
+    animation: nebula-c 210s ease-in-out -60s infinite alternate;
+  }
+  .cosmos[data-motion="on"][data-tier="high"] .cosmos__rays {
+    animation: rays 120s ease-in-out -20s infinite alternate;
+  }
+  .cosmos[data-motion="on"] .cosmos__stars--far { animation: twinkle-a 9s ease-in-out -2s infinite alternate; }
+  .cosmos[data-motion="on"] .cosmos__stars--mid { animation: twinkle-b 13s ease-in-out -7s infinite alternate; }
+  .cosmos[data-motion="on"][data-tier="high"] .cosmos__stars--dust { animation: drift 240s ease-in-out infinite alternate; }
+  .cosmos[data-motion="on"][data-tier="high"] .cosmos__star { animation: twinkle-c var(--d) ease-in-out var(--t) infinite alternate; }
+  .cosmos[data-paused="true"] *,
+  .cosmos[data-paused="true"] *::before,
+  .cosmos[data-paused="true"] *::after { animation-play-state: paused !important; }
+
+  /* Alternate-direction loops: no keyframe jump, nothing resets or vanishes. */
+  @keyframes nebula-a {
+    from { transform: rotate(-8deg) translate3d(0, 0, 0) scale(1); }
+    to { transform: rotate(-4deg) translate3d(-3vw, 3vh, 0) scale(1.07); }
+  }
+  @keyframes nebula-b {
+    from { transform: rotate(6deg) scaleX(-1) translate3d(0, 0, 0) scale(1.04); }
+    to { transform: rotate(2deg) scaleX(-1) translate3d(-3vw, -2vh, 0) scale(.98); }
+  }
+  @keyframes nebula-c {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-4vw, 2vh, 0) scale(1.1); }
+  }
+  @keyframes rays {
+    from { transform: translate3d(0, 0, 0); opacity: .35; }
+    to { transform: translate3d(-4%, 2%, 0); opacity: .55; }
+  }
+  @keyframes twinkle-a { from { opacity: .55; } to { opacity: .85; } }
+  @keyframes twinkle-b { from { opacity: .62; } to { opacity: .95; } }
+  @keyframes twinkle-c { from { opacity: var(--o); } to { opacity: calc(var(--o) * .35); } }
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-40px, -90px, 0); }
+  }
+}
+
+/* Cheap tiers: drop the most expensive layers rather than scaling them down. */
+.cosmos[data-tier="medium"] .cosmos__rays,
+.cosmos[data-tier="medium"] .cosmos__nebula--haze,
+.cosmos[data-tier="low"] .cosmos__rays,
+.cosmos[data-tier="low"] .cosmos__galaxy,
+.cosmos[data-tier="low"] .cosmos__nebula--haze { display: none; }
+.cosmos[data-tier="low"] .cosmos__star { box-shadow: none; }
+.cosmos[data-tier="low"] .cosmos__star--cross::before,
+.cosmos[data-tier="low"] .cosmos__star--cross::after { display: none; }
+
+/* --------------------------------------------------------------------------
+   Cinematic hero introduction
+   One staggered rise for the copy, then the stage card. The hero is above the
+   fold on every desktop, so a scroll-triggered reveal would never fire.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__copy > * {
+    animation: hero-rise .95s var(--spring) both;
+  }
+  .js .hero__copy > :nth-child(1) { animation-delay: .04s; }
+  .js .hero__copy > :nth-child(2) { animation-delay: .11s; }
+  .js .hero__copy > :nth-child(3) { animation-delay: .19s; }
+  .js .hero__copy > :nth-child(4) { animation-delay: .27s; }
+  .js .hero__copy > :nth-child(5) { animation-delay: .34s; }
+
+  .js .hero-card { animation: hero-card-in 1.15s var(--spring) .3s both; }
+  .js .hero-orb__body { animation: orb-breathe 9s ease-in-out 1.4s infinite alternate; }
+  .js .hero-orb__ring { animation: ring-drift 26s linear infinite; }
+  .js .hero-orb__ring--alt { animation: ring-drift-alt 34s linear infinite; }
+
+  .js .page-hero > * { animation: hero-rise .8s var(--spring) both; }
+  .js .page-hero > :nth-child(2) { animation-delay: .08s; }
+  .js .page-hero > :nth-child(3) { animation-delay: .15s; }
+  .js .page-hero > :nth-child(4) { animation-delay: .22s; }
+
+  @keyframes hero-rise {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes hero-card-in {
+    from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.965); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes orb-breathe {
+    from { box-shadow: inset -16px -20px 46px rgba(5, 3, 15, .9), inset 10px 12px 34px rgba(226, 214, 255, .3), 0 0 60px rgba(139, 92, 246, .34); }
+    to { box-shadow: inset -16px -20px 46px rgba(5, 3, 15, .9), inset 10px 12px 34px rgba(226, 214, 255, .38), 0 0 92px rgba(139, 92, 246, .5); }
+  }
+  @keyframes ring-drift { to { transform: rotate(343deg); } }
+  @keyframes ring-drift-alt { to { transform: rotate(-348deg); } }
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveals
+   IntersectionObserver adds .is-inview once, then unobserves, so nothing ever
+   fades back out while scrolling up.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; }
+  .js .reveal.is-inview {
+    opacity: 1;
+    animation: reveal-in .85s var(--spring) var(--reveal-delay, 0ms) backwards;
+  }
+  @keyframes reveal-in {
+    from { opacity: 0; transform: translate3d(0, 24px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+}
+
+/* Scroll-linked parallax. animations.js writes --parallax-y; the CSS decides
+   how far each element travels so JS never guesses. */
+[data-parallax] { will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-parallax] { transform: translate3d(0, var(--parallax-y, 0px), 0); }
+}
+
+/* --------------------------------------------------------------------------
+   Page transitions
+   navigation.js adds .is-leaving before following an internal link. The
+   arrival animation runs on load, so a direct visit and a click both settle
+   the same way.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js main { animation: page-in .5s var(--ease) backwards; }
+  .js .is-leaving main {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ticker
+   The track holds two identical runs of text, so -50% is a seamless loop.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ticker__track { animation: ticker-slide 42s linear infinite; }
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+  @keyframes ticker-slide {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Magnetic controls (fine pointer only)
+   interactions.js writes --mx/--my; the transition gives the spring back.
+   -------------------------------------------------------------------------- */
+.pointer-motion .button,
+.pointer-motion .details-toggle,
+.pointer-motion .round-arrow {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform .5s var(--spring), background .18s, border-color .18s, color .18s, box-shadow .3s;
+}
+.pointer-motion .button:hover {
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 1px), 0);
+}
+
+/* --------------------------------------------------------------------------
+   Trailing ring accent
+   The native cursor stays visible. This is an accent, not a replacement.
+   -------------------------------------------------------------------------- */
+.cursor-ring {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(196, 181, 253, .7);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s, border-color .3s, background-color .3s;
+  will-change: transform;
+}
+.cursor-ring.is-live { opacity: .55; }
+.cursor-ring.is-hot { border-color: rgba(228, 219, 255, .95); background: rgba(167, 139, 250, .08); }
+.cursor-ring.is-down { border-color: rgba(255, 255, 255, .9); }
+
+/* --------------------------------------------------------------------------
+   Navigation highlight
+   One element that slides between links instead of six separate hover states.
+   -------------------------------------------------------------------------- */
+.nav__glow {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 0;
+  width: 0;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(196, 181, 253, .16), rgba(139, 92, 246, .07));
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .18);
+  opacity: 0;
+  transform: translate(0, -50%);
+  transition: transform .45s var(--spring), width .45s var(--spring), opacity .3s;
+  pointer-events: none;
+}
+.nav__glow.is-on { opacity: 1; }
+
+/* --------------------------------------------------------------------------
+   Artwork tilt and glare (fine pointer only)
+   Only the artwork moves, never the card text, so nothing shifts while reading.
+   -------------------------------------------------------------------------- */
+.tilts {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .65s var(--spring);
+}
+.project-card__art::after,
+.featured-project__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(196, 181, 253, .16), transparent 44%);
+  opacity: 0;
+  transition: opacity .45s;
+  pointer-events: none;
+}
+.tilts:hover::after { opacity: 1; }
+
+/* --------------------------------------------------------------------------
+   Loading states
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .repo-skeleton span { animation: skeleton-pulse 1.6s ease-in-out infinite; }
+  @keyframes skeleton-pulse {
+    from { background-position: 140% 0; opacity: .7; }
+    to { background-position: -40% 0; opacity: 1; }
+  }
+  .is-busy .button__spinner { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+.button__spinner {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-top-color: var(--accent-bright);
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   Coarse pointers: no hover-dependent effects at all
+   -------------------------------------------------------------------------- */
+@media (hover: none) {
+  .tilts { transform: none; }
+  .cursor-ring, .nav__glow { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos *,
+  .cosmos *::before,
+  .cosmos *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) { .cosmos { display: none; } }

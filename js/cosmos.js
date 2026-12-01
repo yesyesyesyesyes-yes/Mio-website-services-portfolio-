@@ -1,8 +1,9 @@
-/* Cosmic background controller.
-   Self-contained: touches only #cosmos. Generates a deterministic star field,
-   picks a performance tier, pauses when the tab is hidden, and (high tier,
-   fine pointers only) applies a very small parallax. No continuous loops
-   except the short-lived parallax easing, which stops once settled. */
+/* The background. Nothing outside #cosmos is touched.
+
+   It picks a star count from a few device signals, downgrades itself if the
+   first couple of seconds are choppy, pauses when the tab is hidden, and adds
+   a slight pointer parallax on the high tier. The only continuous work is the
+   parallax easing, which stops as soon as it settles. */
 (() => {
   "use strict";
   const cosmos = document.getElementById("cosmos");

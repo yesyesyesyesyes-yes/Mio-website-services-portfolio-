@@ -1,14 +1,16 @@
-/* Hero 3D stage — one faceted object, nothing more.
-   The scene only loads when it can be shown well: WebGL present, a fine
-   pointer, no reduced-motion preference, no Save-Data, a wide viewport, and a
-   cosmos tier above "low". In every other case the CSS orb in the markup stays
-   put, so the hero is never empty and nothing is downloaded for it.
+/* The hero scene: one faceted object, nothing more.
 
-   Scene budget: ~80 triangles, no textures loaded from the network (the glow
-   is drawn into a canvas at runtime), no shadow maps, no post-processing,
-   device pixel ratio capped at 1.75 (1.5 below 1200px). Rendering pauses when
-   the card scrolls away, when the tab is hidden, and if the cosmos controller
-   downgrades the device to the low tier. */
+   This only runs on index.html. It loads at all only when it can be shown
+   well — WebGL present, a fine pointer, no reduced-motion preference, no
+   Save-Data, a wide viewport, and a cosmos tier above "low". Everywhere else
+   the CSS orb already in the markup stays put, so the hero never looks empty
+   and nothing is downloaded for it.
+
+   Budget: about 80 triangles, no image textures (the glow is drawn into a
+   canvas at runtime), no shadow maps, no post-processing, and a device pixel
+   ratio capped at 1.75 (1.5 below 1200px). Drawing pauses when the card
+   scrolls away, when the tab is hidden, and if cosmos.js downgrades the device
+   to the low tier. */
 (() => {
   "use strict";
 
@@ -60,25 +62,11 @@
     }
   }
 
-  /* A deep link to another view never needs the library: wait for Home. */
-  function homeVisible() {
-    const page = document.querySelector('[data-page="home"]');
-    return Boolean(page) && getComputedStyle(page).display !== "none";
+  /* Wait until the page has loaded before fetching anything, so the scene
+     never competes with the stylesheet and the first paint for bandwidth. */
+  function schedule() {
+    timer = window.setTimeout(start, 240);
   }
-
-  function waitForHome() {
-    if (!homeVisible()) return;
-    window.removeEventListener("hashchange", waitForHome);
-    timer = window.setTimeout(start, 160);
-  }
-
-  const schedule = () => {
-    if (homeVisible()) {
-      timer = window.setTimeout(start, 240);
-      return;
-    }
-    window.addEventListener("hashchange", waitForHome);
-  };
 
   if (document.readyState === "complete") schedule();
   else window.addEventListener("load", schedule, { once: true });
