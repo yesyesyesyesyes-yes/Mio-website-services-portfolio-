@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06081a">
-  <title>Mio — Student web developer</title>
-  <meta name="description" content="Mio is a student web developer in the Philippines building small, responsive websites and front-end projects with HTML, CSS and JavaScript.">
+  <title>Mio — Learning front-end development</title>
+  <meta name="description" content="Mio is learning front-end development by building complete, responsive websites with HTML, CSS and JavaScript. Projects, notes and honest progress.">
   <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mio">
-  <meta property="og:title" content="Mio — Student web developer">
+  <meta property="og:title" content="Mio — Learning front-end development">
   <meta property="og:description" content="Small, responsive websites built carefully with HTML, CSS and JavaScript.">
   <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/">
   <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="rtl.css">
   <link rel="stylesheet" href="responsive.css">
 
   <!-- Adds .js before first paint so reveal animations can start hidden without
@@ -33,7 +34,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-page="home">
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 
   <!-- Background. Repeated in each page because there is no build step; it has
        to be in the HTML or it would only appear once JS runs. -->
@@ -59,52 +60,72 @@
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" type="button"
-        aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
-        <span></span><span></span>
-      </button>
+      <div class="header-tools">
+        <nav class="nav" id="primaryNav" aria-label="Primary navigation" data-i18n-attr="aria-label:a11y.primaryNav">
+          <a href="index.html" aria-current="page" data-i18n="nav.home">Home</a>
+          <a href="about.html" data-i18n="nav.about">About</a>
+          <a href="projects.html" data-i18n="nav.projects">Projects</a>
+          <a href="services.html" data-i18n="nav.services">Services</a>
+          <a href="contact.html" class="nav__contact"><span data-i18n="nav.contact">Contact</span> <span aria-hidden="true">↗</span></a>
+        </nav>
 
-      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="about.html">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+        <!-- Native select: keyboard support, screen-reader support and the
+             phone picker come for free. The options are written in their own
+             language so nobody has to translate a menu of language names. -->
+        <div class="lang">
+          <label class="sr-only" for="langSelect" data-i18n="a11y.language">Language</label>
+          <select class="lang__select" id="langSelect" aria-label="Language" data-i18n-attr="aria-label:a11y.language">
+            <option value="en" lang="en">English</option>
+            <option value="ru" lang="ru">Русский</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="es" lang="es">Español</option>
+            <option value="ar" lang="ar">العربية</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="fil" lang="fil">Filipino</option>
+          </select>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav"
+          data-i18n-attr="aria-label:a11y.menuOpen">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- Main introduction. Kept to one idea so the work below gets attention. -->
     <section class="hero shell">
       <div class="hero__copy">
-        <p class="eyebrow"><span class="status-dot"></span> STUDENT WEB DEVELOPER · PHILIPPINES</p>
-        <h1>Clear websites.<br><span class="text-accent">Carefully built.</span></h1>
-        <p class="hero__lead">I’m Mio. I build small, responsive websites — portfolios, landing pages and layout fixes — with hand-written HTML, CSS and JavaScript.</p>
+        <p class="eyebrow"><span class="status-dot"></span> <span data-i18n="home.eyebrow">LEARNING FRONT-END DEVELOPMENT</span></p>
+        <h1 data-i18n-html="home.title">Still learning.<br><span class="text-accent">Already building.</span></h1>
+        <p class="hero__lead" data-i18n="home.lead">I’m Mio. I’m learning front-end development by building complete, responsive websites with hand-written HTML, CSS and JavaScript — and writing down what I get wrong along the way.</p>
         <div class="button-row">
-          <a class="button button--solid" href="projects.html">Explore my work <span aria-hidden="true">↗</span></a>
-          <a class="button button--outline" href="services.html">What I offer</a>
+          <a class="button button--solid" href="projects.html"><span data-i18n="home.ctaWork">See the projects</span> <span aria-hidden="true">↗</span></a>
+          <a class="button button--outline" href="services.html" data-i18n="home.ctaOffer">What I can help with</a>
         </div>
         <div class="hero__meta">
           <span>HTML / CSS / JAVASCRIPT</span>
           <span class="meta-divider" aria-hidden="true"></span>
-          <span>LEARNING BY BUILDING</span>
+          <span data-i18n="home.meta">LEARNING IN PUBLIC</span>
         </div>
       </div>
 
       <!-- The stage holds either a WebGL scene or the CSS orb underneath it.
            The orb is what most phones will see, so it is a finished visual. -->
       <div class="hero-card" data-parallax="0.035"
-        role="img" aria-label="A faceted crystal orb lit in violet and blue, held inside a thin tilted orbit ring, slowly turning.">
+        role="img" aria-label="A faceted crystal orb lit in violet and blue, held inside a thin tilted orbit ring, slowly turning."
+        data-i18n-attr="aria-label:a11y.heroArt">
         <div class="hero-card__top">
           <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="mono-label">BUILD / 001</span>
-          <span class="hero-card__live"><span class="status-dot"></span> IN PROGRESS</span>
+          <span class="hero-card__live"><span class="status-dot"></span> <span data-i18n="ui.ongoing">ONGOING</span></span>
         </div>
         <div class="hero-stage" data-hero-stage>
           <div class="hero-orb" aria-hidden="true">
@@ -114,11 +135,11 @@
             <span class="hero-orb__body"></span>
             <span class="hero-orb__facet"></span>
           </div>
-          <p class="hero-stage__caption">// A simple idea, made real.</p>
+          <p class="hero-stage__caption" data-i18n="home.cardCaption">// A small idea, built carefully.</p>
         </div>
         <div class="hero-card__bottom">
-          <span>DESIGN / DEVELOPMENT</span>
-          <span>PHILIPPINES <span aria-hidden="true">↗</span></span>
+          <span data-i18n="home.cardLeft">DESIGN / DEVELOPMENT</span>
+          <span data-i18n="home.cardRight">BUILDING IN PUBLIC</span>
         </div>
       </div>
     </section>
@@ -126,54 +147,54 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker__track">
         <div class="ticker__run">
-          <span>RESPONSIVE DESIGN</span><b>✳</b><span>FRONT-END DEVELOPMENT</span><b>✳</b>
-          <span>USER EXPERIENCE</span><b>✳</b><span>CONTINUOUS LEARNING</span><b>✳</b>
+          <span data-i18n="ticker.one">RESPONSIVE LAYOUTS</span><b>✳</b><span data-i18n="ticker.two">FRONT-END BASICS</span><b>✳</b>
+          <span data-i18n="ticker.three">CAREFUL DETAILS</span><b>✳</b><span data-i18n="ticker.four">LEARNING BY BUILDING</span><b>✳</b>
         </div>
         <div class="ticker__run">
-          <span>RESPONSIVE DESIGN</span><b>✳</b><span>FRONT-END DEVELOPMENT</span><b>✳</b>
-          <span>USER EXPERIENCE</span><b>✳</b><span>CONTINUOUS LEARNING</span><b>✳</b>
+          <span data-i18n="ticker.one">RESPONSIVE LAYOUTS</span><b>✳</b><span data-i18n="ticker.two">FRONT-END BASICS</span><b>✳</b>
+          <span data-i18n="ticker.three">CAREFUL DETAILS</span><b>✳</b><span data-i18n="ticker.four">LEARNING BY BUILDING</span><b>✳</b>
         </div>
       </div>
     </div>
 
     <section class="section shell" aria-labelledby="about-heading">
       <div class="section-heading">
-        <p class="eyebrow">01 / ABOUT</p>
-        <h2 id="about-heading">Learning through <span class="text-accent">real work.</span></h2>
-        <p class="section-intro">I’m building my skills by making complete projects, testing them, and improving what doesn’t work.</p>
+        <p class="eyebrow" data-i18n="home.aboutEyebrow">01 / ABOUT</p>
+        <h2 id="about-heading" data-i18n-html="home.aboutTitle">Learning through <span class="text-accent">real work.</span></h2>
+        <p class="section-intro" data-i18n="home.aboutIntro">Everything here is built to practise something specific: layout, structure, or a piece of JavaScript I did not understand yet.</p>
       </div>
 
       <div class="about-grid">
         <article class="surface about-main" data-reveal>
-          <p class="surface__label">A PRACTICAL APPROACH</p>
-          <h3>Understand the goal.<br>Build the interface.<br>Improve the details.</h3>
-          <p>I’m most interested in the part of web development where design and functionality meet. I care about clear layouts, useful interactions, and making a page work properly on a smaller screen.</p>
+          <p class="surface__label" data-i18n="home.aboutLabel">HOW I WORK</p>
+          <h3 data-i18n-html="home.aboutHeadline">Understand the goal.<br>Build the page.<br>Fix what breaks.</h3>
+          <p data-i18n="home.aboutBody">I’m most interested in the point where design and code meet: clear hierarchy, comfortable spacing, and a layout that still works on a narrow screen. Most of my learning happens when a page I thought was finished falls apart at 320 pixels.</p>
         </article>
         <div class="about-side">
           <article class="surface mini-card" data-reveal>
             <span class="mini-card__number">01</span>
-            <div><h3>Build</h3><p>Turn ideas into working pages.</p></div>
+            <div><h3 data-i18n="home.mini1">Build</h3><p data-i18n="home.mini1p">Turn an idea into working files.</p></div>
           </article>
           <article class="surface mini-card" data-reveal>
             <span class="mini-card__number">02</span>
-            <div><h3>Test</h3><p>Check the experience across screens.</p></div>
+            <div><h3 data-i18n="home.mini2">Test</h3><p data-i18n="home.mini2p">Check it on the smallest screen first.</p></div>
           </article>
           <article class="surface mini-card" data-reveal>
             <span class="mini-card__number">03</span>
-            <div><h3>Refine</h3><p>Fix issues and improve the details.</p></div>
+            <div><h3 data-i18n="home.mini3">Refine</h3><p data-i18n="home.mini3p">Rewrite what I explained badly.</p></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Project showcase. Two entries here; the full set lives on projects.html. -->
+    <!-- Two entries here; the full set of twelve lives on projects.html. -->
     <section class="section section--compact shell" aria-labelledby="work-heading">
       <div class="section-heading section-heading--row">
         <div>
-          <p class="eyebrow">02 / SELECTED WORK</p>
-          <h2 id="work-heading">Made to <span class="text-accent">learn.</span></h2>
+          <p class="eyebrow" data-i18n="home.workEyebrow">02 / SELECTED PROJECTS</p>
+          <h2 id="work-heading" data-i18n-html="home.workTitle">Made to <span class="text-accent">learn.</span></h2>
         </div>
-        <a class="text-link" href="projects.html">All projects <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="projects.html"><span data-i18n="home.allProjects">All projects</span> <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="featured-grid">
@@ -185,28 +206,31 @@
               <div class="art-browser__line"></div>
               <div class="art-browser__block"></div>
             </div>
-            <span class="art-caption">A personal space<br>for the work.</span>
+            <span class="art-caption" data-i18n-html="home.featOneCaption">A personal space<br>for the work.</span>
           </div>
           <div class="featured-project__info">
             <div>
-              <p class="mono-label">01 — PERSONAL PROJECT</p>
-              <h3>Mio portfolio</h3>
+              <p class="mono-label" data-i18n="home.featOneMeta">PERSONAL PROJECT · PUBLISHED</p>
+              <h3 data-i18n="project.portfolio.title">Mio portfolio</h3>
             </div>
             <span class="round-arrow" aria-hidden="true">↗</span>
           </div>
         </a>
 
-        <a class="featured-project" href="projects.html#project-bakery" data-reveal>
-          <div class="featured-project__art featured-project__art--shop">
-            <span class="art-label">PUBLISHED DEMO / 02</span>
-            <div class="shop-art" aria-hidden="true">
-              <span>CAKE<br>STUDIO</span><i></i><i></i><i></i>
+        <a class="featured-project" href="projects.html#project-tasks" data-reveal>
+          <div class="featured-project__art featured-project__art--board">
+            <span class="art-label">CONCEPT / 05</span>
+            <div class="board-art" aria-hidden="true">
+              <span class="board-art__col"><i></i><i></i><i></i></span>
+              <span class="board-art__col"><i></i><i></i></span>
+              <span class="board-art__col"><i></i><i></i><i></i></span>
             </div>
+            <span class="art-caption" data-i18n="home.featTwoCaption">A board that keeps<br>its state.</span>
           </div>
           <div class="featured-project__info">
             <div>
-              <p class="mono-label">02 — STUDENT DEMO</p>
-              <h3>Bakery website concept</h3>
+              <p class="mono-label" data-i18n="home.featTwoMeta">CONCEPT · IN DESIGN</p>
+              <h3 data-i18n="project.tasks.title">Task board</h3>
             </div>
             <span class="round-arrow" aria-hidden="true">↗</span>
           </div>
@@ -216,65 +240,65 @@
 
     <section class="section shell" aria-labelledby="services-heading">
       <div class="section-heading">
-        <p class="eyebrow">03 / SERVICES</p>
-        <h2 id="services-heading">What I can <span class="text-accent">take on.</span></h2>
-        <p class="section-intro">Three kinds of work I’m comfortable doing end to end. Anything outside this I’d rather say no to than guess at.</p>
+        <p class="eyebrow" data-i18n="home.servicesEyebrow">03 / WHAT I CAN HELP WITH</p>
+        <h2 id="services-heading" data-i18n-html="home.servicesTitle">Small things, <span class="text-accent">done properly.</span></h2>
+        <p class="section-intro" data-i18n="home.servicesIntro">I’m still early in this, so the honest list is short. Each item is something I have built at least once and can test myself.</p>
       </div>
 
       <div class="trio-grid">
         <article class="surface trio-card" data-reveal>
           <span>01</span>
-          <h3>Personal sites</h3>
-          <p>A place to introduce yourself, show a few projects, and give people a way to reach you.</p>
-          <a class="text-link" href="services.html#service-personal">Details <span aria-hidden="true">↗</span></a>
+          <h3 data-i18n="home.svc1t">Personal pages</h3>
+          <p data-i18n="home.svc1p">A simple page that introduces someone, shows a few projects and gives people one clear way to make contact.</p>
+          <a class="text-link" href="services.html#service-personal"><span data-i18n="ui.details">Details</span> <span aria-hidden="true">↗</span></a>
         </article>
         <article class="surface trio-card" data-reveal>
           <span>02</span>
-          <h3>Landing pages</h3>
-          <p>One focused page for a project, an event or a small business, with a clear next step.</p>
-          <a class="text-link" href="services.html#service-landing">Details <span aria-hidden="true">↗</span></a>
+          <h3 data-i18n="home.svc2t">Landing pages</h3>
+          <p data-i18n="home.svc2p">One page for an event or a small project, with a readable structure and an obvious next step.</p>
+          <a class="text-link" href="services.html#service-landing"><span data-i18n="ui.details">Details</span> <span aria-hidden="true">↗</span></a>
         </article>
         <article class="surface trio-card" data-reveal>
           <span>03</span>
-          <h3>Layout fixes</h3>
-          <p>Spacing, typography and mobile problems in a page that already exists.</p>
-          <a class="text-link" href="services.html#service-fixes">Details <span aria-hidden="true">↗</span></a>
+          <h3 data-i18n="home.svc3t">Layout fixes</h3>
+          <p data-i18n="home.svc3p">Spacing, type and narrow-screen problems in a page that already exists, changed in the existing styles.</p>
+          <a class="text-link" href="services.html#service-fixes"><span data-i18n="ui.details">Details</span> <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </section>
 
     <section class="closing-band shell" aria-labelledby="cta-heading">
       <div>
-        <p class="eyebrow">HAVE AN IDEA?</p>
-        <h2 id="cta-heading">Let’s make something <span class="text-accent">useful.</span></h2>
+        <p class="eyebrow" data-i18n="home.closeEyebrow">CONTACT</p>
+        <h2 id="cta-heading" data-i18n-html="home.closeTitle">Say hello, or <span class="text-accent">ask a question.</span></h2>
       </div>
-      <a class="button button--solid" href="contact.html">Start a conversation <span aria-hidden="true">↗</span></a>
+      <a class="button button--solid" href="contact.html"><span data-i18n="home.closeCta">Send a message</span> <span aria-hidden="true">↗</span></a>
     </section>
 
     <div class="next-section shell">
       <span class="mono-label">MIO / WEB DEVELOPMENT</span>
-      <a class="text-link" href="about.html">Next: About me <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="about.html"><span data-i18n="home.nextLink">Next: About me</span> <span aria-hidden="true">→</span></a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-main">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
-      <p>Built with curiosity and a lot of iteration.</p>
-      <nav class="footer-nav" aria-label="Footer">
-        <a href="about.html">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact</a>
+      <p data-i18n="footer.tagline">Built with curiosity and a lot of iteration.</p>
+      <nav class="footer-nav" aria-label="Footer" data-i18n-attr="aria-label:a11y.footerNav">
+        <a href="about.html" data-i18n="nav.about">About</a>
+        <a href="projects.html" data-i18n="nav.projects">Projects</a>
+        <a href="services.html" data-i18n="nav.services">Services</a>
+        <a href="contact.html" data-i18n="nav.contact">Contact</a>
       </nav>
-      <a class="footer-top" href="#main">Back to top ↑</a>
+      <button class="footer-top" type="button" data-scroll-top><span data-i18n="footer.top">Back to top</span> ↑</button>
     </div>
     <div class="shell footer-bottom">
-      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
-      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+      <span>© <span id="year">2026</span> Mio.</span>
+      <span data-i18n="footer.credit">DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
     </div>
   </footer>
 </body>

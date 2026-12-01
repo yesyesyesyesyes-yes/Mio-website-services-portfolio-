@@ -251,89 +251,33 @@
 .featured-project__art--portfolio {
   background: radial-gradient(ellipse at 68% 45%, rgba(130, 105, 191, .22), transparent 55%), #12131a;
 }
-.featured-project__art--shop {
-  background: radial-gradient(ellipse at 50% 110%, rgba(211, 151, 113, .2), transparent 65%), #181411;
+.featured-project__art--board {
+  background: radial-gradient(ellipse at 42% 0%, rgba(110, 140, 214, .22), transparent 62%), #101320;
 }
-.art-label {
-  position: relative;
-  z-index: 2;
-  color: #9b9eaa;
-  font: 10px var(--font-mono);
-  letter-spacing: .12em;
-}
-.art-browser {
+.board-art {
   position: absolute;
-  top: 57px;
-  left: 18%;
-  width: 66%;
-  height: 170px;
-  border: 1px solid rgba(255, 255, 255, .2);
-  border-radius: 9px;
-  background: rgba(18, 19, 27, .8);
-  transform: rotate(-5deg);
-  box-shadow: 0 18px 55px rgba(0, 0, 0, .4);
+  inset: 58px 26px 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  transform: rotate(-3deg);
 }
-.art-browser > span {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin: 12px 0 0 11px;
-  border-radius: 50%;
-  background: #555866;
-}
-.art-browser__line {
-  width: 58%;
-  height: 8px;
-  margin: 25px 0 0 18px;
-  border-radius: 9px;
-  background: #d8d5e4;
-  opacity: .8;
-}
-.art-browser__block {
-  width: 38%;
-  height: 42px;
-  margin: 12px 0 0 18px;
-  border: 1px solid rgba(196, 181, 253, .5);
-  border-radius: 5px;
-  background: rgba(167, 139, 250, .13);
-}
-.art-caption {
-  position: absolute;
-  right: 22px;
-  bottom: 22px;
-  color: #d8d2e9;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: right;
-}
-.shop-art {
-  position: absolute;
-  inset: 66px 30px 22px;
+.board-art__col {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(239, 205, 175, .18);
-  background: rgba(10, 8, 7, .3);
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .025);
 }
-.shop-art > span {
-  position: relative;
-  z-index: 2;
-  color: #f1d7c3;
-  font: 500 clamp(27px, 4vw, 42px)/.92 var(--font-serif);
-  letter-spacing: .04em;
-  text-align: center;
+.board-art__col i {
+  height: 22px;
+  border: 1px solid rgba(196, 181, 253, .24);
+  border-radius: 5px;
+  background: rgba(196, 181, 253, .14);
 }
-.shop-art i {
-  position: absolute;
-  bottom: 12px;
-  width: 72px;
-  height: 72px;
-  border: 1px solid rgba(239, 205, 175, .3);
-  border-radius: 50%;
-}
-.shop-art i:nth-of-type(1) { left: 12%; }
-.shop-art i:nth-of-type(2) { left: calc(50% - 36px); bottom: 22px; }
-.shop-art i:nth-of-type(3) { right: 12%; }
+.board-art__col i:nth-child(2) { height: 32px; }
 .featured-project__info {
   min-height: 92px;
   display: flex;
@@ -574,7 +518,48 @@
 }
 .project-card .details-toggle { margin-top: 0; }
 
-/* Art variants */
+/* Art variants
+   Twelve concepts, one vocabulary: each card sets two palette values and
+   places one constructed detail — spines, a cup, equaliser bars, a chart. The
+   shapes are shared, the compositions are not, so the grid reads as a set
+   without twelve copies of the same tile. */
+.project-art--bookstore,
+.project-art--cafe,
+.project-art--music,
+.project-art--tasks,
+.project-art--weather,
+.project-art--learning,
+.project-art--expenses,
+.project-art--recipes,
+.project-art--store,
+.project-art--school,
+.project-art--event {
+  background:
+    radial-gradient(ellipse at 72% 4%, var(--art-glow), transparent 62%),
+    var(--art-bg);
+}
+.project-art--bookstore { --art-bg: #131009; --art-glow: rgba(214, 168, 92, .26); --art-ink: #f0dcc0; }
+.project-art--cafe      { --art-bg: #14100d; --art-glow: rgba(206, 150, 110, .24); --art-ink: #f2d9c6; }
+.project-art--music     { --art-bg: #0d1218; --art-glow: rgba(96, 190, 190, .22); --art-ink: #d3f0ee; }
+.project-art--tasks     { --art-bg: #0f1310; --art-glow: rgba(120, 200, 150, .18); --art-ink: #dcefe2; }
+.project-art--weather   { --art-bg: #0d1220; --art-glow: rgba(110, 160, 235, .26); --art-ink: #dbe8ff; }
+.project-art--learning  { --art-bg: #111027; --art-glow: rgba(140, 120, 240, .24); --art-ink: #e2dcff; }
+.project-art--expenses  { --art-bg: #0d1412; --art-glow: rgba(120, 210, 180, .20); --art-ink: #d8f2e8; }
+.project-art--recipes   { --art-bg: #171012; --art-glow: rgba(214, 140, 150, .20); --art-ink: #f3dde0; }
+.project-art--store     { --art-bg: #12101b; --art-glow: rgba(167, 139, 250, .24); --art-ink: #e8e2ff; }
+.project-art--school    { --art-bg: #0f1420; --art-glow: rgba(120, 160, 230, .20); --art-ink: #dde7f8; }
+.project-art--event     { --art-bg: #171017; --art-glow: rgba(230, 140, 180, .22); --art-ink: #f7dbe8; }
+
+.art-glyph {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  color: var(--art-ink, #ece7ff);
+  font: 500 clamp(30px, 4.2vw, 44px)/1 var(--font-sans);
+  letter-spacing: -.03em;
+}
+.art-glyph--serif { font-family: var(--font-serif); font-weight: 400; letter-spacing: .01em; }
+
 .project-art--portfolio {
   background: radial-gradient(ellipse at 50% 50%, rgba(167, 139, 250, .22), transparent 60%), #12121a;
 }
@@ -605,135 +590,257 @@
 .project-art--portfolio .art-bars i:nth-child(2) { height: 53px; }
 .project-art--portfolio .art-bars i:nth-child(3) { height: 24px; }
 
-.project-art--bakery {
-  background: radial-gradient(ellipse at 50% 100%, rgba(207, 153, 116, .2), transparent 58%), #17130f;
-}
-.project-art--bakery .art-serif {
+/* Bookstore: three book spines. */
+.art-stack {
   position: absolute;
-  top: 52px;
-  left: 24px;
-  color: #ecd6c4;
-  font: 30px/.9 var(--font-serif);
-  letter-spacing: .04em;
-}
-.project-art--bakery .art-serif span {
-  display: block;
-  margin-top: 6px;
-  font: 9px var(--font-mono);
-  letter-spacing: .2em;
-}
-.project-art--bakery .art-circles {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
+  top: 34px;
+  right: 26px;
   display: flex;
-  gap: 8px;
-}
-.project-art--bakery .art-circles i {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(236, 214, 196, .42);
-  border-radius: 50%;
-}
-.project-art--bakery .art-circles i:nth-child(2) { transform: translateY(-12px); }
-
-.project-art--css {
-  background: radial-gradient(ellipse at 70% 70%, rgba(167, 139, 250, .2), transparent 55%), #11121a;
-}
-.project-art--css .art-type {
-  position: absolute;
-  top: 50px;
-  left: 24px;
-  color: #e3ddf3;
-  font: 500 clamp(40px, 5vw, 62px)/.85 var(--font-mono);
-  letter-spacing: -.09em;
-}
-.project-art--css .art-type span { color: var(--accent-bright); }
-.project-art--css .art-lines {
-  position: absolute;
-  right: 22px;
-  bottom: 22px;
-  width: 36%;
-  height: 66px;
-  border: 1px solid rgba(196, 181, 253, .35);
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
-  background: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(196, 181, 253, .22) 12px 13px);
-}
-
-.project-art--testing {
-  background: radial-gradient(ellipse at 50% 50%, rgba(90, 120, 170, .18), transparent 60%), #10141b;
-}
-.project-art--testing .art-wire {
-  position: absolute;
-  top: 46px;
-  left: 22px;
-  right: 22px;
-  height: 118px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  align-items: flex-end;
   gap: 7px;
 }
-.project-art--testing .art-wire i {
-  border: 1px solid rgba(167, 190, 230, .35);
-  border-radius: 6px;
-  background: rgba(130, 160, 205, .06);
+.art-stack i {
+  width: 13px;
+  height: 62px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--art-ink), rgba(255, 255, 255, .05));
+  opacity: .55;
 }
-.project-art--testing .art-wire b {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 38px;
-  border: 1px solid rgba(167, 190, 230, .28);
-  border-radius: 6px;
-}
-.project-art--testing .art-word {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  color: #b9c9e2;
-  font: 9px/1.5 var(--font-mono);
-  letter-spacing: .12em;
-  text-align: right;
-}
+.art-stack i:nth-child(2) { height: 82px; }
+.art-stack i:nth-child(3) { height: 48px; }
 
-.project-art--motion {
-  background: radial-gradient(ellipse at 50% 40%, rgba(96, 64, 190, .34), transparent 68%), #0d0e17;
-}
-.project-art--motion .art-orb {
+/* Cafe: a cup, drawn with two borders. */
+.art-cup {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 78px;
-  height: 78px;
-  margin: -39px 0 0 -39px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #f4eeff, #cbb8ff 16%, #8a6bf5 42%, #2b1a56 72%, #120c24 100%);
-  box-shadow: inset -10px -12px 26px rgba(5, 3, 15, .85), 0 0 44px rgba(139, 92, 246, .45);
+  top: 46px;
+  right: 40px;
+  width: 52px;
+  height: 42px;
+  border: 1px solid rgba(242, 217, 198, .5);
+  border-radius: 4px 4px 18px 18px;
 }
-.project-art--motion .art-orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 170px;
-  height: 56px;
-  margin: -28px 0 0 -85px;
-  border: 1px solid rgba(196, 181, 253, .34);
-  border-radius: 50%;
-  transform: rotate(-16deg);
-}
-.project-art--motion .art-orbit::after {
+.art-cup::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 3%;
-  width: 5px;
-  height: 5px;
-  margin-top: -3px;
+  top: 7px;
+  right: -15px;
+  width: 17px;
+  height: 20px;
+  border: 1px solid rgba(242, 217, 198, .42);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+
+/* Music: a small equaliser. */
+.art-eq {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+.art-eq i {
+  width: 7px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--art-ink);
+  opacity: .5;
+}
+.art-eq i:nth-child(2) { height: 40px; }
+.art-eq i:nth-child(3) { height: 28px; }
+.art-eq i:nth-child(4) { height: 52px; }
+.art-eq i:nth-child(5) { height: 34px; }
+
+/* Task board: three columns of cards. */
+.art-cols {
+  position: absolute;
+  top: 38px;
+  right: 22px;
+  width: 56%;
+  height: 112px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.art-cols i {
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent);
+}
+.art-cols i:nth-child(2) { margin-top: 12px; }
+
+/* Weather: sun and a five-day strip. */
+.art-sun {
+  position: absolute;
+  top: 32px;
+  right: 30px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  background: #ded3ff;
-  box-shadow: 0 0 10px rgba(196, 181, 253, .9);
+  background: radial-gradient(circle at 40% 35%, #fff6d8, #f3c96d 46%, rgba(243, 201, 109, 0) 74%);
+  box-shadow: 0 0 42px rgba(243, 201, 109, .26);
+}
+.art-forecast {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.art-forecast i {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(219, 232, 255, .34);
+}
+.art-forecast i:nth-child(2) { width: 82%; }
+.art-forecast i:nth-child(3) { width: 66%; }
+.art-forecast i:nth-child(4) { width: 48%; }
+
+/* Learning: progress bars. */
+.art-progress {
+  position: absolute;
+  top: 40px;
+  right: 24px;
+  width: 52%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.art-progress i {
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--art-ink), rgba(255, 255, 255, .04));
+  opacity: .5;
+}
+.art-progress i:nth-child(2) { width: 64%; }
+.art-progress i:nth-child(3) { width: 38%; }
+
+/* Expenses: a small bar chart. */
+.art-chart {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  height: 74px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.art-chart i {
+  width: 14px;
+  height: 30px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(120, 210, 180, .42);
+}
+.art-chart i:nth-child(2) { height: 52px; }
+.art-chart i:nth-child(3) { height: 22px; }
+.art-chart i:nth-child(4) { height: 68px; }
+
+/* Recipes: stacked recipe cards. */
+.art-sheet {
+  position: absolute;
+  top: 38px;
+  right: 26px;
+  width: 92px;
+  height: 100px;
+}
+.art-sheet i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .035);
+}
+.art-sheet i:nth-child(1) { transform: rotate(-9deg) translate(-9px, 6px); }
+.art-sheet i:nth-child(2) { transform: rotate(3deg); }
+.art-sheet i:nth-child(3) { transform: rotate(12deg) translate(9px, 7px); }
+
+/* Storefront: product tiles and a count. */
+.art-tiles {
+  position: absolute;
+  top: 34px;
+  right: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 44px);
+  gap: 7px;
+}
+.art-tiles i {
+  height: 44px;
+  border: 1px solid rgba(196, 181, 253, .26);
+  border-radius: 8px;
+  background: linear-gradient(150deg, rgba(196, 181, 253, .18), transparent);
+}
+.art-cart {
+  position: absolute;
+  right: 26px;
+  bottom: 20px;
+  min-width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--art-ink);
+  color: #12101b;
+  font: 600 11px var(--font-mono);
+}
+
+/* School: a notice board. */
+.art-notice {
+  position: absolute;
+  top: 52px;
+  right: 24px;
+  bottom: 20px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .03);
+}
+.art-notice i {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(221, 231, 248, .38);
+}
+.art-notice i:nth-child(2) { width: 84%; }
+.art-notice i:nth-child(3) { width: 70%; }
+.art-notice i:nth-child(4) { width: 52%; }
+
+/* Event: a ticket stub. */
+.art-ticket {
+  position: absolute;
+  top: 54px;
+  right: 26px;
+  width: 138px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border: 1px dashed rgba(247, 219, 232, .38);
+  border-radius: 8px;
+  background: linear-gradient(120deg, rgba(230, 140, 180, .16), transparent);
+}
+.art-ticket b {
+  color: var(--art-ink);
+  font: 600 13px var(--font-mono);
+  letter-spacing: .13em;
+}
+.art-ticket i {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 15px;
+  height: 15px;
+  margin-top: -8px;
+  border: 1px solid rgba(247, 219, 232, .38);
+  border-radius: 50%;
+  background: #171017;
 }
 
 /* --------------------------------------------------------------------------

@@ -32,6 +32,11 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-serif: Georgia, "Times New Roman", serif;
 
+  /* Type per writing system. No web fonts are downloaded: each stack leans on
+     faces the device already has, so a Japanese or Arabic page costs the same
+     bytes as the English one. */
+  --line-body: 1.65;
+
   /* Spacing scale. The old stylesheet used hand-picked pixel values; new
      blocks use these so vertical rhythm stays even across pages. */
   --space-3xs: 4px;
@@ -62,6 +67,25 @@ html {
   scroll-padding-top: 88px;
   -webkit-text-size-adjust: 100%;
 }
+
+html[lang="ja"] {
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
+}
+html[lang="ar"] {
+  --font-sans: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+  --font-serif: "Noto Naskh Arabic", "Geeza Pro", Tahoma, serif;
+}
+/* Arabic sits on a deeper baseline and has no case, so the tight heading
+   tracking used for Latin text makes it harder to read. */
+html[lang="ar"] body { line-height: 1.78; }
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3 { letter-spacing: 0; line-height: 1.28; }
+html[lang="ja"] h1,
+html[lang="ja"] h2,
+html[lang="ja"] h3 { letter-spacing: -.01em; line-height: 1.18; }
+html[lang="de"] h1,
+html[lang="de"] h2 { letter-spacing: -.04em; }
 
 body {
   margin: 0;
@@ -279,10 +303,16 @@ h4 {
   transition: color var(--fast);
 }
 .footer-nav a:hover { color: var(--accent-bright); }
+/* A real button, not an anchor: it scrolls, so it must not write a hash into
+   the URL or leave a history entry behind. */
 .footer-top {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
   color: var(--muted);
-  text-decoration: none;
+  font: inherit;
   font-size: 12px;
+  cursor: pointer;
 }
 .footer-top:hover { color: var(--accent-bright); }
 .footer-bottom {

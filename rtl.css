@@ -1,0 +1,73 @@
+/* ==========================================================================
+   rtl.css — right-to-left corrections
+   Loaded on every page and almost always inactive: every rule here is scoped
+   to :root[dir="rtl"], which i18n.js sets when Arabic is chosen.
+
+   Most of the layout already uses margin-inline, padding-inline, grid and
+   flex, so it mirrors without help. What is listed below is the small set of
+   places where a physical left/right was the right call in a left-to-right
+   layout and the wrong one here.
+   ========================================================================== */
+
+[dir="rtl"] .skip-link {
+  left: auto;
+  right: 12px;
+}
+
+[dir="rtl"] .nav .nav__contact { margin-left: 0; margin-right: 8px; }
+
+[dir="rtl"] .lang__select {
+  padding: 0 11px 0 26px;
+  background-position: left 10px center;
+}
+
+/* Arrows point at the reading direction, not at the old one. */
+[dir="rtl"] .text-link span,
+[dir="rtl"] .footer-top span,
+[dir="rtl"] .round-arrow,
+[dir="rtl"] .service-row__symbol,
+[dir="rtl"] .contact-link b {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .text-link:hover span { transform: scaleX(-1) translate(3px, -2px); }
+
+/* Text that was deliberately right-aligned in the artwork. */
+[dir="rtl"] .art-caption {
+  right: auto;
+  left: 22px;
+  text-align: left;
+}
+
+/* List markers and bullets sit on the other side. */
+[dir="rtl"] .deliverables li,
+[dir="rtl"] .mini-steps li,
+[dir="rtl"] .list-dots li { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .mini-steps li { padding-right: 34px; }
+[dir="rtl"] .deliverables li::before,
+[dir="rtl"] .list-dots li::before { left: auto; right: 0; }
+[dir="rtl"] .mini-steps li::before { left: auto; right: 0; }
+
+/* Definition lists right-align their values in a left-to-right layout; that
+   stays on the reading-end side here too. */
+[dir="rtl"] .fact-list dd { text-align: left; }
+
+/* Latin-only labels (HTML, CSS, JS) stay left-to-right even inside the page. */
+[dir="rtl"] .mono-label,
+[dir="rtl"] .tag-row span,
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .project-card__meta,
+[dir="rtl"] .timeline__tag,
+[dir="rtl"] .skill-level,
+[dir="rtl"] .filter-chip__count {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Keyboard hint and the code-like hero caption read left to right. */
+[dir="rtl"] .search-field__hint,
+[dir="rtl"] .hero-stage__caption { direction: ltr; }
+
+@media (max-width: 760px) {
+  [dir="rtl"] .nav .nav__contact { margin: 5px 0 0; }
+}

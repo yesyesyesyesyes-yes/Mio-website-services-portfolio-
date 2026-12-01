@@ -394,15 +394,6 @@
     from { background-position: 140% 0; opacity: .7; }
     to { background-position: -40% 0; opacity: 1; }
   }
-  .is-busy .button__spinner { animation: spin .9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-}
-.button__spinner {
-  width: 12px;
-  height: 12px;
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-top-color: var(--accent-bright);
-  border-radius: 50%;
 }
 
 /* --------------------------------------------------------------------------

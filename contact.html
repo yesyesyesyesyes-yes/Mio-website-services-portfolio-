@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06081a">
   <title>Contact — Mio</title>
-  <meta name="description" content="Get in touch with Mio about a small website, landing page or layout fix. Email, Discord, and a short enquiry form.">
+  <meta name="description" content="How to get in touch with Mio about a small website, a landing page or a CSS layout problem — through a public GitHub issue, with no email address published.">
   <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/contact.html">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mio">
   <meta property="og:title" content="Contact — Mio">
-  <meta property="og:description" content="Tell me what you're building and I'll be clear about what I can take on.">
+  <meta property="og:description" content="Tell me what you are building, and I'll be clear about what I can take on.">
   <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/contact.html">
   <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
   <meta property="og:image:alt" content="A violet nebula texture used as the site background.">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="rtl.css">
   <link rel="stylesheet" href="responsive.css">
 
   <script>document.documentElement.classList.add("js");</script>
@@ -30,7 +31,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-page="contact">
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 
   <div class="cosmos" id="cosmos" aria-hidden="true">
     <div class="cosmos__base"></div>
@@ -54,109 +55,128 @@
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" type="button"
-        aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
-        <span></span><span></span>
-      </button>
+      <div class="header-tools">
+        <nav class="nav" id="primaryNav" aria-label="Primary navigation" data-i18n-attr="aria-label:a11y.primaryNav">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="about.html" data-i18n="nav.about">About</a>
+          <a href="projects.html" data-i18n="nav.projects">Projects</a>
+          <a href="services.html" data-i18n="nav.services">Services</a>
+          <a href="contact.html" class="nav__contact" aria-current="page"><span data-i18n="nav.contact">Contact</span> <span aria-hidden="true">↗</span></a>
+        </nav>
 
-      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html" class="nav__contact" aria-current="page">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+        <div class="lang">
+          <label class="sr-only" for="langSelect" data-i18n="a11y.language">Language</label>
+          <select class="lang__select" id="langSelect" aria-label="Language" data-i18n-attr="aria-label:a11y.language">
+            <option value="en" lang="en">English</option>
+            <option value="ru" lang="ru">Русский</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="es" lang="es">Español</option>
+            <option value="ar" lang="ar">العربية</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="fil" lang="fil">Filipino</option>
+          </select>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav"
+          data-i18n-attr="aria-label:a11y.menuOpen">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="page-hero shell">
-      <p class="eyebrow">04 / CONTACT</p>
-      <h1>Have something<br>in <span class="text-accent">mind?</span></h1>
-      <p class="page-hero__lead">For project enquiries, questions, or just to connect. Tell me what you’re trying to build and I’ll be clear about whether I can help.</p>
+      <p class="eyebrow" data-i18n="contact.eyebrow">04 / CONTACT</p>
+      <h1 data-i18n-html="contact.title">Have something<br>in <span class="text-accent">mind?</span></h1>
+      <p class="page-hero__lead" data-i18n="contact.lead">Questions about a project, this site or something I built are welcome. Tell me what you are trying to do and I’ll be clear about whether I can help.</p>
     </section>
 
     <section class="section shell" aria-labelledby="contact-heading">
       <div class="contact-layout">
         <div class="contact-copy">
-          <p class="mono-label">GET IN TOUCH</p>
-          <h2 id="contact-heading">Let’s start with<br>a clear <span class="text-accent">conversation.</span></h2>
-          <p class="contact-copy__lead">Share what you’re trying to build, what it should do, and any references you already have. I’ll reply honestly — including if it turns out I’m not the right fit.</p>
+          <p class="mono-label" data-i18n="contact.label">GET IN TOUCH</p>
+          <h2 id="contact-heading" data-i18n-html="contact.heading">Start with a<br>clear <span class="text-accent">message.</span></h2>
+          <p class="contact-copy__lead" data-i18n="contact.copyLead">Share what you are trying to build, what it should do, and any references you already have. I’ll answer honestly — including when something is outside what I can do.</p>
 
-          <p class="enquiry-label">Helpful to include</p>
+          <p class="enquiry-label" data-i18n="contact.include">Helpful to include</p>
           <ul class="list-dots">
-            <li>The goal of the site and who it’s for</li>
-            <li>The pages or sections you need</li>
-            <li>Any text, images or links you already have</li>
-            <li>Two or three sites whose look you like</li>
+            <li data-i18n="contact.inc1">The goal of the page and who it is for</li>
+            <li data-i18n="contact.inc2">The pages or sections you need</li>
+            <li data-i18n="contact.inc3">Any text, images or links you already have</li>
+            <li data-i18n="contact.inc4">Two or three sites whose look you like</li>
           </ul>
 
+          <!-- Public channel only. No personal email, phone number or private
+               account is published anywhere on this site. -->
           <div class="contact-links">
-            <a class="contact-link" href="mailto:miyahaimio@gmail.com">
-              <span><small>EMAIL</small><strong>miyahaimio@gmail.com</strong></span>
+            <a class="contact-link" href="https://github.com/yesyesyesyesyes-yes" target="_blank" rel="noopener noreferrer">
+              <span><small data-i18n="contact.githubLabel">GITHUB</small><strong data-i18n="contact.githubValue">github.com/yesyesyesyesyes-yes</strong></span>
               <b aria-hidden="true">↗</b>
             </a>
-            <a class="contact-link" href="https://discord.com/users/1139763158660165662" target="_blank" rel="noopener noreferrer">
-              <span><small>DISCORD</small><strong>Open Discord profile</strong></span>
+            <a class="contact-link" href="https://github.com/yesyesyesyesyes-yes/Mio-website-services-portfolio-/issues" target="_blank" rel="noopener noreferrer">
+              <span><small data-i18n="contact.issuesLabel">ISSUE TRACKER</small><strong data-i18n="contact.issuesValue">Open an issue on this site</strong></span>
               <b aria-hidden="true">↗</b>
             </a>
           </div>
 
-          <p class="contact-note">Email is the most reliable way to reach me. Discord is fine for a quick question.</p>
+          <p class="contact-note" data-i18n="contact.note">GitHub is the only contact channel I publish. A public issue is fine for most questions; anything personal belongs in a direct message there, not on this page.</p>
 
           <ol class="mini-steps">
-            <li>You send a short brief — a paragraph is enough.</li>
-            <li>I reply with questions, or with scope and a quote.</li>
-            <li>If we go ahead, you get a preview link before anything goes live.</li>
+            <li data-i18n="contact.step1">You send a short brief — a paragraph is enough.</li>
+            <li data-i18n="contact.step2">I reply with questions, or say clearly that it is not a fit.</li>
+            <li data-i18n="contact.step3">If we go ahead, the scope is written down before any work starts.</li>
           </ol>
         </div>
 
-        <!-- Without JS this posts as a plain mailto form. contact.js validates
-             it, then either posts JSON to data-endpoint or opens a prefilled
-             draft in the visitor's mail app. -->
-        <form class="form-card" data-contact-form action="mailto:miyahaimio@gmail.com" method="post" enctype="text/plain">
+        <!-- No backend and no email address. contact.js validates the fields and
+             opens a prefilled GitHub issue in a new tab; the visitor still has
+             to press "Create" there, so nothing is sent by itself. -->
+        <form class="form-card" data-contact-form data-issue-repo="https://github.com/yesyesyesyesyes-yes/Mio-website-services-portfolio-/issues/new">
           <div class="form-card__head">
-            <h2>Project enquiry</h2>
-            <p>Fields marked with * are required.</p>
+            <h2 data-i18n="contact.formTitle">Project brief</h2>
+            <p data-i18n="contact.formRequired">Fields marked with * are required.</p>
           </div>
 
           <div class="form-grid">
             <div class="field">
-              <label for="name">Your name *</label>
+              <label for="name" data-i18n="contact.nameLabel">Your name *</label>
               <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required
-                aria-describedby="name-error" placeholder="Mio">
+                aria-describedby="name-error">
               <p class="field__error" id="name-error" data-error-for="name"></p>
             </div>
 
             <div class="field">
-              <label for="email">Email *</label>
-              <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required
-                aria-describedby="email-error" placeholder="you@example.com">
-              <p class="field__error" id="email-error" data-error-for="email"></p>
+              <label for="handle" data-i18n="contact.handleLabel">How to reach you <span class="optional">optional</span></label>
+              <input id="handle" name="handle" type="text" autocomplete="off" maxlength="120"
+                aria-describedby="handle-hint handle-error">
+              <p class="field__hint" id="handle-hint" data-i18n="contact.handleHint">A GitHub username is enough. Don’t paste a private address here.</p>
+              <p class="field__error" id="handle-error" data-error-for="handle"></p>
             </div>
 
             <div class="field field--full">
-              <label for="project">What do you need? <span class="optional">optional</span></label>
+              <label for="project" data-i18n="contact.projectLabel">What do you need?</label>
               <select id="project" name="project">
-                <option value="">Not sure yet</option>
-                <option value="Personal or portfolio site">Personal or portfolio site</option>
-                <option value="Landing page">Landing page</option>
-                <option value="Layout fix or refresh">Layout fix or refresh</option>
-                <option value="Something else">Something else</option>
+                <option value="" data-i18n="contact.opt0">Not sure yet</option>
+                <option value="personal" data-i18n="contact.opt1">A personal or portfolio page</option>
+                <option value="landing" data-i18n="contact.opt2">A landing page</option>
+                <option value="fixes" data-i18n="contact.opt3">Layout or CSS help</option>
+                <option value="other" data-i18n="contact.opt4">Something else</option>
               </select>
             </div>
 
             <div class="field field--full">
-              <label for="message">About the project *</label>
+              <label for="message" data-i18n="contact.messageLabel">About the project *</label>
               <textarea id="message" name="message" maxlength="1200" required
-                aria-describedby="message-hint message-error"
-                placeholder="What is it for, who is it for, and what should it do?"></textarea>
-              <p class="field__hint" id="message-hint">A short paragraph is plenty. Up to 1,200 characters.</p>
+                aria-describedby="message-hint message-error"></textarea>
+              <p class="field__hint" id="message-hint" data-i18n="contact.messageHint">A short paragraph is plenty. Up to 1,200 characters.</p>
               <p class="field__error" id="message-error" data-error-for="message"></p>
             </div>
           </div>
@@ -167,10 +187,9 @@
           </div>
 
           <div class="form-footer">
-            <p class="form-note">This form doesn’t store anything. Your details are only used to reply to this enquiry.</p>
+            <p class="form-note" data-i18n="contact.formNote">Nothing is stored on this site. The brief opens as a draft GitHub issue that you choose to submit.</p>
             <button class="button button--solid" type="submit" data-submit>
-              <span class="button__spinner" aria-hidden="true" hidden></span>
-              <span data-submit-label>Send enquiry</span>
+              <span data-submit-label data-i18n="contact.submit">Open issue draft</span>
               <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -179,36 +198,40 @@
 
           <div class="availability">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>Currently taking on small projects alongside study.</span>
+            <span data-i18n="contact.availability">Currently taking on small projects alongside study.</span>
           </div>
+
+          <noscript>
+            <p class="form-note" data-i18n="contact.noscript">This form needs JavaScript to compose the draft. You can write to me through the GitHub links instead.</p>
+          </noscript>
         </form>
       </div>
     </section>
 
     <div class="next-section shell">
       <span class="mono-label">MIO / CONTACT</span>
-      <a class="text-link" href="index.html">Back to home <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="index.html"><span data-i18n="contact.nextLink">Back to home</span> <span aria-hidden="true">→</span></a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-main">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
-      <p>Built with curiosity and a lot of iteration.</p>
-      <nav class="footer-nav" aria-label="Footer">
-        <a href="about.html">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact</a>
+      <p data-i18n="footer.tagline">Built with curiosity and a lot of iteration.</p>
+      <nav class="footer-nav" aria-label="Footer" data-i18n-attr="aria-label:a11y.footerNav">
+        <a href="about.html" data-i18n="nav.about">About</a>
+        <a href="projects.html" data-i18n="nav.projects">Projects</a>
+        <a href="services.html" data-i18n="nav.services">Services</a>
+        <a href="contact.html" data-i18n="nav.contact">Contact</a>
       </nav>
-      <a class="footer-top" href="#main">Back to top ↑</a>
+      <button class="footer-top" type="button" data-scroll-top><span data-i18n="footer.top">Back to top</span> ↑</button>
     </div>
     <div class="shell footer-bottom">
-      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
-      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+      <span>© <span id="year">2026</span> Mio.</span>
+      <span data-i18n="footer.credit">DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
     </div>
   </footer>
 </body>

@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06081a">
   <title>About — Mio</title>
-  <meta name="description" content="How Mio started building websites, what the learning process looks like, the current toolkit, and what comes next.">
+  <meta name="description" content="What Mio is learning about front-end development: CSS layout, responsive interfaces, writing things down clearly, and building projects to practise.">
   <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/about.html">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mio">
   <meta property="og:title" content="About — Mio">
-  <meta property="og:description" content="A student developer's path through HTML, CSS and JavaScript — what I know, what I'm learning, and how I work.">
+  <meta property="og:description" content="A learner's path through HTML, CSS and JavaScript — what I can do now, what I'm practising, and how I work.">
   <meta property="og:url" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/about.html">
   <meta property="og:image" content="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/nebula-violet.webp">
   <meta property="og:image:alt" content="A violet nebula texture used as the site background.">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="rtl.css">
   <link rel="stylesheet" href="responsive.css">
 
   <script>document.documentElement.classList.add("js");</script>
@@ -30,7 +31,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-page="about">
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 
   <div class="cosmos" id="cosmos" aria-hidden="true">
     <div class="cosmos__base"></div>
@@ -54,58 +55,72 @@
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" type="button"
-        aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
-        <span></span><span></span>
-      </button>
+      <div class="header-tools">
+        <nav class="nav" id="primaryNav" aria-label="Primary navigation" data-i18n-attr="aria-label:a11y.primaryNav">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="about.html" aria-current="page" data-i18n="nav.about">About</a>
+          <a href="projects.html" data-i18n="nav.projects">Projects</a>
+          <a href="services.html" data-i18n="nav.services">Services</a>
+          <a href="contact.html" class="nav__contact"><span data-i18n="nav.contact">Contact</span> <span aria-hidden="true">↗</span></a>
+        </nav>
 
-      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
-        <a href="index.html">Home</a>
-        <a href="about.html" aria-current="page">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html" class="nav__contact">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+        <div class="lang">
+          <label class="sr-only" for="langSelect" data-i18n="a11y.language">Language</label>
+          <select class="lang__select" id="langSelect" aria-label="Language" data-i18n-attr="aria-label:a11y.language">
+            <option value="en" lang="en">English</option>
+            <option value="ru" lang="ru">Русский</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="es" lang="es">Español</option>
+            <option value="ar" lang="ar">العربية</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="fil" lang="fil">Filipino</option>
+          </select>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav"
+          data-i18n-attr="aria-label:a11y.menuOpen">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="page-hero shell">
-      <p class="eyebrow">01 / ABOUT</p>
-      <h1>A student developer,<br><span class="text-accent">learning in public.</span></h1>
-      <p class="page-hero__lead">I’m Mio, a student in the Philippines. Everything on this site was built by me — including the parts that took three attempts to get right.</p>
+      <p class="eyebrow" data-i18n="about.eyebrow">01 / ABOUT</p>
+      <h1 data-i18n-html="about.title">A learner,<br><span class="text-accent">building in public.</span></h1>
+      <p class="page-hero__lead" data-i18n="about.lead">I’m Mio. I’m learning front-end development, and this site is part of the practice: the layouts, the code and the mistakes are mine.</p>
     </section>
 
-    <!-- My story. I kept the first paragraph short on purpose: a long
-         introduction here would push the work further down the page. -->
     <section class="section shell" aria-labelledby="story-heading">
       <div class="section-heading">
-        <p class="eyebrow">02 / THE SHORT VERSION</p>
-        <h2 id="story-heading">How I got <span class="text-accent">here.</span></h2>
+        <p class="eyebrow" data-i18n="about.storyEyebrow">02 / THE SHORT VERSION</p>
+        <h2 id="story-heading" data-i18n-html="about.storyTitle">How I got <span class="text-accent">here.</span></h2>
       </div>
 
       <div class="story-grid">
         <div class="prose" data-reveal>
-          <p>I started with HTML because I wanted to know how a web page is actually put together. The first pages I made were plain documents with headings and paragraphs — no styling, no layout, just structure. That turned out to be the most useful part to learn first, because every layout problem afterwards was really a structure problem in disguise.</p>
-          <p>CSS was where it got difficult. I could make one section look right and then break two others. Learning to work with a set of variables, a spacing scale and a small number of breakpoints made the difference: instead of fixing each page separately, I started changing one value and watching everything settle.</p>
-          <p>JavaScript came last and is still the part I’m working hardest at. I use it for things the page genuinely needs — the mobile menu, filtering projects, reading my GitHub repositories, validating the contact form — rather than for decoration. If a piece of JavaScript can be a line of CSS instead, I try to make it CSS.</p>
-          <p><strong>What I care about:</strong> pages that load quickly, text that is readable, focus states that are visible, and layouts that don’t fall apart at 320px.</p>
+          <p data-i18n="about.p1">I started with HTML because I wanted to know how a page is actually put together. The first things I made were plain documents with headings and paragraphs — no layout, no styling. It turned out to be the right place to start, because most layout problems I hit later were structure problems in disguise.</p>
+          <p data-i18n="about.p2">CSS is where I spend most of my time now. I’m working on composition, spacing and type: getting a page to look deliberate instead of assembled, and translating an idea in my head into something that survives a narrow screen. Establishing a spacing scale and a small set of variables changed how quickly I could fix things — one value instead of ten.</p>
+          <p data-i18n="about.p3">JavaScript came last and is still the part I’m slowest at. I use it where the page genuinely needs it — the mobile menu, the project filter, the repository list, the form checks — and I try to write down the reasoning, because explaining a decision is how I find out whether I understood it.</p>
+          <p data-i18n="about.p4"><strong>What I’m working on:</strong> finishing projects instead of starting new ones, describing them clearly, and testing at 320px before I call anything done.</p>
         </div>
 
-        <aside class="surface fact-card" data-reveal aria-label="Quick facts">
-          <p class="fact-card__label">AT A GLANCE</p>
+        <aside class="surface fact-card" data-reveal aria-label="Quick facts" data-i18n-attr="aria-label:a11y.facts">
+          <p class="fact-card__label" data-i18n="about.glanceLabel">AT A GLANCE</p>
           <dl class="fact-list">
-            <div><dt>Based in</dt><dd>The Philippines</dd></div>
-            <div><dt>Focus</dt><dd>Front-end</dd></div>
-            <div><dt>Working with</dt><dd>HTML, CSS, JavaScript</dd></div>
-            <div><dt>Also learning</dt><dd>Python basics</dd></div>
-            <div><dt>Approach</dt><dd>Build, test, refine</dd></div>
-            <div><dt>Open to</dt><dd>Small projects</dd></div>
+            <div><dt data-i18n="about.g1t">Focus</dt><dd data-i18n="about.g1d">Front-end fundamentals</dd></div>
+            <div><dt data-i18n="about.g2t">Learning now</dt><dd data-i18n="about.g2d">CSS layout and visual design</dd></div>
+            <div><dt data-i18n="about.g3t">Working with</dt><dd>HTML, CSS, JavaScript</dd></div>
+            <div><dt data-i18n="about.g4t">Also exploring</dt><dd data-i18n="about.g4d">Python basics, accessibility</dd></div>
+            <div><dt data-i18n="about.g5t">Approach</dt><dd data-i18n="about.g5d">Build, test, rewrite</dd></div>
           </dl>
         </aside>
       </div>
@@ -113,41 +128,41 @@
 
     <section class="section shell" aria-labelledby="journey-heading">
       <div class="section-heading">
-        <p class="eyebrow">03 / THE JOURNEY</p>
-        <h2 id="journey-heading">Learning by <span class="text-accent">making things.</span></h2>
-        <p class="section-intro">No timeline with invented dates — just the order it actually happened in.</p>
+        <p class="eyebrow" data-i18n="about.journeyEyebrow">03 / THE JOURNEY</p>
+        <h2 id="journey-heading" data-i18n-html="about.journeyTitle">Learning by <span class="text-accent">making things.</span></h2>
+        <p class="section-intro" data-i18n="about.journeyIntro">No invented dates — just the order it happened in, and what each stage actually taught me.</p>
       </div>
 
       <div class="timeline">
         <article class="timeline__item" data-reveal>
           <span class="timeline__marker">01</span>
           <div>
-            <h3>First pages</h3>
-            <p>Semantic HTML, links, forms and images. The goal was simple: a page that makes sense when the stylesheet is switched off.</p>
+            <h3 data-i18n="about.j1t">First pages</h3>
+            <p data-i18n="about.j1p">Semantic HTML, links, forms and images. The test I set myself was simple: does the page still make sense with the stylesheet switched off?</p>
             <span class="timeline__tag">HTML</span>
           </div>
         </article>
         <article class="timeline__item" data-reveal>
           <span class="timeline__marker">02</span>
           <div>
-            <h3>Learning to lay things out</h3>
-            <p>Flexbox, grid and a lot of failed attempts at spacing. The habit that helped most was checking every page at 320px before working on the desktop view.</p>
+            <h3 data-i18n="about.j2t">Learning to lay things out</h3>
+            <p data-i18n="about.j2p">Flexbox, grid and a lot of failed attempts at spacing. The habit that helped most was checking every page at 320px before touching the desktop view.</p>
             <span class="timeline__tag">CSS</span>
           </div>
         </article>
         <article class="timeline__item" data-reveal>
           <span class="timeline__marker">03</span>
           <div>
-            <h3>Making pages do something</h3>
-            <p>The mobile menu, the repository feed and the project details on this site were my first real JavaScript — and the first place I had to think about failure states.</p>
+            <h3 data-i18n="about.j3t">Making pages respond</h3>
+            <p data-i18n="about.j3p">The menu, the project filter and the repository feed were my first real JavaScript — and the first time I had to design what the page shows when something fails.</p>
             <span class="timeline__tag">JAVASCRIPT</span>
           </div>
         </article>
         <article class="timeline__item" data-reveal>
           <span class="timeline__marker">04</span>
           <div>
-            <h3>Where I am now</h3>
-            <p>Splitting this site into real pages, keeping each file responsible for one job, and writing code that someone else could read without me explaining it.</p>
+            <h3 data-i18n="about.j4t">Where I am now</h3>
+            <p data-i18n="about.j4p">Splitting this site into real pages, keeping each file responsible for one job, and trying to write code that someone else could read without me standing next to it.</p>
             <span class="timeline__tag">STRUCTURE</span>
           </div>
         </article>
@@ -156,9 +171,9 @@
 
     <section class="section shell" aria-labelledby="skills-heading">
       <div class="section-heading">
-        <p class="eyebrow">04 / SKILLS</p>
-        <h2 id="skills-heading">What I know.<br><span class="text-accent">What I’m learning.</span></h2>
-        <p class="section-intro">A realistic snapshot. I’d rather describe what I can actually do than put a percentage on it.</p>
+        <p class="eyebrow" data-i18n="about.skillsEyebrow">04 / SKILLS</p>
+        <h2 id="skills-heading" data-i18n-html="about.skillsTitle">What I can do.<br><span class="text-accent">What I’m practising.</span></h2>
+        <p class="section-intro" data-i18n="about.skillsIntro">A plain description, without percentages. The difference between the two columns is mostly how much I still need to look up.</p>
       </div>
 
       <div class="skill-table">
@@ -166,102 +181,102 @@
           <span class="skill-line__number">01</span>
           <div>
             <h2>HTML</h2>
-            <p>Semantic structure, page sections, links, forms, and accessible markup.</p>
+            <p data-i18n="about.s1">Semantic structure, headings, forms, links and landmarks that screen readers can follow.</p>
           </div>
-          <span class="skill-level skill-level--steady">CONFIDENT FOUNDATIONS</span>
+          <span class="skill-level skill-level--steady" data-i18n="level.solid">COMFORTABLE</span>
         </article>
         <article class="skill-line" data-reveal>
           <span class="skill-line__number">02</span>
           <div>
             <h2>CSS</h2>
-            <p>Styling, responsive layouts, selectors, spacing, and visual effects. Improving design consistency and layout judgement.</p>
+            <p data-i18n="about.s2">Layout, spacing, responsive breakpoints, typography and small motion. Currently my main focus.</p>
           </div>
-          <span class="skill-level">DEVELOPING</span>
+          <span class="skill-level" data-i18n="level.practising">PRACTISING</span>
         </article>
         <article class="skill-line" data-reveal>
           <span class="skill-line__number">03</span>
           <div>
             <h2>JavaScript</h2>
-            <p>DOM interaction, event handling, functions, modules, and working with APIs.</p>
+            <p data-i18n="about.s3">DOM work, events, modules and fetching data. I can build a feature; I’m getting better at structuring one.</p>
           </div>
-          <span class="skill-level">DEVELOPING</span>
+          <span class="skill-level" data-i18n="level.practising">PRACTISING</span>
         </article>
         <article class="skill-line" data-reveal>
           <span class="skill-line__number">04</span>
           <div>
             <h2>Python</h2>
-            <p>Basic syntax and programming fundamentals.</p>
+            <p data-i18n="about.s4">Basic syntax, loops and functions. Enough to read small scripts, not enough to teach it.</p>
           </div>
-          <span class="skill-level">FOUNDATIONS</span>
+          <span class="skill-level" data-i18n="level.basics">BASICS</span>
         </article>
         <article class="skill-line" data-reveal>
           <span class="skill-line__number">05</span>
           <div>
-            <h2>Testing &amp; debugging</h2>
-            <p>Reproducing issues, checking responsive behaviour, and refining front-end code.</p>
+            <h2 data-i18n="about.s5t">Testing &amp; debugging</h2>
+            <p data-i18n="about.s5">Reproducing a bug, checking widths and focus states, and reading a console message instead of guessing.</p>
           </div>
-          <span class="skill-level">PRACTICING</span>
+          <span class="skill-level" data-i18n="level.practising">PRACTISING</span>
         </article>
       </div>
     </section>
 
     <section class="section shell" aria-labelledby="next-heading">
       <div class="section-heading">
-        <p class="eyebrow">05 / NEXT STEPS</p>
-        <h2 id="next-heading">Keep getting <span class="text-accent">better.</span></h2>
+        <p class="eyebrow" data-i18n="about.nextEyebrow">05 / NEXT STEPS</p>
+        <h2 id="next-heading" data-i18n-html="about.nextTitle">Keep getting <span class="text-accent">better.</span></h2>
       </div>
 
       <div class="trio-grid">
         <article class="surface trio-card" data-reveal>
           <span>01</span>
-          <h3>Visual design</h3>
-          <p>Improve composition, hierarchy, and consistency — not just "make it look nicer".</p>
+          <h3 data-i18n="about.n1t">Visual design</h3>
+          <p data-i18n="about.n1p">Composition, hierarchy and consistency — learning why a layout reads well, not just how to copy one.</p>
         </article>
         <article class="surface trio-card" data-reveal>
           <span>02</span>
-          <h3>JavaScript depth</h3>
-          <p>Write clearer logic and build interactions that hold up when something fails.</p>
+          <h3 data-i18n="about.n2t">Clearer writing</h3>
+          <p data-i18n="about.n2p">Explaining a project, a decision or a problem in a few plain sentences, without hiding behind jargon.</p>
         </article>
         <article class="surface trio-card" data-reveal>
           <span>03</span>
-          <h3>Web fundamentals</h3>
-          <p>Strengthen accessibility, performance, and the parts of a page I can’t see.</p>
+          <h3 data-i18n="about.n3t">Finishing things</h3>
+          <p data-i18n="about.n3p">Taking the twelve project ideas on this site from concept to a working, tested page — one at a time.</p>
         </article>
       </div>
     </section>
 
     <section class="closing-band shell" aria-labelledby="about-cta">
       <div>
-        <p class="eyebrow">SEE THE WORK</p>
-        <h2 id="about-cta">The proof is in the <span class="text-accent">pages.</span></h2>
+        <p class="eyebrow" data-i18n="about.ctaEyebrow">SEE THE WORK</p>
+        <h2 id="about-cta" data-i18n-html="about.ctaTitle">The projects, <span class="text-accent">with their status.</span></h2>
       </div>
-      <a class="button button--solid" href="projects.html">Browse projects <span aria-hidden="true">↗</span></a>
+      <a class="button button--solid" href="projects.html"><span data-i18n="about.ctaButton">Browse projects</span> <span aria-hidden="true">↗</span></a>
     </section>
 
     <div class="next-section shell">
       <span class="mono-label">MIO / ABOUT</span>
-      <a class="text-link" href="projects.html">Next: Projects <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="projects.html"><span data-i18n="about.nextLink">Next: Projects</span> <span aria-hidden="true">→</span></a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-main">
-      <a class="brand" href="index.html" aria-label="Mio — home">
+      <a class="brand" href="index.html" aria-label="Mio — home" data-i18n-attr="aria-label:a11y.home">
         <span class="brand__mark" aria-hidden="true">M</span>
         <span class="brand__name">MIO<span class="brand__period">.</span></span>
       </a>
-      <p>Built with curiosity and a lot of iteration.</p>
-      <nav class="footer-nav" aria-label="Footer">
-        <a href="about.html">About</a>
-        <a href="projects.html">Projects</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact</a>
+      <p data-i18n="footer.tagline">Built with curiosity and a lot of iteration.</p>
+      <nav class="footer-nav" aria-label="Footer" data-i18n-attr="aria-label:a11y.footerNav">
+        <a href="about.html" data-i18n="nav.about">About</a>
+        <a href="projects.html" data-i18n="nav.projects">Projects</a>
+        <a href="services.html" data-i18n="nav.services">Services</a>
+        <a href="contact.html" data-i18n="nav.contact">Contact</a>
       </nav>
-      <a class="footer-top" href="#main">Back to top ↑</a>
+      <button class="footer-top" type="button" data-scroll-top><span data-i18n="footer.top">Back to top</span> ↑</button>
     </div>
     <div class="shell footer-bottom">
-      <span>© <span id="year">2026</span> Mio. All rights reserved.</span>
-      <span>DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
+      <span>© <span id="year">2026</span> Mio.</span>
+      <span data-i18n="footer.credit">DESIGNED &amp; BUILT WITH HTML / CSS / JS</span>
     </div>
   </footer>
 </body>

@@ -1,9 +1,11 @@
 /* Project filtering, search and the empty state.
 
    The cards are in the HTML, not rendered from a data array. That was a
-   deliberate call: with JavaScript off, projects.html still shows all five
+   deliberate call: with JavaScript off, projects.html still shows all twelve
    projects instead of an empty grid. This module only hides what does not
    match. */
+
+import { t } from "./i18n.js";
 
 export function initProjects() {
   const grid = document.querySelector("[data-project-grid]");
@@ -18,12 +20,16 @@ export function initProjects() {
 
   if (!cards.length) return;
 
-  // Build the search index once, from what the card actually says plus its
-  // tags, so searching "webgl" finds the hero study without a separate list.
-  for (const card of cards) {
-    const title = card.querySelector("h2")?.textContent || "";
-    const copy = card.querySelector(".project-card__body > p")?.textContent || "";
-    card.dataset.index = `${title} ${copy} ${card.dataset.tags || ""}`.toLowerCase();
+  // The search index is built from what the card says plus its tags, so
+  // searching "webgl" finds the hero study without a separate list. It is
+  // rebuilt after a language switch, or a Russian search would match nothing.
+  function buildIndex() {
+    for (const card of cards) {
+      const title = card.querySelector("h2")?.textContent || "";
+      const copy = card.querySelector(".project-card__body > p")?.textContent || "";
+      card.dataset.index = `${title} ${copy} ${card.dataset.category || ""} ${card.dataset.tags || ""}`
+        .toLowerCase();
+    }
   }
 
   let category = "all";
@@ -41,9 +47,11 @@ export function initProjects() {
     }
 
     if (count) {
-      count.textContent = visible === cards.length
-        ? `Showing all ${cards.length} projects`
-        : `${visible} of ${cards.length} projects`;
+      count.textContent = visible === 0
+        ? t("projects.countNone")
+        : visible === cards.length
+          ? t("projects.countAll", { total: cards.length })
+          : t("projects.countSome", { visible, total: cards.length });
     }
     if (empty) empty.hidden = visible > 0;
   }
@@ -57,7 +65,7 @@ export function initProjects() {
   }
 
   // Counts are filled here rather than in the markup so they cannot drift when
-  // I add or remove a project.
+  // a project is added or removed.
   for (const chip of chips) {
     const key = chip.dataset.filter;
     const slot = chip.querySelector("[data-count-for]");
@@ -75,7 +83,7 @@ export function initProjects() {
     let debounce = 0;
     search.addEventListener("input", () => {
       window.clearTimeout(debounce);
-      // Five cards do not need a debounce for speed; this is only to keep the
+      // Twelve cards do not need a debounce for speed; this is only to keep the
       // live region from announcing on every keystroke.
       debounce = window.setTimeout(() => {
         query = search.value.trim().toLowerCase();
@@ -111,5 +119,17 @@ export function initProjects() {
     search?.focus();
   });
 
+  document.addEventListener("languagechange", () => {
+    buildIndex();
+    // A query typed in the previous language cannot match the new text, so the
+    // box is cleared rather than left showing an empty result.
+    if (search && search.value) {
+      search.value = "";
+      query = "";
+    }
+    apply();
+  });
+
+  buildIndex();
   apply();
 }

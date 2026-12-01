@@ -6,12 +6,17 @@
    By the time this runs, the small inline script in <head> has already added
    the .js class, so nothing here is responsible for hiding content. */
 
+import { initI18n } from "./i18n.js";
 import { initNavigation } from "./navigation.js";
 import { initReveals, initParallax } from "./animations.js";
 import { initInteractions } from "./interactions.js";
 
 const page = document.body.dataset.page || "home";
 
+// Language first: the page modules read translated labels when they render,
+// and the storage read is synchronous, so the visible text is already swapped
+// by the time the first paint of the scripted module happens.
+initI18n();
 initNavigation();
 initReveals();
 initParallax();

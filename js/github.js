@@ -3,9 +3,13 @@
    Three things I got wrong the first time and fixed here:
    1. It loaded on every visit to the site, not just when the section was near.
    2. A failed "Load more" wiped the repositories already on screen.
-   3. Trusting repo.html_url directly — now it is parsed and checked. */
+   3. Trusting repo.html_url directly — now it is parsed and checked.
+
+   The API only returns English descriptions, so those stay as written by the
+   repository owner. Everything this module writes itself is translated. */
 
 import { observeReveals } from "./animations.js";
+import { t, getLanguage } from "./i18n.js";
 
 const USERNAME = "yesyesyesyesyes-yes";
 const PER_PAGE = 6;
@@ -25,10 +29,24 @@ export function initGitHub() {
   let page = 0;
   let busy = false;
   let loadedOnce = false;
+  let shown = [];
+  let statusKey = "projects.ghIdle";
+  let statusVars = null;
+  let statusIsError = false;
+  let hasStatus = false;
 
-  function status(message, isError = false) {
-    statusLine.textContent = message;
-    statusLine.classList.toggle("error", isError);
+  function renderStatus() {
+    if (!hasStatus) return;
+    statusLine.textContent = t(statusKey, statusVars);
+    statusLine.classList.toggle("error", statusIsError);
+  }
+
+  function setStatus(key, { vars = null, error = false } = {}) {
+    hasStatus = true;
+    statusKey = key;
+    statusVars = vars;
+    statusIsError = error;
+    renderStatus();
   }
 
   function skeleton() {
@@ -103,7 +121,9 @@ export function initGitHub() {
 
     const updated = document.createElement("span");
     const date = new Date(repo.pushed_at || repo.updated_at);
-    updated.textContent = Number.isNaN(date.getTime()) ? "" : `UPDATED ${date.toLocaleDateString()}`;
+    updated.textContent = Number.isNaN(date.getTime())
+      ? ""
+      : t("github.updated", { date: date.toLocaleDateString(getLanguage()) });
 
     meta.append(language, updated);
 
@@ -116,10 +136,20 @@ export function initGitHub() {
     heading.append(link);
 
     const description = document.createElement("p");
-    description.textContent = repo.description || "No description provided yet.";
+    // Repo descriptions come from GitHub in whatever language the owner wrote.
+    description.textContent = repo.description || t("github.noDesc");
 
     card.append(meta, heading, description);
     return card;
+  }
+
+  function drawCards() {
+    list.replaceChildren();
+    for (const repo of shown) {
+      const card = buildCard(repo);
+      if (card) list.append(card);
+    }
+    observeReveals(list);
   }
 
   async function load() {
@@ -132,9 +162,9 @@ export function initGitHub() {
 
     if (page === 0) {
       skeleton();
-      status("Loading public repositories…");
+      setStatus("github.loading");
     } else {
-      status("Loading more repositories…");
+      setStatus("github.loadingMore");
     }
 
     try {
@@ -150,22 +180,25 @@ export function initGitHub() {
         repo.html_url.startsWith("https://github.com/")
       );
 
-      for (const repo of usable) {
-        const card = buildCard(repo);
-        if (card) list.append(card);
-      }
+      shown = shown.concat(usable);
+      drawCards();
 
-      observeReveals(list);
       page += 1;
       loadedOnce = true;
 
-      status(list.childElementCount > 0 ? "" : "No public repositories are available to display yet.");
+      if (list.childElementCount > 0) {
+        hasStatus = false;
+        statusLine.textContent = "";
+        statusLine.classList.remove("error");
+      } else {
+        setStatus("github.empty");
+      }
       if (moreButton) moreButton.hidden = data.length < PER_PAGE;
     } catch (error) {
-      let message = "Could not load repositories. Check your connection and try again.";
-      if (error.name === "AbortError") message = "GitHub took too long to respond. Try again.";
-      if (error.message === "rate-limit") message = "GitHub's public API limit was reached. Please try again later.";
-      status(message, true);
+      let key = "github.error";
+      if (error.name === "AbortError") key = "github.timeout";
+      if (error.message === "rate-limit") key = "github.rateLimit";
+      setStatus(key, { error: true });
       if (retryButton) retryButton.hidden = false;
 
       // If the first load failed there is nothing to keep, but a failed
@@ -182,6 +215,13 @@ export function initGitHub() {
   retryButton?.addEventListener("click", () => {
     if (page === 0) list.replaceChildren();
     load();
+  });
+
+  // Dates and status lines are written by this module, so a language switch has
+  // to redraw them rather than leave one line in the previous language.
+  document.addEventListener("languagechange", () => {
+    renderStatus();
+    if (shown.length) drawCards();
   });
 
   // Only fetch when the section is close to the viewport. On a phone the feed

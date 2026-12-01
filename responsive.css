@@ -41,6 +41,8 @@
   }
   .header-inner { min-height: 68px; }
   .menu-toggle { display: block; }
+  .header-tools { gap: 8px; }
+  .lang__select { min-height: 34px; padding-inline: 9px 24px; font-size: 11px; }
   .nav {
     position: absolute;
     top: 68px;
@@ -130,6 +132,11 @@
 @media (max-width: 480px) {
   .shell { width: calc(100% - 32px); }
   h1 { font-size: clamp(43px, 13vw, 60px); }
+  /* The wordmark gives up its space to the language picker and the menu
+     button rather than squeezing them at 320px. */
+  .brand__name { display: none; }
+  .lang__select { max-width: 112px; font-size: 10px; }
+  .project-card__art { min-height: 174px; }
 
   .hero { padding-top: 64px; }
   .hero__lead,

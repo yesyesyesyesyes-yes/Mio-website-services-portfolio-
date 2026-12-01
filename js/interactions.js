@@ -1,8 +1,9 @@
 /* Pointer and button microinteractions.
 
    Everything in here is optional decoration: the page works with all of it
-   switched off. It is gated behind a fine pointer with no reduced-motion
-   preference, so a touch device never depends on hover for anything. */
+   switched off. The pointer effects are gated behind a fine pointer with no
+   reduced-motion preference, so a touch device never depends on hover for
+   anything. */
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -10,6 +11,7 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 export function initInteractions() {
   setYear();
   initDisclosures();
+  initScrollTop();
 
   if (reduceMotion.matches || !finePointer.matches) return;
 
@@ -26,7 +28,10 @@ function setYear() {
 }
 
 /* Details buttons are plain <button> elements with aria-controls, so they are
-   keyboard accessible without any help from me. This only flips the state. */
+   keyboard accessible without any help from me. This only flips the state.
+
+   Re-running after a language change is not needed: the panel keeps its
+   translated text, and only the label in the button is swapped by i18n.js. */
 function initDisclosures() {
   document.querySelectorAll(".details-toggle[aria-controls]").forEach(button => {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
@@ -36,6 +41,22 @@ function initDisclosures() {
       const open = button.getAttribute("aria-expanded") === "true";
       button.setAttribute("aria-expanded", String(!open));
       panel.hidden = open;
+    });
+  });
+}
+
+/* "Back to top" used to be an <a href="#main">. That pushed #main into the URL
+   and added a history entry, so following a project link and scrolling back
+   left the address bar showing a hash nobody asked for. It is a button now:
+   it scrolls, it does not navigate, and the history stays clean. */
+function initScrollTop() {
+  document.querySelectorAll("[data-scroll-top]").forEach(button => {
+    button.addEventListener("click", () => {
+      const behavior = reduceMotion.matches ? "auto" : "smooth";
+      window.scrollTo({ top: 0, behavior });
+      // Keep keyboard focus where the visitor can see it again.
+      const header = document.querySelector(".brand");
+      if (header) header.focus({ preventScroll: true });
     });
   });
 }

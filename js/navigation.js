@@ -4,6 +4,8 @@
    pages the router went away, which is why the back button and deep links now
    behave the way people expect without any code at all. */
 
+import { t } from "./i18n.js";
+
 const MOBILE_BREAKPOINT = 760;
 const LEAVE_DURATION = 180;
 
@@ -41,7 +43,7 @@ function initMobileMenu() {
   function setOpen(open) {
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    toggle.setAttribute("aria-label", t(open ? "a11y.menuClose" : "a11y.menuOpen"));
   }
 
   function close(returnFocus = false) {
@@ -66,6 +68,12 @@ function initMobileMenu() {
     if (!isOpen()) return;
     if (nav.contains(event.target) || toggle.contains(event.target)) return;
     close();
+  });
+
+  // The label is in the page's language, so it has to follow a language switch
+  // of an already-open menu.
+  document.addEventListener("languagechange", () => {
+    toggle.setAttribute("aria-label", t(isOpen() ? "a11y.menuClose" : "a11y.menuOpen"));
   });
 
   // Closing on resize avoids leaving an invisible open panel behind a desktop
