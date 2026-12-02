@@ -128,10 +128,32 @@ visitor still has to submit it there. `js/contact.js` only ever opens an
 - The star field picks a quality tier from device signals and downgrades itself
   if the first seconds are choppy.
 
+## What has been tested
+
+- All five pages and all eleven demos return 200 on GitHub Pages, and the
+  demo links, feature card and translated introduction are present in the
+  served HTML.
+- Every local `href` and `src` in the five pages and eleven demos resolves to a
+  file in the repository (150 references checked, 0 missing).
+- 60 functional checks passed against all eleven demos using a DOM-level
+  runner (jsdom), covering search and filters, the book detail dialog, the
+  course and reading-list storage, adding tasks and expenses, cart quantity and
+  total logic, the recipe print button, the event form validation and its demo
+  notice, and the weather page's starting state.
+- A static check of the Arabic rules: eyebrows use the translated text, footer
+  and link labels are marked as text, and only `aria-hidden` arrows are
+  mirrored in `rtl.css`.
+
 ## Known limitations
 
 - Tested mainly in Chromium (320, 390, 768, 1440 px). Firefox and Safari have
   not been fully checked.
+- The RTL rules and the demo layouts could not be measured in a browser in the
+  last environment: its headless Chromium crashes on this site's pages (and on
+  any native text input), so the RTL rules and the demos were checked at the
+  DOM and stylesheet level instead of by looking at rendered screenshots.
+- The weather demo's network calls were only tested against a fixture, not
+  against the live Open-Meteo service from the demo itself.
 - Page metadata (`<title>`, description, Open Graph) stays in English.
 - No contact backend; the form depends on GitHub for delivery.
 - Frame rate on low-end Android hardware has not been measured.
