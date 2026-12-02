@@ -55,8 +55,8 @@ const EN = {
   "contact.errMessageLong": "Please keep the message under 1,200 characters.",
   "contact.statusInvalid": "Please check the highlighted fields.",
   "contact.statusOpening": "Opening a draft…",
-  "contact.statusOpened": "A draft issue has opened in a new tab. Nothing is sent until you press Create there.",
-  "contact.statusBlocked": "Your browser blocked the new tab. Open the issue tracker link and paste your brief there."
+  "contact.statusOpened": "Your message has been sent. I'll reply soon.",
+  "contact.statusBlocked": "Couldn't send right now. Please try again, or open a GitHub issue."
 };
 
 let active = "en";

@@ -1,9 +1,8 @@
-/* Contact form: validation and composing a GitHub issue draft.
+/* Contact form: validation and submission to the backend.
 
-   There is no backend and no published email address. The form checks the
-   fields, then builds a prefilled github.com issue URL and opens it in a new
-   tab. Nothing is sent from this site: the visitor sees the draft and decides
-   whether to press "Create".
+   The form checks the fields, then POSTs the payload to the Cloudflare Pages
+   Function at /api/contact, which sends the email through Resend. Status
+   messages follow the selected language.
 
    Messages are specific on purpose. "Invalid input" tells a stranger nothing
    about what to fix. */
@@ -108,45 +107,10 @@ export function initContact() {
     };
   }
 
-  function projectLabel(value) {
-    if (!value) return "";
-    const option = form.elements.project?.querySelector(`option[value="${value}"]`);
-    return option ? option.textContent.trim() : value;
-  }
+  // Submission now goes to the Cloudflare Pages Function at /api/contact,
+  // which sends the email through Resend. The GitHub-issue draft path is gone.
 
-  function composeBody(payload) {
-    const lines = [
-      payload.message,
-      "",
-      "---",
-      `From: ${payload.name}`
-    ];
-    const project = projectLabel(payload.project);
-    if (project) lines.push(`Looking for: ${project}`);
-    if (payload.handle) lines.push(`Reach me at: ${payload.handle}`);
-    return lines.join("\n");
-  }
-
-  /* Only a github.com issue page is ever opened. The attribute is checked
-     rather than trusted, so a later edit to the markup cannot turn this into a
-     redirect to somewhere else. */
-  function issueUrl(payload) {
-    const configured = form.dataset.issueRepo || "";
-    let base;
-    try {
-      base = new URL(configured);
-    } catch (_) {
-      return null;
-    }
-    if (base.protocol !== "https:" || base.hostname !== "github.com") return null;
-    if (!base.pathname.endsWith("/issues/new")) return null;
-
-    base.searchParams.set("title", `Project enquiry — ${payload.name}`.slice(0, 120));
-    base.searchParams.set("body", composeBody(payload));
-    return base;
-  }
-
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
     // Honeypot: a person never fills a field they cannot see. Stop quietly so
@@ -162,30 +126,35 @@ export function initContact() {
       return;
     }
 
-    const url = issueUrl(collect());
-    if (!url) {
-      setStatus(t("contact.statusBlocked"), "error");
-      return;
-    }
+    const payload = collect();
 
     setStatus(t("contact.statusOpening"));
     if (submit) submit.disabled = true;
 
-    // A real anchor click rather than window.open: it is not popup-blocked and
-    // it carries rel="noopener". The draft stays editable on GitHub.
-    const link = document.createElement("a");
-    link.href = url.href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.style.display = "none";
-    document.body.append(link);
-    link.click();
-    link.remove();
+    let ok = false;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      ok = response.ok;
+      if (!ok) {
+        const detail = await response.json().catch(() => ({}));
+        console.warn("Contact send failed:", detail);
+      }
+    } catch (error) {
+      console.warn("Contact send failed:", error);
+      ok = false;
+    }
 
-    window.setTimeout(() => {
+    if (ok) {
       setStatus(t("contact.statusOpened"), "ok");
-      if (submit) submit.disabled = false;
-    }, 120);
+      form.reset();
+    } else {
+      setStatus(t("contact.statusBlocked"), "error");
+    }
+    if (submit) submit.disabled = false;
   });
 
   // Re-check a field on input, but only after the first submit attempt — nobody
