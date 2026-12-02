@@ -339,5 +339,5 @@ export default {
   "ui.status": "СТАТУС"
   "stage.built": "РАБОЧЕЕ ДЕМО",
   "ui.openDemo": "Открыть демо",
-  "ui.progressDemo": "Рабочее демо — проверено при 320, 390, 768 и 1440 px. Не production-сервис.",
+  "ui.progressDemo": "Рабочее демо — поведение проверено; не production-сервис.",
 };

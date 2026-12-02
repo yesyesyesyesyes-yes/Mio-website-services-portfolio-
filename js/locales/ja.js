@@ -339,5 +339,5 @@ export default {
   "ui.status": "状況"
   "stage.built": "動作するデモ",
   "ui.openDemo": "デモを開く",
-  "ui.progressDemo": "動作するデモです。320・390・768・1440px で確認済み。本番サービスではありません。",
+  "ui.progressDemo": "動作するデモです。動作を確認済み。本番サービスではありません。",
 };

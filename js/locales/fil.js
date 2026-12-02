@@ -339,5 +339,5 @@ export default {
   "ui.status": "KALAGAYAN"
   "stage.built": "GUMAGANANG DEMO",
   "ui.openDemo": "Buksan ang demo",
-  "ui.progressDemo": "Gumaganang demo — nasubok sa 320, 390, 768 at 1440 px. Hindi production service.",
+  "ui.progressDemo": "Gumaganang demo — nasubok ang behaviour; hindi production service.",
 };
