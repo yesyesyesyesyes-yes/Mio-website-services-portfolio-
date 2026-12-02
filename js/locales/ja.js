@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "プロフィール",
   "a11y.filterGroup": "種類でプロジェクトを絞り込む",
   "a11y.footerNav": "フッターナビゲーション",
   "a11y.heroArt": "紫と青の光に照らされた多面体のクリスタル球。細い傾斜した軌道リングの中にあり、ゆっくり回転しています。",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "お受けできること",
   "services.whatTitle": "3つの<span class=\"text-accent\">仕事。</span>",
 
-  "stage.concept": "構想",
   "stage.live": "公開中 · 改善中",
 
   "ticker.one": "レスポンシブレイアウト",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "進行中",
   "ui.planned": "予定している部分",
   "ui.progress": "進み具合",
-  "ui.progressConcept": "構想のみ — 計画はありますが、まだ動くものはありません。",
   "ui.progressLive": "GitHub Pagesで公開中。Chromiumの320、390、768、1440pxで確認済み。他のブラウザはまだ十分に確認していません。",
   "ui.scope": "範囲と引き渡し",
   "ui.status": "状況",

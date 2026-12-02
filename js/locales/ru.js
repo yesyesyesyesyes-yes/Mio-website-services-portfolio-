@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "Кратко о себе",
   "a11y.filterGroup": "Фильтр проектов по типу",
   "a11y.footerNav": "Навигация в подвале",
   "a11y.heroArt": "Гранёный кристаллический шар в фиолетовом и синем свете, внутри тонкого наклонного кольца орбиты, медленно вращается.",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "ЧТО Я МОГУ ВЗЯТЬ",
   "services.whatTitle": "Три вида <span class=\"text-accent\">работы.</span>",
 
-  "stage.concept": "КОНЦЕПЦИЯ",
   "stage.live": "ОПУБЛИКОВАНО · ДОРАБАТЫВАЕТСЯ",
 
   "ticker.one": "АДАПТИВНАЯ ВЁРСТКА",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "В РАБОТЕ",
   "ui.planned": "Запланировано",
   "ui.progress": "Прогресс",
-  "ui.progressConcept": "Только концепция — письменный план, сборки ещё нет.",
   "ui.progressLive": "Живёт на GitHub Pages. Проверено в Chromium на 320, 390, 768 и 1440 пикселях; другие браузеры ещё не проверены полностью.",
   "ui.scope": "Объём и передача",
   "ui.status": "СТАТУС",

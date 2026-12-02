@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "نظرة سريعة",
   "a11y.filterGroup": "تصفية المشاريع حسب النوع",
   "a11y.footerNav": "تنقل التذييل",
   "a11y.heroArt": "كرة كريستالية متعددة الأوجه مضاءة بالبنفسجي والأزرق داخل حلقة مدارية رقيقة مائلة، تدور ببطء.",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "ما أستطيع توليه",
   "services.whatTitle": "ثلاثة أنواع من <span class=\"text-accent\">العمل.</span>",
 
-  "stage.concept": "فكرة",
   "stage.live": "منشور · قيد التحسين",
 
   "ticker.one": "تخطيطات متجاوبة",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "قيد العمل",
   "ui.planned": "الأجزاء المخططة",
   "ui.progress": "التقدم",
-  "ui.progressConcept": "فكرة فقط — خطة مكتوبة، ولا بناء بعد.",
   "ui.progressLive": "منشور على GitHub Pages. تم التحقق في Chromium عند 320 و390 و768 و1440 بكسل؛ المتصفحات الأخرى لم تُختبر بالكامل بعد.",
   "ui.scope": "النطاق والتسليم",
   "ui.status": "الحالة",

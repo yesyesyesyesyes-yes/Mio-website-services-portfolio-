@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "Datos rápidos",
   "a11y.filterGroup": "Filtrar proyectos por tipo",
   "a11y.footerNav": "Navegación del pie",
   "a11y.heroArt": "Un orbe de cristal facetado iluminado en violeta y azul, dentro de un fino anillo orbital inclinado, girando despacio.",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "LO QUE PUEDO ASUMIR",
   "services.whatTitle": "Tres tipos de <span class=\"text-accent\">trabajo.</span>",
 
-  "stage.concept": "CONCEPTO",
   "stage.live": "PUBLICADO · ITERANDO",
 
   "ticker.one": "MAQUETAS ADAPTABLES",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "EN CURSO",
   "ui.planned": "Piezas previstas",
   "ui.progress": "Progreso",
-  "ui.progressConcept": "Solo concepto: plan escrito, todavía sin construir.",
   "ui.progressLive": "Publicado en GitHub Pages. Verificado en Chromium a 320, 390, 768 y 1440 píxeles; otros navegadores aún no están probados del todo.",
   "ui.scope": "Alcance y entrega",
   "ui.status": "ESTADO",

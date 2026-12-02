@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "Auf einen Blick",
   "a11y.filterGroup": "Projekte nach Typ filtern",
   "a11y.footerNav": "Fußzeilen-Navigation",
   "a11y.heroArt": "Ein facettierter Kristallball in Violett und Blau, gehalten in einem dünnen, geneigten Orbitring, der sich langsam dreht.",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "WAS ICH ÜBERNEHME",
   "services.whatTitle": "Drei Arten von <span class=\"text-accent\">Arbeit.</span>",
 
-  "stage.concept": "KONZEPT",
   "stage.live": "VERÖFFENTLICHT · IN ITERATION",
 
   "ticker.one": "RESPONSIVE LAYOUTS",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "IN ARBEIT",
   "ui.planned": "Geplante Teile",
   "ui.progress": "Fortschritt",
-  "ui.progressConcept": "Nur Konzept — schriftlicher Plan, noch kein Build.",
   "ui.progressLive": "Live auf GitHub Pages. In Chromium bei 320, 390, 768 und 1440 Pixeln geprüft; andere Browser noch nicht vollständig getestet.",
   "ui.scope": "Umfang und Übergabe",
   "ui.status": "STATUS",

@@ -1,5 +1,4 @@
 export default {
-  "a11y.facts": "Sa isang tingin",
   "a11y.filterGroup": "Salain ang mga proyekto ayon sa uri",
   "a11y.footerNav": "Nabigasyon sa ilalim ng pahina",
   "a11y.heroArt": "Isang kristal na bolang may mga mukha, nagniningning sa lila at asul, nasa manipis at nakahilig na singsing, dahan-dahang umiikot.",
@@ -316,7 +315,6 @@ export default {
   "services.whatEyebrow": "ANG KAYA KONG TANGGAPIN",
   "services.whatTitle": "Tatlong uri ng <span class=\"text-accent\">gawa.</span>",
 
-  "stage.concept": "KONSEPTO",
   "stage.live": "NAKALATHALA · INAAYOS",
 
   "ticker.one": "RESPONSIVE NA LAYOUT",
@@ -333,7 +331,6 @@ export default {
   "ui.ongoing": "NAGAGANAP",
   "ui.planned": "Planong bahagi",
   "ui.progress": "Progreso",
-  "ui.progressConcept": "Konsepto lang — may nakasulat na plano, wala pang build.",
   "ui.progressLive": "Live sa GitHub Pages. Nasuri sa Chromium sa 320, 390, 768 at 1440 pixels; hindi pa ganap na nasusubukan ang ibang browser.",
   "ui.scope": "Saklaw at pagbibigay",
   "ui.status": "KALAGAYAN",
