@@ -1,0 +1,16 @@
+RIVENFORD PRIMARY SCHOOL — SAMPLE RESOURCE
+Spring term dates 2027 (fictional school, demo file)
+
+Term begins             Tuesday 12 January 2027
+Half term               Monday 15 - Friday 19 February 2027 (closed)
+Parents' evening        Thursday 4 March 2027, 15:30-19:00
+End of spring term      Wednesday 31 March 2027, early finish 13:30
+
+INSET days (school closed to pupils):
+  Friday 8 January 2027
+  Monday 19 April 2027
+
+Notes
+- Gates open at 08:45. Breakfast club runs from 07:45.
+- Absences: call the office before 09:00.
+- This file is sample content for a front-end demo. The school is not real.

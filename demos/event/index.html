@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal &amp; Noise — one-day front-end meetup</title>
+<meta name="description" content="A demo event landing page: schedule, speakers, venue details and a registration form with validation. Fictional event.">
+<style>
+  :root{
+    --plum:#241428; --plum-2:#331d38; --acid:#dff24a; --bone:#f6f2ea;
+    --ink:#f6f2ea; --muted:#b9a8bd; --line:#ffffff24;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--plum);color:var(--ink);font:16px/1.6 var(--sans)}
+  ::selection{background:var(--acid);color:var(--plum)}
+  :focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+  a{color:var(--acid)}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{width:min(1100px,calc(100% - 36px));margin-inline:auto}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--acid);color:var(--plum);padding:10px 14px;z-index:40;text-decoration:none;font-weight:700}
+  .skip:focus{top:12px}
+  .topbar{padding:14px 0}
+  .topbar .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+  .back{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .topbar .tag{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--plum);background:var(--acid);border-radius:99px;padding:6px 11px}
+  .hero{padding-block:36px 52px;border-bottom:1px solid var(--line)}
+  .hero .kicker{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin:0 0 18px}
+  .hero .kicker span{color:var(--muted)}
+  h1{font:800 clamp(44px,11vw,110px)/.86 var(--sans);letter-spacing:-.05em;text-transform:uppercase;margin:0 0 22px}
+  h1 em{font-style:normal;color:var(--acid)}
+  .hero .lead{max-width:52ch;color:#d8c9db;font-size:17px;margin:0 0 26px}
+  .hero-row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+  .cta{display:inline-block;background:var(--acid);color:var(--plum);text-decoration:none;font-weight:700;border-radius:4px;padding:15px 22px;letter-spacing:.02em;min-height:48px}
+  .cta:hover{background:#eaff62}
+  .facts{display:flex;flex-wrap:wrap;gap:10px 30px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+  .facts b{display:block;color:var(--ink);font-size:15px}
+  section{padding-block:52px 0}
+  .sec-label{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin:0 0 8px}
+  h2{font:700 clamp(26px,4.4vw,40px)/1.05 var(--sans);letter-spacing:-.03em;margin:0 0 10px;text-transform:uppercase}
+  .sec-intro{color:var(--muted);max-width:56ch;margin:0 0 26px;font-size:15px}
+  .schedule{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .slot{display:grid;grid-template-columns:110px 1fr auto;gap:10px 24px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .slot time{font:600 13px var(--mono);color:var(--acid);letter-spacing:.02em}
+  .slot h3{margin:0;font-size:18px;font-weight:600}
+  .slot p{margin:2px 0 0;color:var(--muted);font-size:14px;grid-column:2}
+  .slot .who{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#d8c9db;white-space:nowrap}
+  .slot.break{opacity:.75}
+  .slot.break h3{font-weight:500}
+  .speakers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .speaker{background:var(--plum-2);border:1px solid var(--line);border-radius:6px;padding:20px}
+  .speaker .avatar{width:52px;height:52px;border-radius:50%;background:conic-gradient(from 30deg,var(--acid),#8a5ad1,var(--acid));display:grid;place-items:center;font:700 16px/1 var(--sans);color:var(--plum);margin-bottom:14px}
+  .speaker h3{margin:0 0 2px;font-size:17px}
+  .speaker .role{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acid);margin:0 0 10px}
+  .speaker p{font-size:14px;color:#d3c5d6;margin:0}
+  .venue{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:stretch}
+  .venue .box{background:var(--plum-2);border:1px solid var(--line);border-radius:6px;padding:24px}
+  .venue address{font-style:normal;font-size:17px;line-height:1.7;margin-bottom:14px}
+  .venue h3{margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--acid)}
+  .venue ul{margin:0;padding-left:18px;color:#d3c5d6;font-size:14px}
+  .venue li{margin-bottom:5px}
+  .map{position:relative;border-radius:6px;overflow:hidden;min-height:280px;background:
+      repeating-linear-gradient(0deg,#ffffff0f 0 1px,transparent 1px 34px),
+      repeating-linear-gradient(90deg,#ffffff0f 0 1px,transparent 1px 34px),
+      linear-gradient(140deg,#3a2240,#241428)}
+  .map .pin{position:absolute;left:50%;top:48%;translate:-50% -50%;width:18px;height:18px;border-radius:50%;background:var(--acid);box-shadow:0 0 0 8px #dff24a33,0 0 0 20px #dff24a14}
+  .map .road{position:absolute;left:0;right:0;top:62%;height:10px;background:#ffffff1f}
+  .map .road2{position:absolute;top:0;bottom:0;left:38%;width:8px;background:#ffffff14}
+  .map .label{position:absolute;left:12px;bottom:12px;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#cbb8cf;background:#241428cc;padding:5px 8px;border-radius:3px}
+  form.register{background:var(--bone);color:var(--plum);border-radius:8px;padding:clamp(20px,3vw,32px);display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  form.register .full{grid-column:1/-1}
+  form.register h3{grid-column:1/-1;margin:0 0 4px;font:700 22px/1.2 var(--sans);letter-spacing:-.02em}
+  form.register .sub{grid-column:1/-1;margin:-8px 0 6px;font-size:13px;color:#5c4a60}
+  .field{display:grid;gap:5px}
+  .field label{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#5c4a60}
+  .field input,.field select{border:1px solid #cfc4c2;background:#fff;border-radius:4px;padding:11px 12px;min-height:44px;width:100%}
+  .field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:#a4271b;background:#fdf0ee}
+  .err{color:#a4271b;font-size:12px;margin:0;min-height:0}
+  .checkline{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#4a3c4e}
+  .checkline input{width:20px;height:20px;margin-top:2px;accent-color:#241428;flex:0 0 auto}
+  .submit{grid-column:1/-1;background:var(--plum);color:var(--bone);border:1px solid var(--plum);border-radius:4px;padding:15px 20px;font-weight:700;cursor:pointer;min-height:48px;letter-spacing:.02em}
+  .submit:hover{background:#3a2240}
+  .demo-note{grid-column:1/-1;font-size:12px;color:#5c4a60;margin:0;border-top:1px solid #ded3d0;padding-top:10px}
+  .form-status{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;padding:12px 14px;border-radius:4px;background:#e6f2d9;color:#2c4a1c;border:1px solid #c4dbaa}
+  .form-status[hidden]{display:none}
+  .form-status.error{background:#fdece9;color:#8d2318;border-color:#f0c2bb}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-block:26px 40px;font-size:12px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between}
+  @media (max-width:880px){
+    .speakers{grid-template-columns:1fr 1fr}
+    .venue{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    .speakers{grid-template-columns:1fr}
+    form.register{grid-template-columns:1fr}
+    .slot{grid-template-columns:1fr;gap:4px}
+    .slot .who{grid-column:1}
+    .slot p{grid-column:1}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#register">Skip to registration</a>
+<div class="topbar">
+  <div class="wrap">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <span class="tag">Fictional event · demo page</span>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">One day · One room · 14 March 2027 <span>Rivenford</span></p>
+      <h1>Signal<br>&amp; <em>Noise</em></h1>
+      <p class="lead">A small front-end meetup about the parts of building for the web that are easy to get wrong: layout, type, state and the decisions behind them. Six talks, one room, no sponsor stage.</p>
+      <div class="hero-row">
+        <a class="cta" href="#register">Register (demo form)</a>
+        <ul class="facts">
+          <li><b>14 March 2027</b>Saturday</li>
+          <li><b>09:30 — 17:00</b>Doors 09:00</li>
+          <li><b>80 seats</b>Single track</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="scheduleHeading">
+    <div class="wrap">
+      <p class="sec-label">01 / Programme</p>
+      <h2 id="scheduleHeading">The day, hour by hour</h2>
+      <p class="sec-intro">One track, so nothing overlaps. Talks are 25 minutes with time for questions, and the breaks are long enough to actually talk to someone.</p>
+      <ol class="schedule">
+        <li class="slot"><time>09:00</time><h3>Doors and coffee</h3><span class="who">Foyer</span></li>
+        <li class="slot"><time>09:30</time><h3>Opening: why the boring parts matter</h3><p>Spacing, contrast and focus states are the interface. Everything else is decoration.</p><span class="who">Mio</span></li>
+        <li class="slot"><time>10:00</time><h3>Layout from the small screen up</h3><p>Building one column first, then adding breakpoints, and the bugs that disappear when you do.</p><span class="who">Ada Ferris</span></li>
+        <li class="slot break"><time>10:30</time><h3>Break — 25 minutes</h3><span class="who">Foyer</span></li>
+        <li class="slot"><time>10:55</time><h3>Type that survives a bad screen</h3><p>Line length, leading and the four sizes a page actually needs.</p><span class="who">Jonah Pike</span></li>
+        <li class="slot"><time>11:25</time><h3>State without a framework</h3><p>One array, one render function, and knowing when that stops being enough.</p><span class="who">Priya Raman</span></li>
+        <li class="slot break"><time>12:00</time><h3>Lunch — 60 minutes</h3><span class="who">Courtyard room</span></li>
+        <li class="slot"><time>13:00</time><h3>Reading a console error properly</h3><p>Live debugging of three bugs, including one that is not where it appears to be.</p><span class="who">Sam Okoro</span></li>
+        <li class="slot"><time>13:35</time><h3>Print styles are interfaces too</h3><p>Recipes, invoices and everything people still put on paper.</p><span class="who">Elin Marsh</span></li>
+        <li class="slot break"><time>14:10</time><h3>Break — 20 minutes</h3><span class="who">Foyer</span></li>
+        <li class="slot"><time>14:30</time><h3>Panel: what we stopped doing</h3><p>Four speakers on the tools, patterns and habits they gave up.</p><span class="who">All speakers</span></li>
+        <li class="slot"><time>15:30</time><h3>Closing notes and the pub</h3><p>Short wrap-up, then an optional walk to the King’s Arms.</p><span class="who">Mio</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="speakersHeading">
+    <div class="wrap">
+      <p class="sec-label">02 / Speakers</p>
+      <h2 id="speakersHeading">Six people, one room</h2>
+      <p class="sec-intro">All speakers on this page are invented for the demo. None of them are real people and none of the talks happened.</p>
+      <div class="speakers">
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">AF</span>
+          <h3>Ada Ferris</h3>
+          <p class="role">Layout</p>
+          <p>Builds interfaces for a mapping company. Has strong opinions about grid and stronger ones about margins.</p>
+        </article>
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">JP</span>
+          <h3>Jonah Pike</h3>
+          <p class="role">Typography</p>
+          <p>Typesetter turned front-end developer. Runs a small newsletter about type on the web.</p>
+        </article>
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">PR</span>
+          <h3>Priya Raman</h3>
+          <p class="role">State</p>
+          <p>Works on internal tools where the data is messy and the users are impatient.</p>
+        </article>
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">SO</span>
+          <h3>Sam Okoro</h3>
+          <p class="role">Debugging</p>
+          <p>Support engineer. Spends their days reading other people’s error messages.</p>
+        </article>
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">EM</span>
+          <h3>Elin Marsh</h3>
+          <p class="role">Print &amp; content</p>
+          <p>Designs for both screens and paper, and refuses to treat print as an afterthought.</p>
+        </article>
+        <article class="speaker">
+          <span class="avatar" aria-hidden="true">MO</span>
+          <h3>Mio</h3>
+          <p class="role">Host</p>
+          <p>Learning front-end development in public. Organising this fictional room for the practice.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="venueHeading">
+    <div class="wrap">
+      <p class="sec-label">03 / Venue</p>
+      <h2 id="venueHeading">Getting there</h2>
+      <div class="venue">
+        <div class="box">
+          <address>
+            <strong>The Foundry Hall</strong><br>
+            3 Kiln Yard, Rivenford RV1 2AB
+          </address>
+          <h3>Access</h3>
+          <ul>
+            <li>Step-free entrance from Kiln Yard; lift to the hall on level one.</li>
+            <li>Two accessible toilets, one on each floor.</li>
+            <li>Hearing loop in the main room. Ask at the desk for a receiver.</li>
+            <li>Quiet room available all day, second door on the left.</li>
+          </ul>
+          <h3 style="margin-top:16px">Travel</h3>
+          <ul>
+            <li>Eight minutes on foot from Rivenford station.</li>
+            <li>Bus 14 and 22 stop at Kiln Yard.</li>
+            <li>No parking on site; the Mill Lane car park is four minutes away.</li>
+          </ul>
+        </div>
+        <div class="map" role="img" aria-label="Simplified map: the venue is on Kiln Yard, just north of the river crossing.">
+          <span class="road" aria-hidden="true"></span>
+          <span class="road2" aria-hidden="true"></span>
+          <span class="pin" aria-hidden="true"></span>
+          <span class="label">Illustration, not a live map</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="register" aria-labelledby="registerHeading">
+    <div class="wrap">
+      <p class="sec-label">04 / Registration</p>
+      <h2 id="registerHeading">Save a seat</h2>
+      <p class="sec-intro">This form validates what you type, then stops. There is no server, no database and no email — nothing leaves your browser.</p>
+
+      <form class="register" id="regForm" novalidate>
+        <h3 id="formTitle">Register for Signal &amp; Noise</h3>
+        <p class="sub">80 seats, single track. One form per person.</p>
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="nameErr">
+          <p class="err" id="nameErr"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="emailErr">
+          <p class="err" id="emailErr"></p>
+        </div>
+        <div class="field">
+          <label for="role">What do you do?</label>
+          <select id="role" name="role">
+            <option value="learning">Learning front-end</option>
+            <option value="working">Working in front-end</option>
+            <option value="design">Design</option>
+            <option value="other">Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="diet">Dietary needs (optional)</label>
+          <input id="diet" name="diet" placeholder="e.g. vegan, no dairy" autocomplete="off">
+        </div>
+        <div class="field full">
+          <label for="access">Access needs (optional)</label>
+          <input id="access" name="access" placeholder="e.g. reserved seat near the hearing loop" autocomplete="off">
+        </div>
+
+        <label class="checkline" for="agree">
+          <input id="agree" name="agree" type="checkbox">
+          <span>I understand this is a demo form and my details are not sent anywhere.</span>
+        </label>
+        <p class="err" id="agreeErr" style="grid-column:1/-1"></p>
+
+        <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
+        <button class="submit" type="submit">Send registration</button>
+        <p class="demo-note">Demo notice: this page has no backend. Submitting only checks the fields and shows a confirmation on this screen. Nothing is stored, emailed or shared.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Signal &amp; Noise — a fictional event built as a portfolio demo.</span>
+    <span>HTML, CSS, JavaScript · no build step</span>
+  </div>
+</footer>
+
+<script>
+const form = document.getElementById("regForm");
+const status = document.getElementById("formStatus");
+
+function setError(field, message){
+  const node = document.getElementById(`${field.name}Err`);
+  if(node) node.textContent = message;
+  field.setAttribute("aria-invalid", message ? "true" : "false");
+  return !message;
+}
+
+function validateName(){
+  const field = form.elements.name;
+  const value = field.value.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  if(!value) return setError(field, "Please add your name.");
+  if(value.length < 2) return setError(field, "That looks too short — two characters or more.");
+  return setError(field, "");
+}
+
+function validateEmail(){
+  const field = form.elements.email;
+  const value = field.value.trim();
+  if(!value) return setError(field, "Please add an email address.");
+  // Deliberately simple: one @, something before and after, a dot in the domain.
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return setError(field, "That email address is missing something.");
+  return setError(field, "");
+}
+
+function validateAgree(){
+  const ok = form.elements.agree.checked;
+  document.getElementById("agreeErr").textContent = ok ? "" : "Please confirm you understand this is a demo.";
+  return ok;
+}
+
+[form.elements.name, form.elements.email].forEach(field => {
+  field.addEventListener("blur", () => (field === form.elements.name ? validateName() : validateEmail()));
+  field.addEventListener("input", () => {
+    if(field.getAttribute("aria-invalid") === "true"){
+      field === form.elements.name ? validateName() : validateEmail();
+    }
+  });
+});
+form.elements.agree.addEventListener("change", validateAgree);
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const checks = [validateName(), validateEmail(), validateAgree()];
+  status.hidden = true;
+
+  if(checks.includes(false)){
+    status.textContent = "Please check the highlighted fields.";
+    status.className = "form-status error";
+    status.hidden = false;
+    const firstInvalid = form.querySelector("[aria-invalid=\"true\"]");
+    (firstInvalid || form.elements.name).focus();
+    return;
+  }
+
+  // No fetch, no storage: the form's only job here is to prove the validation.
+  const name = form.elements.name.value.trim().split(/\s+/)[0];
+  status.textContent = `Thanks, ${name}. This is a demo — no registration was sent. In a real event this would have emailed you a confirmation.`;
+  status.className = "form-status";
+  status.hidden = false;
+  form.querySelector(".submit").disabled = false;
+  status.focus?.();
+});
+</script>
+</body>
+</html>

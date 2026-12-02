@@ -21,16 +21,17 @@
   background-position: left 10px center;
 }
 
-/* Arrows point at the reading direction, not at the old one. */
-[dir="rtl"] .text-link span,
-[dir="rtl"] .footer-top span,
+/* Only decorative arrows point at the reading direction. A bare span selector
+   used to catch footers and link labels, mirroring translated Arabic text and
+   leaving it unreversed. aria-hidden marks the artwork now. */
+[dir="rtl"] .text-link span[aria-hidden="true"],
 [dir="rtl"] .round-arrow,
 [dir="rtl"] .service-row__symbol,
 [dir="rtl"] .contact-link b {
   display: inline-block;
   transform: scaleX(-1);
 }
-[dir="rtl"] .text-link:hover span { transform: scaleX(-1) translate(3px, -2px); }
+[dir="rtl"] .text-link:hover span[aria-hidden="true"] { transform: scaleX(-1) translate(3px, -2px); }
 
 /* Text that was deliberately right-aligned in the artwork. */
 [dir="rtl"] .art-caption {
@@ -55,7 +56,6 @@
 /* Latin-only labels (HTML, CSS, JS) stay left-to-right even inside the page. */
 [dir="rtl"] .mono-label,
 [dir="rtl"] .tag-row span,
-[dir="rtl"] .eyebrow,
 [dir="rtl"] .project-card__meta,
 [dir="rtl"] .timeline__tag,
 [dir="rtl"] .skill-level,
@@ -66,6 +66,9 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Eyebrows are translated prose, not Latin-only labels, so they follow Arabic. */
+[dir="rtl"] .eyebrow { direction: rtl; }
 
 /* Keyboard hint and the code-like hero caption read left to right. */
 [dir="rtl"] .search-field__hint,

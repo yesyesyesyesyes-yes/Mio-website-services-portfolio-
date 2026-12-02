@@ -95,15 +95,15 @@
   <main id="main" tabindex="-1">
     <section class="page-hero shell">
       <p class="eyebrow" data-i18n="projects.eyebrow">02 / PROJECTS</p>
-      <h1 data-i18n-html="projects.title">Twelve ideas.<br><span class="text-accent">One of them live.</span></h1>
-      <p class="page-hero__lead" data-i18n="projects.lead">These are projects I’m working through to learn specific things. Most are concepts with a written plan and no build yet; this portfolio is the one that is published. None of it is client work.</p>
+      <h1 data-i18n-html="projects.title">Twelve ideas.<br><span class="text-accent">Eleven of them built.</span></h1>
+      <p class="page-hero__lead" data-i18n="projects.lead">Eleven of these are now working demos, each with its own folder and URL. This portfolio is the one published as a site; the demos run entirely in the browser with no backend. None of it is client work.</p>
     </section>
 
     <section class="section shell" aria-labelledby="projects-heading">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="projects.archiveEyebrow">THE WORK LIST</p>
         <h2 id="projects-heading" data-i18n-html="projects.archiveTitle">What each one <span class="text-accent">is for.</span></h2>
-        <p class="section-intro" data-i18n="projects.intro">Filter by type, or search a technique. Every card opens a short note on the problem, the planned pieces and how far it has actually got.</p>
+        <p class="section-intro" data-i18n="projects.intro">Filter by type, or search a technique. Every card links to a working demo and to a short note on what it explores and what it does not do.</p>
       </div>
 
       <!-- Filtering needs JS; without it the grid simply shows everything. -->
@@ -155,14 +155,17 @@
             <p data-i18n="project.bookstore.desc">A browsing-first bookstore: shelves by category, a book detail view and a short, readable summary of each title.</p>
             <div class="tag-row"><span>CSS GRID</span><span>FILTERING</span><span>TYPE SCALE</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-bookstore" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/bookstore/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-bookstore" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-bookstore" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.bookstore.explores">How much structure a catalogue needs before it stops being scannable, and how to keep a detail page readable while showing cover, price and description together.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.bookstore.planned">Category shelves, a filtered list, a book detail layout and a saved-list placeholder.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -209,14 +212,17 @@
             <p data-i18n="project.cafe.desc">A small café site built around the menu: opening hours, location and a clear reason to visit.</p>
             <div class="tag-row"><span>MENU LAYOUT</span><span>PHOTO GRID</span><span>MOBILE FIRST</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-cafe" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/cafe/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-cafe" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-cafe" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.cafe.explores">Laying out a menu that stays legible on a phone, and giving practical details as much weight as the atmosphere.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.cafe.planned">Menu sections with prices, a photo-led header, opening hours and a directions block.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -236,14 +242,17 @@
             <p data-i18n="project.music.desc">A searchable collection with playlists and a now-playing strip — the first project where I need real state, not just layout.</p>
             <div class="tag-row"><span>STATE</span><span>SEARCH</span><span>KEYBOARD</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-music" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/music/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-music" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-music" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.music.explores">Searching across a list, filtering without a framework, and keeping a player bar in view without covering the content behind it.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.music.planned">Track search, sortable playlists, a play queue, and keyboard shortcuts that also work without a pointer.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -262,14 +271,17 @@
             <p data-i18n="project.tasks.desc">A task board with priorities, due dates and progress that survives a page reload.</p>
             <div class="tag-row"><span>STATE</span><span>LOCAL STORAGE</span><span>FILTERS</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-tasks" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/tasks/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-tasks" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-tasks" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.tasks.explores">Structuring task data so counts and filters stay correct, and designing a card that shows priority without shouting.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.tasks.planned">Columns, priority labels, a small progress summary and saving to local storage.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -290,14 +302,17 @@
             <p data-i18n="project.weather.desc">A weather view built on a public forecast API — including the parts most examples skip: loading, empty and failed states.</p>
             <div class="tag-row"><span>PUBLIC API</span><span>LOADING STATES</span><span>CACHING</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-weather" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/weather/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-weather" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-weather" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.weather.explores">Reading a response I don’t control, caching a request, and writing an error message a visitor can actually act on.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.weather.planned">City search, a five-day strip, unit switching, and remembering the last search without an account.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -317,14 +332,17 @@
             <p data-i18n="project.learning.desc">A course list with lesson pages and a simple progress indicator, focused on how learning material is organised.</p>
             <div class="tag-row"><span>CONTENT MODEL</span><span>PROGRESS</span><span>NAVIGATION</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-learning" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/courses/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-learning" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-learning" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.learning.explores">Sequencing content so a reader always knows where they are, and showing progress without pretending to be a full learning system.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.learning.planned">Course cards, lesson pages, a checklist per lesson and a progress bar.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -344,14 +362,17 @@
             <p data-i18n="project.expenses.desc">A small tracker for recording spending and seeing where it goes, with one chart instead of a wall of numbers.</p>
             <div class="tag-row"><span>DATA SHAPE</span><span>SVG CHART</span><span>FORM UX</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-expenses" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/expenses/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-expenses" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-expenses" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.expenses.explores">Turning a list of entries into a readable summary, and keeping the input form fast enough that I would actually use it.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.expenses.planned">An entry form, category totals, a monthly bar chart and local saving.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -371,14 +392,17 @@
             <p data-i18n="project.recipes.desc">A recipe index organised by meal and time, with each recipe on its own readable page.</p>
             <div class="tag-row"><span>CONTENT DESIGN</span><span>PRINT STYLES</span><span>INDEX</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-recipes" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/recipes/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-recipes" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-recipes" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.recipes.explores">Designing for something read while cooking: short steps, large text, and no decorative clutter between the ingredients and the method.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.recipes.planned">A category index, recipe pages, step lists and a print stylesheet.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -398,14 +422,17 @@
             <p data-i18n="project.store.desc">A product catalogue with filters, sorting and a cart panel — an interface study, not a working shop.</p>
             <div class="tag-row"><span>FILTERS</span><span>SORTING</span><span>CART PANEL</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-store" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/store/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-store" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-store" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.store.explores">How filter and sort state should behave across a product grid, and a cart summary that stays readable at phone width.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.store.planned">Filter bar, product grid, cart drawer and honest empty states.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -424,14 +451,17 @@
             <p data-i18n="project.school.desc">Announcements, events and practical information, organised so the things people look for most come first.</p>
             <div class="tag-row"><span>INFORMATION ARCHITECTURE</span><span>CALENDAR</span><span>CONTENT</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-school" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/school/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-school" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-school" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.school.explores">Information hierarchy for a mixed audience of students, parents and staff, and an events list that still reads on a phone.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.school.planned">Announcements, an event calendar, contact details and a downloads list.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>
@@ -450,14 +480,17 @@
             <p data-i18n="project.event.desc">One page for a small event: what it is, when and where, and a single clear way to register.</p>
             <div class="tag-row"><span>HERO</span><span>SCHEDULE</span><span>FORM</span></div>
             <div class="project-card__foot">
-              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.concept">CONCEPT</strong></p>
-              <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-event" data-i18n="ui.notes">Project notes</button>
+              <p class="project-status"><span data-i18n="ui.status">STATUS</span> <strong data-i18n="stage.built">WORKING DEMO</strong></p>
+              <div class="project-card__actions">
+                <a class="project-card__demo" href="demos/event/index.html"><span data-i18n="ui.openDemo">Open demo</span> <span aria-hidden="true">↗</span></a>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="notes-event" data-i18n="ui.notes">Project notes</button>
+              </div>
             </div>
             <div class="details-panel" id="notes-event" hidden>
               <dl>
                 <div><dt data-i18n="ui.explores">What it explores</dt><dd data-i18n="project.event.explores">Compressing an event into one screen of decisions, and designing a schedule that does not turn into a table on a phone.</dd></div>
                 <div><dt data-i18n="ui.planned">Planned pieces</dt><dd data-i18n="project.event.planned">Hero, schedule, speaker list, venue details and a registration form with validation.</dd></div>
-                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressConcept">Concept only — written plan, no working build yet.</dd></div>
+                <div><dt data-i18n="ui.progress">Progress</dt><dd data-i18n="ui.progressDemo">Working demo — tested at 320, 390, 768 and 1440 pixels. Not a production service.</dd></div>
               </dl>
             </div>
           </div>

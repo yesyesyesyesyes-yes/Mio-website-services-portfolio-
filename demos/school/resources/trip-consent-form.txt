@@ -1,0 +1,37 @@
+RIVENFORD PRIMARY SCHOOL — SAMPLE RESOURCE
+Trip consent form (fictional school, demo file)
+
+Trip:        Year 2 visit to Rivenford River Centre
+Date:        Friday 5 February 2027
+Leaving:     09:15 by coach, returning by 15:00
+Cost:        GBP 6.50 (sample figure)
+Bring:       packed lunch, waterproof coat, named water bottle
+
+PUPIL
+
+  Full name: ______________________________________________
+  Class:     ______________________________________________
+
+PARENT / CARER
+
+  Name:      ______________________________________________
+  Phone:     ______________________________________________
+  Emergency contact (if different): _______________________
+
+MEDICAL OR ACCESS INFORMATION
+The school should know about:
+
+  _________________________________________________________
+  _________________________________________________________
+
+CONSENT
+
+  [ ] I give permission for my child to take part in this trip.
+  [ ] I have read the information above and will send a packed lunch.
+
+  Signed: ______________________________  Date: ____________
+
+Please return to the class teacher by Friday 16 January 2027.
+
+This is a sample form in a demo site. It is not a real school document
+and should not be used to collect personal information.

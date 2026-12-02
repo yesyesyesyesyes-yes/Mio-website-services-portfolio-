@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork — course platform demo</title>
+<meta name="description" content="A demo course platform with a catalogue, lesson views and completion tracking saved in the browser.">
+<style>
+  :root{
+    --paper:#fbf7f0; --surface:#fffdf9; --ink:#26211b; --muted:#6e655a; --line:#e4dbcc;
+    --rust:#b0472b; --rust-soft:#f7e3db; --olive:#4d5b3a; --olive-soft:#e8ecdf;
+    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans)}
+  a{color:var(--rust)}
+  :focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+  button{font:inherit;color:inherit}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;z-index:20;text-decoration:none}
+  .skip:focus{top:12px}
+  .wrap{width:min(1120px,calc(100% - 36px));margin-inline:auto}
+  header{border-bottom:1px solid var(--line);background:var(--surface)}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+  .back{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .brand{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+  .brand i{width:12px;height:12px;border:2px solid var(--rust);border-radius:50%;display:inline-block}
+  .overall{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);min-width:180px}
+  .overall .track{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .overall .track i{display:block;height:100%;width:0;background:var(--olive);transition:width .25s ease}
+  main{padding-block:34px 70px}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;margin-bottom:48px}
+  h1{font:400 clamp(32px,5.4vw,52px)/1.06 var(--serif);margin:0 0 14px;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--rust)}
+  .hero p{margin:0;color:var(--muted);max-width:48ch}
+  .hero .card{background:var(--olive-soft);border:1px solid #d6ddc9;border-radius:10px;padding:22px}
+  .hero .card b{display:block;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+  .hero .card p{font-size:14px;color:#414c33}
+  .catalogue{display:grid;gap:18px}
+  .course{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .course__head{padding:22px 24px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;justify-content:space-between}
+  .course h2{font:400 26px/1.2 var(--serif);margin:0 0 4px}
+  .course .blurb{margin:0;color:var(--muted);font-size:14px;max-width:56ch}
+  .course .count{font:600 11px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--olive);background:var(--olive-soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+  .bar-mini{height:5px;background:var(--line);margin:0 24px;border-radius:99px;overflow:hidden}
+  .bar-mini i{display:block;height:100%;background:var(--rust);width:0}
+  .lessons{list-style:none;margin:12px 0 0;padding:0 10px 12px}
+  .lessons li{display:flex;gap:12px;align-items:center;border-radius:7px}
+  .lessons li:hover{background:#faf5ed}
+  .lessons .num{font:12px var(--serif);color:var(--muted);width:26px;text-align:right;flex:0 0 auto}
+  .lessons button.open{flex:1;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center;background:transparent;border:0;text-align:left;padding:12px 10px;cursor:pointer;border-radius:7px;min-height:48px}
+  .lessons .title{font-weight:600;font-size:14px}
+  .lessons .len{font-size:12px;color:var(--muted);white-space:nowrap}
+  .lessons li.done .title{color:var(--muted)}
+  .lessons li.done .title::after{content:" ✓";color:var(--olive);font-weight:700}
+  .exit{font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:8px}
+  .lesson-view{margin-top:10px}
+  .crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:18px}
+  .crumb button{background:transparent;border:0;padding:6px 0;color:var(--rust);cursor:pointer;font-size:12px;text-decoration:underline}
+  .sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,42px)}
+  .sheet .kicker{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust);margin:0 0 10px}
+  .sheet h2{font:400 clamp(26px,4vw,34px)/1.15 var(--serif);margin:0 0 10px}
+  .sheet .lead{color:var(--muted);margin:0 0 22px;font-size:15px}
+  .sheet h3{font:600 15px/1.4 var(--sans);margin:24px 0 8px}
+  .sheet p{margin:0 0 12px}
+  .sheet ul,.sheet ol{margin:0 0 14px;padding-left:22px}
+  .sheet li{margin-bottom:6px}
+  .sheet pre{background:#f6f0e6;border:1px solid var(--line);border-radius:6px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0 0 16px}
+  .check{display:flex;gap:12px;align-items:flex-start;background:var(--olive-soft);border:1px solid #d6ddc9;border-radius:8px;padding:14px 16px;margin-top:26px}
+  .check input{width:22px;height:22px;accent-color:var(--olive);margin-top:2px;flex:0 0 auto}
+  .check label{font-weight:600;font-size:14px}
+  .check small{display:block;color:#4c5738;font-weight:400;font-size:12px}
+  .pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+  .pager button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:12px 16px;cursor:pointer;min-height:44px;font-size:13px}
+  .pager button:hover{border-color:var(--rust);color:var(--rust)}
+  .pager button.primary{background:var(--rust);border-color:var(--rust);color:#fff}
+  .pager button:disabled{opacity:.45;cursor:not-allowed}
+  .note{font-size:12px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;gap:22px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to courses</a>
+<header>
+  <div class="wrap bar">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <span class="brand"><i></i> Fieldwork</span>
+    <div class="overall" id="overall">
+      <span id="overallText">0% complete</span>
+      <span class="track" role="progressbar" aria-label="Overall course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallBar"><i></i></span>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero" id="hero" aria-labelledby="heroTitle">
+    <div>
+      <h1 id="heroTitle">Small courses,<br><em>finished properly.</em></h1>
+      <p>Three short courses on the basics of building for the web. Each lesson has a single idea, a worked example and one thing to try. Completion is saved on this device only — there are no accounts and no backend.</p>
+    </div>
+    <div class="card">
+      <b>How this demo works</b>
+      <p>Pick a course, open a lesson, and tick it when you are done. Progress is stored in <code>localStorage</code>, so it survives a reload but not a different browser.</p>
+    </div>
+  </section>
+
+  <section id="catalogue" aria-label="Course catalogue">
+    <div class="catalogue" id="courseList"></div>
+  </section>
+
+  <section class="lesson-view" id="lessonView" hidden aria-labelledby="lessonTitle"></section>
+</main>
+
+<script>
+const COURSES = [
+  {
+    id:"layout", title:"Layout that holds", blurb:"Flexbox and grid, and the handful of decisions that keep a page stable from 320px upward.",
+    lessons:[
+      {id:"l1", title:"Start with the smallest screen", minutes:8,
+       lead:"A layout that works at 320 pixels is easier to widen than a desktop layout is to squeeze.",
+       body:`<h3>The idea</h3><p>Write the narrow layout first, with no columns, then add columns at a breakpoint. The opposite order produces pages that collapse in ways you have to patch one by one.</p>
+       <h3>Try it</h3><pre>.grid { display: grid; gap: 16px; }
+
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}</pre>
+       <p>One column on a phone, three from 720px. Nothing is hidden, moved or duplicated in the markup.</p>`,
+       task:"Resize a page you built to 320px and write down the first thing that breaks."},
+      {id:"l2", title:"Choosing flex or grid", minutes:7,
+       lead:"Flex lays out a row or a column. Grid lays out two dimensions at once.",
+       body:`<h3>A short rule</h3><p>If the content decides the size — a row of buttons, a navigation bar — reach for flexbox. If the layout decides the size — a page with a sidebar and a main column — reach for grid.</p>
+       <h3>Common mistake</h3><p>Using <code>width: 33%</code> on three cards with gaps. The gaps push the third card onto its own row. With grid, the gap is part of the layout.</p>`,
+       task:"Convert one row of percentage-width cards to grid and remove the manual widths."},
+      {id:"l3", title:"Spacing as a system", minutes:9,
+       lead:"Pick four spacing values and use only those for a while.",
+       body:`<h3>Why</h3><p>Uneven spacing is what makes a hand-built page look assembled rather than designed. A small scale — 4, 8, 16, 32 — removes the decision every time you add a margin.</p>
+       <h3>In practice</h3><pre>:root {
+  --s1: 4px;  --s2: 8px;
+  --s3: 16px; --s4: 32px;
+}
+.card { padding: var(--s3); margin-bottom: var(--s4); }</pre>
+       <p>When something looks wrong, change the scale, not the one card.</p>`,
+       task:"Find three arbitrary pixel values in your CSS and replace them with values from one scale."}
+    ]
+  },
+  {
+    id:"type", title:"Type you can read", blurb:"Line length, line height and a size scale — the parts of typography that are measurable.",
+    lessons:[
+      {id:"t1", title:"Measure and line height", minutes:6,
+       lead:"Comfortable reading is roughly 60 to 75 characters per line.",
+       body:`<h3>The measurement</h3><p>Set a maximum width in <code>ch</code> units, which are based on the width of the zero character. It travels with the font size, unlike a pixel value.</p>
+       <pre>p { max-width: 68ch; line-height: 1.6; }</pre>
+       <h3>Line height</h3><p>Body text needs more leading than headings. 1.5–1.7 for paragraphs, 1.1–1.25 for large headings.</p>`,
+       task:"Measure a paragraph on your page by counting characters in one line."},
+      {id:"t2", title:"A scale, not a guess", minutes:8,
+       lead:"Four or five sizes are enough for most pages.",
+       body:`<h3>A workable scale</h3><p>Something close to 14, 16, 20, 28, 40 works for a text-heavy page. Every size should have a job; if two sizes compete, remove one.</p>
+       <h3>Fluid type</h3><pre>h1 { font-size: clamp(2rem, 6vw, 3.6rem); }</pre>
+       <p>The heading grows with the viewport but never goes below 2rem or above 3.6rem.</p>`,
+       task:"List every font size in your stylesheet and delete one that has no clear job."},
+      {id:"t3", title:"Hierarchy without colour", minutes:5,
+       lead:"If a page only reads correctly in colour, it does not have hierarchy — it has decoration.",
+       body:`<h3>Test</h3><p>Turn the page greyscale. Can you still tell a heading from a label from body text? Size, weight and space should do most of the work; colour should confirm it.</p>`,
+       task:"Screenshot a page and convert it to greyscale. Note what stops being clear."}
+    ]
+  },
+  {
+    id:"state", title:"State without a framework", blurb:"A small data model, one render function and events that change the model.",
+    lessons:[
+      {id:"s1", title:"One source of truth", minutes:9,
+       lead:"Keep the data in one array. Draw the page from it. Never read the page to find out what the data is.",
+       body:`<h3>Pattern</h3><pre>let items = load();
+function render() { list.innerHTML = items.map(draw).join(""); }
+function add(item) { items.push(item); save(); render(); }</pre>
+       <p>Every interaction changes <code>items</code> and calls <code>render()</code>. Counts, empty states and filters all come from the same array.</p>`,
+       task:"Find one place in your code where you read a value out of the DOM instead of your data."},
+      {id:"s2", title:"Saving and failing", minutes:7,
+       lead:"localStorage can throw. Treat it as a cache, not a database.",
+       body:`<h3>Wrap it</h3><pre>function save() {
+  try { localStorage.setItem(key, JSON.stringify(items)); }
+  catch (e) { /* private mode: keep working in memory */ }
+}</pre>
+       <p>If saving fails, the app should still work for this session. Say so quietly rather than crashing.</p>`,
+       task:"Block storage in your browser and confirm the page still functions."}
+    ]
+  }
+];
+
+const KEY = "mio-courses-progress";
+const courseList = document.getElementById("courseList");
+const lessonView = document.getElementById("lessonView");
+const hero = document.getElementById("hero");
+const catalogue = document.getElementById("catalogue");
+
+let done = load();
+let open = null;
+
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  }catch(_){ return []; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(done)); }catch(_){}
+}
+function allLessons(){
+  return COURSES.flatMap(course => course.lessons.map(lesson => ({course, lesson})));
+}
+function isDone(id){ return done.includes(id); }
+
+function overall(){
+  const all = allLessons();
+  const complete = all.filter(item => isDone(item.lesson.id)).length;
+  const pct = all.length ? Math.round((complete / all.length) * 100) : 0;
+  document.getElementById("overallText").textContent = `${pct}% complete`;
+  document.getElementById("overallBar").setAttribute("aria-valuenow", String(pct));
+  document.getElementById("overallBar").firstElementChild.style.width = pct + "%";
+}
+
+function renderCatalogue(){
+  courseList.innerHTML = COURSES.map(course => {
+    const complete = course.lessons.filter(lesson => isDone(lesson.id)).length;
+    const pct = Math.round((complete / course.lessons.length) * 100);
+    return `<article class="course">
+      <div class="course__head">
+        <div>
+          <h2>${course.title}</h2>
+          <p class="blurb">${course.blurb}</p>
+        </div>
+        <span class="count">${complete}/${course.lessons.length} lessons</span>
+      </div>
+      <div class="bar-mini" role="progressbar" aria-label="${course.title} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <ol class="lessons">
+        ${course.lessons.map((lesson, index) => `<li class="${isDone(lesson.id) ? "done" : ""}">
+          <span class="num">${String(index + 1).padStart(2, "0")}</span>
+          <button class="open" type="button" data-course="${course.id}" data-lesson="${lesson.id}">
+            <span class="title">${lesson.title}</span>
+            <span class="len">${lesson.minutes} min read</span>
+          </button>
+        </li>`).join("")}
+      </ol>
+    </article>`;
+  }).join("");
+}
+
+function openLesson(courseId, lessonId){
+  const course = COURSES.find(item => item.id === courseId);
+  if(!course) return;
+  const index = course.lessons.findIndex(item => item.id === lessonId);
+  if(index < 0) return;
+  const lesson = course.lessons[index];
+  open = {course, index};
+  hero.hidden = true;
+  catalogue.hidden = true;
+  lessonView.hidden = false;
+
+  lessonView.innerHTML = `
+    <div class="crumb">
+      <span>${course.title}</span><span aria-hidden="true">/</span>
+      <span>Lesson ${index + 1} of ${course.lessons.length}</span>
+      <button type="button" id="backToCatalogue">All courses</button>
+    </div>
+    <article class="sheet">
+      <p class="kicker">${course.title} · ${lesson.minutes} min read</p>
+      <h2 id="lessonTitle">${lesson.title}</h2>
+      <p class="lead">${lesson.lead}</p>
+      ${lesson.body}
+      <div class="check">
+        <input type="checkbox" id="markDone" ${isDone(lesson.id) ? "checked" : ""}>
+        <label for="markDone">Mark this lesson complete
+          <small>Saved on this device. Ticking it also updates the course progress.</small>
+        </label>
+      </div>
+      <div class="pager">
+        <button type="button" id="prevLesson" ${index === 0 ? "disabled" : ""}>← Previous lesson</button>
+        <button type="button" class="primary" id="nextLesson">${index === course.lessons.length - 1 ? "Back to catalogue" : "Next lesson →"}</button>
+      </div>
+    </article>
+    <p class="note">Demo content written for this project. No video, no certificates, no accounts — and nothing pretends otherwise.</p>`;
+
+  document.getElementById("markDone").addEventListener("change", event => {
+    if(event.target.checked){
+      if(!done.includes(lesson.id)) done.push(lesson.id);
+    }else{
+      done = done.filter(id => id !== lesson.id);
+    }
+    save(); overall(); renderCatalogue();
+  });
+  document.getElementById("prevLesson").addEventListener("click", () => {
+    if(index > 0) openLesson(course.id, course.lessons[index - 1].id);
+  });
+  document.getElementById("nextLesson").addEventListener("click", () => {
+    if(index < course.lessons.length - 1) openLesson(course.id, course.lessons[index + 1].id);
+    else showCatalogue();
+  });
+  lessonView.scrollIntoView({block: "start", behavior: "smooth"});
+  document.getElementById("lessonTitle").focus?.({preventScroll: true});
+}
+
+function showCatalogue(){
+  open = null;
+  lessonView.hidden = true;
+  hero.hidden = false;
+  catalogue.hidden = false;
+  location.hash = "";
+  hero.scrollIntoView({block: "start"});
+}
+
+courseList.addEventListener("click", event => {
+  const button = event.target.closest("[data-lesson]");
+  if(!button) return;
+  location.hash = `${button.dataset.course}/${button.dataset.lesson}`;
+  openLesson(button.dataset.course, button.dataset.lesson);
+});
+
+document.addEventListener("click", event => {
+  if(event.target.id === "backToCatalogue") showCatalogue();
+});
+
+function fromHash(){
+  const [courseId, lessonId] = location.hash.replace(/^#/, "").split("/");
+  if(courseId && lessonId) openLesson(courseId, lessonId);
+}
+
+overall();
+renderCatalogue();
+fromHash();
+</script>
+</body>
+</html>

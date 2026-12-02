@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Weekday Table — recipes</title>
+<meta name="description" content="A demo recipe collection with search, categories, step-by-step recipes and a print-friendly layout.">
+<style>
+  :root{
+    --paper:#fdfaf4; --card:#fff; --ink:#2a2119; --muted:#77685a; --line:#e8ddcb;
+    --rust:#a8431f; --rust-soft:#f7e6db; --sage:#5c6b52;
+    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans)}
+  a{color:var(--rust)}
+  :focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+  button,input{font:inherit;color:inherit}
+  .wrap{width:min(1060px,calc(100% - 36px));margin-inline:auto}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;z-index:20;text-decoration:none}
+  .skip:focus{top:12px}
+  header{padding:14px 0 8px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+  .back{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .brand{font:400 20px/1 var(--serif);letter-spacing:.01em}
+  .brand span{color:var(--rust)}
+  main{padding-block:28px 70px}
+  .masthead{display:grid;grid-template-columns:1.25fr .75fr;gap:34px;align-items:end;padding-bottom:30px;border-bottom:2px solid var(--ink)}
+  h1{font:400 clamp(34px,6vw,58px)/1 var(--serif);margin:0;letter-spacing:-.02em}
+  h1 em{font-style:italic;color:var(--rust)}
+  .masthead p{margin:12px 0 0;color:var(--muted);max-width:46ch;font-size:15px}
+  .masthead aside{border-left:1px solid var(--line);padding-left:18px;font-size:13px;color:var(--muted)}
+  .masthead aside b{display:block;font:600 11px/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:22px 8px}
+  .search{flex:1 1 220px}
+  .search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:4px;padding:11px 13px;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);cursor:pointer;min-height:36px}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .count{font-size:12px;color:var(--muted);padding-block:8px 18px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+  .card .thumb{aspect-ratio:4/3;position:relative;display:grid;place-items:center;color:#fffaef;font:400 34px/1 var(--serif);letter-spacing:.02em}
+  .card .thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#ffffff2e,transparent 60%)}
+  .card .body{padding:16px 17px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h2{font:400 22px/1.15 var(--serif);margin:0}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .card .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage);font-weight:600}
+  .card .open{margin-top:auto;padding-top:14px}
+  .card .open button{background:transparent;border:0;border-bottom:1px solid var(--rust);padding:0 0 2px;color:var(--rust);font-weight:600;font-size:13px;cursor:pointer;min-height:30px}
+  .empty{border:1px dashed var(--line);border-radius:6px;padding:48px 20px;text-align:center;color:var(--muted)}
+  .empty h2{font:400 24px/1.2 var(--serif);color:var(--ink);margin:0 0 6px}
+  .view{display:grid;grid-template-columns:1fr 260px;gap:40px;align-items:start}
+  .crumb{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .crumb button{background:transparent;border:0;padding:4px 0;color:var(--rust);text-decoration:underline;cursor:pointer;font-size:12px}
+  article.recipe h1{font-size:clamp(30px,5vw,44px);margin:0 0 10px}
+  article.recipe .intro{font-size:17px;color:var(--muted);margin:0 0 22px;max-width:56ch}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 26px;padding:14px 0;border-block:1px solid var(--line);margin-bottom:26px;font-size:13px}
+  .facts div{display:grid;gap:2px}
+  .facts dt{font:600 10px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .facts dd{margin:0;font-weight:600}
+  .cols{display:grid;grid-template-columns:minmax(200px,.85fr) 1.15fr;gap:36px}
+  .cols h2{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust);margin:0 0 12px}
+  ul.ingredients{list-style:none;margin:0;padding:0;font-size:15px}
+  ul.ingredients li{padding:7px 0;border-bottom:1px dotted var(--line);display:flex;gap:10px}
+  ul.ingredients li span:last-child{margin-left:auto;color:var(--muted);white-space:nowrap}
+  ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:step}
+  ol.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px;font-size:15px}
+  ol.steps li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;font:600 12px/1.8 var(--sans);color:var(--rust);background:var(--rust-soft);border-radius:3px;width:30px;text-align:center}
+  .aside-box{background:#f7f2e8;border:1px solid var(--line);border-radius:6px;padding:18px}
+  .aside-box h2{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px;color:var(--muted)}
+  .aside-box p{font-size:13px;margin:0 0 12px;color:var(--ink)}
+  .print-btn{width:100%;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:5px;padding:12px 16px;font-weight:600;cursor:pointer;min-height:44px}
+  .print-btn:hover{background:var(--rust);border-color:var(--rust)}
+  .aside-box ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+  .aside-box li{margin-bottom:4px}
+  footer{border-top:1px solid var(--line);padding-block:20px 34px;font-size:12px;color:var(--muted)}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    header,footer,.toolbar,.count,.crumb,.aside-box,.skip{display:none!important}
+    .wrap{width:auto;margin:0}
+    main{padding:0}
+    .masthead{border-bottom:1px solid #000;padding-bottom:8pt}
+    article.recipe h1{font-size:26pt}
+    .view{display:block}
+    .cols{grid-template-columns:1fr;gap:14pt}
+    ol.steps li{break-inside:avoid}
+    ul.ingredients li{break-inside:avoid}
+    a{color:#000;text-decoration:none}
+  }
+  @media (max-width:820px){
+    .masthead{grid-template-columns:1fr;gap:18px}
+    .masthead aside{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
+    .view{grid-template-columns:1fr;gap:24px}
+    .cols{grid-template-columns:1fr;gap:26px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to recipes</a>
+<header>
+  <div class="wrap bar">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <span class="brand">The Weekday <span>Table</span></span>
+    <span style="font-size:12px;color:var(--muted)">Nine recipes · everything tested in a home kitchen</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section id="index">
+    <div class="masthead">
+      <div>
+        <h1>Cook one thing<br><em>well tonight.</em></h1>
+        <p>Short recipes with real quantities, few ingredients and steps you can read from across the counter. Use the print button on any recipe for a plain page.</p>
+      </div>
+      <aside>
+        <b>About this collection</b>
+        A demo built to practise content design and print styles. Recipes are simple original home cooking, not copied from a book.
+      </aside>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <label class="skip" for="q">Search recipes</label>
+        <input id="q" type="search" placeholder="Search an ingredient or dish…" autocomplete="off" aria-describedby="count">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by meal"></div>
+    </div>
+    <p class="count" id="count" role="status" aria-live="polite"></p>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <h2>No recipe matches</h2>
+      <p>Try a different ingredient, or clear the filter.</p>
+      <button class="chip" type="button" id="reset">Show everything</button>
+    </div>
+  </section>
+
+  <section class="view" id="recipeView" hidden aria-labelledby="recipeTitle"></section>
+</main>
+
+<footer>
+  <div class="wrap">The Weekday Table — a front-end demo. No analytics, no accounts, nothing saved.</div>
+</footer>
+
+<script>
+const RECIPES = [
+  {
+    id:"leek-soup", title:"Leek and potato soup", meal:"dinner", time:35, serves:4, tone:"#5c6b52",
+    intro:"A soup that tastes like more than its four ingredients. The trick is cooking the leeks slowly until they are sweet.",
+    tags:["leek","potato","soup","vegetarian","winter"],
+    ingredients:[["Leeks",3],["Floury potatoes",600 + " g"],["Butter","40 g"],["Vegetable stock","1.2 l"],["Salt and pepper","to taste"],["Cream (optional)","100 ml"]],
+    steps:[
+      "Slice the leeks thinly, rinse them well and dry them roughly. Peel the potatoes and cut them into 2 cm pieces.",
+      "Melt the butter in a wide pan over a low heat. Add the leeks with a pinch of salt and cook for 12–15 minutes, stirring, until soft but not browned.",
+      "Add the potatoes and stock. Simmer for 15 minutes, until a potato piece crushes easily against the side of the pan.",
+      "Blend about half the soup and stir it back in — you keep some texture. Add cream if using, then season and serve."
+    ],
+    notes:["Freezes well for up to two months.","A squeeze of lemon at the end lifts it."]
+  },
+  {
+    id:"bean-toast", title:"White beans on toast", meal:"lunch", time:20, serves:2, tone:"#a8431f",
+    intro:"A tin of beans, a clove of garlic and good bread. Ten minutes of attention and it stops being a compromise.",
+    tags:["beans","toast","garlic","vegetarian","quick"],
+    ingredients:[["Tin of white beans","400 g"],["Garlic",2 + " cloves"],["Olive oil","4 tbsp"],["Sourdough","4 slices"],["Lemon","½"],["Parsley","small handful"]],
+    steps:[
+      "Warm the oil in a small pan with the sliced garlic over a low heat for two minutes; do not let it colour.",
+      "Add the drained beans, a splash of water and a good pinch of salt. Simmer for 6–8 minutes, crushing a few beans against the pan.",
+      "Toast the bread. Rub one side with the cut lemon, then spoon the beans over.",
+      "Finish with lemon juice, torn parsley and more oil than feels reasonable."
+    ],
+    notes:["Butter beans are the best tin for this.","Add chilli flakes with the garlic if you like."]
+  },
+  {
+    id:"oat-pancakes", title:"Oat pancakes", meal:"breakfast", time:25, serves:3, tone:"#b07a3a",
+    intro:"Blender pancakes with no resting time. They are denser than wheat pancakes, which is why they hold up to fruit.",
+    tags:["oats","pancakes","breakfast","vegetarian","banana"],
+    ingredients:[["Rolled oats","150 g"],["Milk","300 ml"],["Eggs",2],["Banana","1 ripe"],["Baking powder","1 tsp"],["Cinnamon","½ tsp"]],
+    steps:[
+      "Blend the oats to a rough flour, then add the milk, eggs, banana, baking powder and cinnamon. Blend until smooth.",
+      "Heat a non-stick pan over a medium heat and wipe it with a little oil or butter.",
+      "Pour small rounds — about 3 tablespoons each — and cook for 2 minutes, until bubbles appear and the edges set. Flip and cook 1 more minute.",
+      "Keep them warm in a low oven while you finish the batch."
+    ],
+    notes:["The batter thickens as it stands; loosen with a little milk.","Freeze the extras with baking paper between them."]
+  },
+  {
+    id:"tomato-pasta", title:"Slow tomato pasta", meal:"dinner", time:50, serves:4, tone:"#9c3a2a",
+    intro:"Not a quick sauce. Forty minutes of barely bubbling tomatoes makes something sweeter and thicker than any shortcut.",
+    tags:["pasta","tomato","garlic","vegetarian","dinner"],
+    ingredients:[["Tinned tomatoes","800 g"],["Garlic",4 + " cloves"],["Olive oil","5 tbsp"],["Dried pasta","400 g"],["Basil","a few leaves"],["Sugar","a pinch"]],
+    steps:[
+      "Warm the oil and whole peeled garlic cloves in a heavy pan over the lowest heat for 5 minutes.",
+      "Add the tomatoes, crushing them by hand, plus a pinch of salt and sugar. Simmer uncovered for 35–40 minutes, stirring occasionally.",
+      "Cook the pasta in well-salted water until just short of done. Keep a mug of the water.",
+      "Add the pasta to the sauce with a splash of the water and toss over the heat for a minute. Finish with basil."
+    ],
+    notes:["Whole tinned tomatoes beat chopped ones here.","The sauce freezes; the pasta does not."]
+  },
+  {
+    id:"lentil-salad", title:"Lentil and cucumber salad", meal:"lunch", time:15, serves:2, tone:"#4f6a5b",
+    intro:"Made from the cupboard, eaten cold, better the next day. Good for a lunch that has to travel.",
+    tags:["lentils","salad","cucumber","vegetarian","quick","cold"],
+    ingredients:[["Cooked green lentils","250 g"],["Cucumber","½"],["Red onion","½"],["Olive oil","3 tbsp"],["Red wine vinegar","1 tbsp"],["Feta","80 g"]],
+    steps:[
+      "Slice the onion as thinly as you can and soak it in cold water for five minutes; drain well.",
+      "Cut the cucumber into rough cubes. Combine with the lentils, onion and crumbled feta.",
+      "Whisk the oil, vinegar, salt and pepper and fold through.",
+      "Rest for ten minutes before eating so the lentils take on the dressing."
+    ],
+    notes:["Tinned lentils work; rinse them first.","Keeps two days in the fridge."]
+  },
+  {
+    id:"apple-cake", title:"Apple and olive oil cake", meal:"sweet", time:65, serves:8, tone:"#8a6a3b",
+    intro:"One bowl, one tin, and apples doing the work. The oil keeps it moist for days.",
+    tags:["apple","cake","olive oil","sweet","baking"],
+    ingredients:[["Apples",3],["Plain flour","250 g"],["Sugar","170 g"],["Olive oil","120 ml"],["Eggs",2],["Baking powder","2 tsp"],["Cinnamon","1 tsp"]],
+    steps:[
+      "Heat the oven to 180°C. Grease and line a 20 cm tin.",
+      "Whisk the eggs and sugar until pale, then stream in the oil.",
+      "Fold in the flour, baking powder and cinnamon. Peel and cube two apples and fold those in too.",
+      "Spoon into the tin. Slice the last apple thinly and lay it on top with a little sugar. Bake 40–45 minutes, until a skewer comes out clean."
+    ],
+    notes:["Any apple works; sharper ones balance the sugar.","Keeps four days in a tin."]
+  },
+  {
+    id:"eggs-rye", title:"Soft eggs on rye", meal:"breakfast", time:12, serves:2, tone:"#6c5b43",
+    intro:"Six and a half minutes, cold water, and no guessing. The rest is good bread and too much butter.",
+    tags:["eggs","rye","breakfast","quick","vegetarian"],
+    ingredients:[["Eggs",4],["Rye bread","4 slices"],["Butter","30 g"],["Chives","small bunch"],["Salt and pepper","to taste"]],
+    steps:[
+      "Bring a pan of water to a rolling boil, lower in the eggs and set a timer for 6 minutes 30 seconds.",
+      "Toast the bread and butter it while the eggs cook.",
+      "Move the eggs to a bowl of cold water for 30 seconds, then peel — the shells come away cleanly.",
+      "Halve the eggs over the toast, season, and cut the chives over the top with scissors."
+    ],
+    notes:["Use eggs from the fridge; room-temperature eggs need less time."]
+  },
+  {
+    id:"roast-veg", title:"Tray of roast vegetables", meal:"dinner", time:45, serves:4, tone:"#a2622c",
+    intro:"The template: one dense vegetable, one soft one, one allium, one spice. Learn the ratio and stop needing a recipe.",
+    tags:["vegetables","roast","tray","vegetarian","dinner"],
+    ingredients:[["Potatoes","500 g"],["Red pepper",2],["Red onion",2],["Olive oil","4 tbsp"],["Paprika","2 tsp"],["Lemon","1"]],
+    steps:[
+      "Heat the oven to 220°C. Cut the potatoes into 3 cm pieces and the peppers and onions into wide strips.",
+      "Toss everything with oil, paprika and salt on a large tray — one layer, not two.",
+      "Roast for 25 minutes, then turn the pieces and roast 15 minutes more.",
+      "Squeeze the lemon over while the tray is still hot."
+    ],
+    notes:["Crowding the tray steams the vegetables; use two trays if needed.","Add a tin of chickpeas for a full meal."]
+  },
+  {
+    id:"yoghurt-bowl", title:"Yoghurt, honey, toasted seeds", meal:"breakfast", time:10, serves:2, tone:"#7d8a63",
+    intro:"The least recipe here, and the one made most often. Toasting the seeds is the whole difference.",
+    tags:["yoghurt","honey","seeds","breakfast","quick","vegetarian"],
+    ingredients:[["Thick yoghurt","400 g"],["Mixed seeds","60 g"],["Honey","2 tbsp"],["Oats","30 g"],["Apple",1]],
+    steps:[
+      "Toast the seeds and oats in a dry pan over a medium heat for 3–4 minutes, moving them constantly, until they smell nutty.",
+      "Spoon the yoghurt into two bowls. Grate or finely dice the apple over the top.",
+      "Add the warm seeds, then the honey.",
+      "Eat straight away, while the seeds are still warm."
+    ],
+    notes:["Toasted seeds keep a week in a jar.","Any fruit works; frozen berries are fine in winter."]
+  }
+];
+
+const MEALS = [
+  {key:"all", label:"Everything"},
+  {key:"breakfast", label:"Breakfast"},
+  {key:"lunch", label:"Lunch"},
+  {key:"dinner", label:"Dinner"},
+  {key:"sweet", label:"Sweet"}
+];
+
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const count = document.getElementById("count");
+const index = document.getElementById("index");
+const recipeView = document.getElementById("recipeView");
+const chips = document.getElementById("chips");
+
+let meal = "all";
+let query = "";
+
+function matches(recipe){
+  if(meal !== "all" && recipe.meal !== meal) return false;
+  if(!query) return true;
+  return `${recipe.title} ${recipe.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase());
+}
+
+function renderIndex(){
+  const visible = RECIPES.filter(matches);
+  grid.innerHTML = visible.map(recipe => `
+    <article class="card">
+      <div class="thumb" style="background:${recipe.tone}" aria-hidden="true">${recipe.title.split(" ")[0]}</div>
+      <div class="body">
+        <p class="meta"><span>${MEALS.find(m => m.key === recipe.meal).label}</span><span>${recipe.time} min</span><span>Serves ${recipe.serves}</span></p>
+        <h2>${recipe.title}</h2>
+        <p>${recipe.intro.split(". ")[0]}.</p>
+        <div class="open"><button type="button" data-open="${recipe.id}">Read the recipe</button></div>
+      </div>
+    </article>`).join("");
+  empty.hidden = visible.length > 0;
+  grid.hidden = visible.length === 0;
+  count.textContent = `${visible.length} ${visible.length === 1 ? "recipe" : "recipes"}${meal === "all" ? "" : ` in ${MEALS.find(m => m.key === meal).label.toLowerCase()}`}${query ? ` matching “${query}”` : ""}`;
+}
+
+function showIndex(){
+  recipeView.hidden = true;
+  index.hidden = false;
+  location.hash = "";
+  document.title = "The Weekday Table — recipes";
+  index.scrollIntoView({block: "start"});
+}
+
+function openRecipe(id, push = true){
+  const recipe = RECIPES.find(item => item.id === id);
+  if(!recipe) return;
+  if(push) location.hash = recipe.id;
+  index.hidden = true;
+  recipeView.hidden = false;
+  document.title = `${recipe.title} — The Weekday Table`;
+  recipeView.innerHTML = `
+    <div style="min-width:0">
+      <p class="crumb"><button type="button" id="backIndex">← All recipes</button></p>
+      <article class="recipe">
+        <h1 id="recipeTitle">${recipe.title}</h1>
+        <p class="intro">${recipe.intro}</p>
+        <dl class="facts">
+          <div><dt>Meal</dt><dd>${MEALS.find(m => m.key === recipe.meal).label}</dd></div>
+          <div><dt>Time</dt><dd>${recipe.time} minutes</dd></div>
+          <div><dt>Serves</dt><dd>${recipe.serves}</dd></div>
+        </dl>
+        <div class="cols">
+          <section aria-labelledby="ingredientsHeading">
+            <h2 id="ingredientsHeading">Ingredients</h2>
+            <ul class="ingredients">
+              ${recipe.ingredients.map(([name, amount]) => `<li><span>${name}</span><span>${amount}</span></li>`).join("")}
+            </ul>
+          </section>
+          <section aria-labelledby="methodHeading">
+            <h2 id="methodHeading">Method</h2>
+            <ol class="steps">${recipe.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+          </section>
+        </div>
+      </article>
+    </div>
+    <aside class="aside-box">
+      <h2>Cook’s notes</h2>
+      <ul>${recipe.notes.map(note => `<li>${note}</li>`).join("")}</ul>
+      <p style="margin-top:14px">Print this page for the counter — navigation, search and this panel are removed.</p>
+      <button class="print-btn" type="button" id="printRecipe">Print recipe</button>
+    </aside>`;
+  document.getElementById("backIndex").addEventListener("click", showIndex);
+  document.getElementById("printRecipe").addEventListener("click", () => window.print());
+  recipeView.scrollIntoView({block: "start"});
+}
+
+chips.innerHTML = MEALS.map(item =>
+  `<button class="chip" type="button" data-meal="${item.key}" aria-pressed="${item.key === "all"}">${item.label}</button>`
+).join("");
+
+chips.addEventListener("click", event => {
+  const button = event.target.closest("[data-meal]");
+  if(!button) return;
+  meal = button.dataset.meal;
+  [...chips.children].forEach(chip => chip.setAttribute("aria-pressed", String(chip === button)));
+  renderIndex();
+});
+
+document.getElementById("q").addEventListener("input", event => {
+  query = event.target.value.trim();
+  renderIndex();
+});
+
+grid.addEventListener("click", event => {
+  const button = event.target.closest("[data-open]");
+  if(button) openRecipe(button.dataset.open);
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  meal = "all"; query = ""; document.getElementById("q").value = "";
+  [...chips.children].forEach(chip => chip.setAttribute("aria-pressed", String(chip.dataset.meal === "all")));
+  renderIndex();
+});
+
+window.addEventListener("hashchange", () => {
+  const id = location.hash.replace(/^#/, "");
+  if(id && RECIPES.some(recipe => recipe.id === id)) openRecipe(id, false);
+  else if(!id) showIndex();
+});
+
+renderIndex();
+if(location.hash && RECIPES.some(recipe => recipe.id === location.hash.slice(1))) openRecipe(location.hash.slice(1), false);
+</script>
+</body>
+</html>

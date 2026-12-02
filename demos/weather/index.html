@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather dashboard — demo</title>
+<meta name="description" content="A demo weather dashboard using live data from the Open-Meteo public API, with city search, five-day forecast and unit switching.">
+<style>
+  :root{
+    --night:#0b1730; --night-2:#132447; --card:#ffffff; --card-2:#f2f6fb;
+    --ink:#0f1c33; --muted:#5a6b86; --line:#dbe3ef; --sky:#2f6df0; --sky-soft:#e7effe;
+    --sun:#e08a12; --rain:#2f6df0;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--night);color:#e8eefb;font:16px/1.55 var(--sans);min-height:100vh;
+    background-image:radial-gradient(900px 500px at 12% -10%,#2a4c8a55,transparent 60%),radial-gradient(700px 400px at 96% 8%,#5b3fa055,transparent 60%)}
+  :focus-visible{outline:2px solid #8fb4ff;outline-offset:3px}
+  button,input,select{font:inherit}
+  .wrap{width:min(1080px,calc(100% - 32px));margin-inline:auto;padding-block:14px 64px}
+  .skip{position:absolute;left:12px;top:-60px;background:#fff;color:var(--ink);padding:10px 14px;z-index:20;text-decoration:none}
+  .skip:focus{top:12px}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:6px 26px}
+  .back{font:600 11px/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:#9db0d4;text-decoration:none}
+  h1{font:600 clamp(26px,4vw,38px)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
+  .sub{margin:0;color:#9db0d4;font-size:14px}
+  .units{display:inline-flex;border:1px solid #ffffff2e;border-radius:99px;padding:3px;gap:2px}
+  .units button{background:transparent;border:0;color:#c3d2ec;border-radius:99px;padding:8px 14px;cursor:pointer;font:600 13px/1 var(--sans);min-height:36px}
+  .units button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .search-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+  .search{position:relative;flex:1 1 280px}
+  .search input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font-size:15px}
+  .search input::placeholder{color:#9db0d4}
+  .search-row .go{background:#fff;color:var(--ink);border:1px solid #fff;border-radius:10px;padding:13px 20px;font-weight:600;cursor:pointer;min-height:48px}
+  .search-row .go:hover{background:#e7effe}
+  .hint{font-size:12px;color:#93a7cb;margin:0 0 20px}
+  .suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+  .suggestions button{background:#ffffff12;border:1px solid #ffffff24;color:#dbe6f7;border-radius:99px;padding:8px 13px;font-size:13px;cursor:pointer;min-height:36px}
+  .suggestions button:hover{background:#ffffff22}
+  .panel{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 60px -32px #000a}
+  .state{border:1px dashed #b9c6da;border-radius:10px;padding:36px 20px;text-align:center;color:var(--muted)}
+  .state h2{margin:0 0 6px;color:var(--ink);font-size:19px}
+  .state p{margin:0 auto;max-width:46ch;font-size:14px}
+  .state .retry{margin-top:16px;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;min-height:42px}
+  .spinner{width:26px;height:26px;border:3px solid #dbe3ef;border-top-color:var(--sky);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .now{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .place{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+  .place h2{margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.01em}
+  .place span{color:var(--muted);font-size:13px}
+  .temp{display:flex;align-items:flex-start;gap:4px;margin:14px 0 2px}
+  .temp b{font:600 clamp(52px,9vw,74px)/1 var(--sans);letter-spacing:-.04em}
+  .temp span{font-size:24px;color:var(--muted);margin-top:10px}
+  .cond{margin:0;font-size:15px;color:var(--ink)}
+  .feels{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .art{display:grid;place-items:center;min-height:150px}
+  .art .disc{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffe3a3,#e08a12 62%,#b56b06);box-shadow:0 0 0 14px #fdf2dd,0 18px 40px -18px #b56b0688}
+  .art .moon{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#f4f7fd,#c2cfe4);box-shadow:0 0 0 12px #eef2f9,0 18px 40px -18px #5a6b8688}
+  .art .cloud{width:150px;height:74px;border-radius:99px;background:linear-gradient(#eef2f8,#cfd9e8);position:relative;box-shadow:0 16px 30px -20px #5a6b86}
+  .art .cloud::before,.art .cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+  .art .cloud::before{width:70px;height:70px;left:18px;top:-30px}
+  .art .cloud::after{width:92px;height:92px;right:14px;top:-48px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-block:18px}
+  .stat{background:var(--card-2);border-radius:9px;padding:12px 14px}
+  .stat dt{font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stat dd{margin:4px 0 0;font-size:19px;font-weight:600}
+  .forecast h3{margin:22px 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;margin:0;padding:0}
+  .day{border:1px solid var(--line);border-radius:9px;padding:12px 8px;text-align:center}
+  .day .name{font:600 12px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .day .icon{width:34px;height:34px;margin:8px auto;border-radius:50%;background:var(--sky-soft);position:relative}
+  .day .icon.warm{background:#fdf0d6}
+  .day .icon.cold{background:#e9eefb}
+  .day .icon::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--sun);opacity:.85}
+  .day .icon.warm::after{background:#e08a12}
+  .day .icon.cold::after{background:#7d8fb3}
+  .day .hi{font-weight:600;font-size:16px}
+  .day .lo{color:var(--muted);font-size:13px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-top:20px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+  .meta a{color:var(--sky)}
+  @media (max-width:700px){
+    .now{grid-template-columns:1fr}
+    .art{order:-1;min-height:120px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .days{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+    .day{padding:9px 3px}
+    .day .name{font-size:10px}
+  }
+  @media (max-width:360px){.days{grid-template-columns:repeat(2,1fr)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to weather</a>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <div class="units" role="group" aria-label="Temperature unit">
+      <button type="button" data-unit="c" aria-pressed="true">°C</button>
+      <button type="button" data-unit="f" aria-pressed="false">°F</button>
+    </div>
+  </div>
+
+  <main id="main">
+    <h1>Weather dashboard</h1>
+    <p class="sub">Live readings from the Open-Meteo public API. Nothing is invented — if the request fails, the page says so.</p>
+
+    <div class="search-row" role="search">
+      <div class="search">
+        <label class="skip" for="city">City name</label>
+        <input id="city" type="search" placeholder="Search a city — e.g. Lisbon" autocomplete="off" aria-describedby="searchHint">
+      </div>
+      <button class="go" type="button" id="searchBtn">Get weather</button>
+    </div>
+    <p class="hint" id="searchHint">Type at least two letters and choose a result. Requests are cached for ten minutes.</p>
+    <div class="suggestions" id="suggestions" aria-label="Example cities"></div>
+
+    <div class="panel" id="panel" aria-live="polite">
+      <div class="state">
+        <h2>Search for a city to begin</h2>
+        <p>No placeholder temperatures are shown. Pick one of the cities above, or search your own.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CACHE_PREFIX = "mio-weather:";
+const CACHE_MS = 10 * 60 * 1000;
+const UNITS = {
+  c: {temp:"°C", wind:"km/h", label:"Celsius"},
+  f: {temp:"°F", wind:"mph", label:"Fahrenheit"}
+};
+const WEATHER = {
+  0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
+  45:"Fog",48:"Freezing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",
+  56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
+  66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",
+  77:"Snow grains",80:"Light showers",81:"Showers",82:"Heavy showers",
+  85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"
+};
+
+const panel = document.getElementById("panel");
+const cityInput = document.getElementById("city");
+const searchBtn = document.getElementById("searchBtn");
+const suggestions = document.getElementById("suggestions");
+
+let unit = "c";
+let data = null;
+let lastCity = null;
+let busy = false;
+
+function cacheGet(key){
+  try{
+    const raw = JSON.parse(sessionStorage.getItem(CACHE_PREFIX + key));
+    if(raw && Date.now() - raw.at < CACHE_MS) return raw.value;
+  }catch(_){}
+  return null;
+}
+function cacheSet(key, value){
+  try{ sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({at: Date.now(), value})); }catch(_){}
+}
+
+function showState(kind, title, body, retry){
+  const extra = kind === "loading" ? '<div class="spinner" aria-hidden="true"></div>' : "";
+  panel.innerHTML = `<div class="state">${extra}<h2>${title}</h2><p>${body}</p>${retry ? '<button class="retry" type="button" id="retry">Try again</button>' : ""}</div>`;
+  if(retry) document.getElementById("retry").addEventListener("click", retry);
+}
+
+async function fetchJson(url){
+  const response = await fetch(url, {headers: {Accept: "application/json"}});
+  if(!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function findCity(name){
+  const key = `geo:${name.toLowerCase()}`;
+  const cached = cacheGet(key);
+  if(cached) return cached;
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=en&format=json`;
+  const result = await fetchJson(url);
+  const places = (result.results || []).map(place => ({
+    name: place.name,
+    country: place.country || "",
+    admin: place.admin1 || "",
+    latitude: place.latitude,
+    longitude: place.longitude,
+    timezone: place.timezone
+  }));
+  cacheSet(key, places);
+  return places;
+}
+
+async function loadPlace(place){
+  if(busy) return;
+  busy = true;
+  lastCity = place;
+  showState("loading", `Reading the sky over ${place.name}…`, "Waiting for Open-Meteo to answer.");
+  try{
+    const key = `fc:${place.latitude.toFixed(3)},${place.longitude.toFixed(3)}`;
+    let forecast = cacheGet(key);
+    if(!forecast){
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}`
+        + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+        + "&timezone=auto&forecast_days=6";
+      forecast = await fetchJson(url);
+      cacheSet(key, forecast);
+    }
+    data = {place, forecast, at: Date.now()};
+    render();
+  }catch(error){
+    showState("error", "That request did not go through",
+      `The forecast service could not be reached (${error.message}). Check your connection and try again — no cached or invented values are shown.`,
+      () => loadPlace(place));
+  }finally{
+    busy = false;
+  }
+}
+
+function convert(celsius){
+  return unit === "c" ? celsius : celsius * 9 / 5 + 32;
+}
+function formatTemp(celsius){
+  return `${Math.round(convert(celsius))}`;
+}
+function formatWind(kmh){
+  return unit === "c" ? `${Math.round(kmh)} km/h` : `${Math.round(kmh * 0.621371)} mph`;
+}
+
+function iconClass(code){
+  if(code >= 1 && code <= 3) return "";
+  if(code >= 45) return "cold";
+  return "warm";
+}
+
+function dayName(dateString, index){
+  if(index === 0) return "Today";
+  return new Date(dateString + "T12:00:00").toLocaleDateString(undefined, {weekday: "short"});
+}
+
+function render(){
+  if(!data) return;
+  const {place, forecast} = data;
+  const now = forecast.current;
+  const daily = forecast.daily;
+  const days = daily.time.slice(0, 5).map((date, index) => ({
+    date,
+    name: dayName(date, index),
+    hi: daily.temperature_2m_max[index],
+    lo: daily.temperature_2m_min[index],
+    code: daily.weather_code[index]
+  }));
+  const conditions = WEATHER[now.weather_code] || "Conditions unavailable";
+  const art = now.weather_code <= 1
+    ? '<span class="disc" aria-hidden="true"></span>'
+    : now.weather_code === 2
+      ? '<span class="cloud" aria-hidden="true"></span>'
+      : '<span class="moon" aria-hidden="true"></span>';
+
+  panel.innerHTML = `
+    <div class="now">
+      <div>
+        <div class="place">
+          <h2>${place.name}</h2>
+          <span>${[place.admin, place.country].filter(Boolean).join(", ")}</span>
+        </div>
+        <div class="temp"><b>${formatTemp(now.temperature_2m)}</b><span>${UNITS[unit].temp}</span></div>
+        <p class="cond">${conditions}</p>
+        <p class="feels">Feels like ${formatTemp(now.apparent_temperature)}${UNITS[unit].temp} · ${UNITS[unit].label} selected</p>
+      </div>
+      <div class="art" role="img" aria-label="${conditions}">${art}</div>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>Humidity</dt><dd>${Math.round(now.relative_humidity_2m)}%</dd></div>
+      <div class="stat"><dt>Wind</dt><dd>${formatWind(now.wind_speed_10m)}</dd></div>
+      <div class="stat"><dt>Local time</dt><dd>${new Date(now.time).toLocaleTimeString(undefined, {hour: "2-digit", minute: "2-digit"})}</dd></div>
+    </dl>
+    <div class="forecast">
+      <h3>Next five days</h3>
+      <ul class="days">
+        ${days.map(day => `<li class="day">
+          <span class="name">${day.name}</span>
+          <span class="icon ${iconClass(day.code)}" role="img" aria-label="${WEATHER[day.code] || "Forecast"}"></span>
+          <span class="hi">${formatTemp(day.hi)}°</span>
+          <span class="lo">${formatTemp(day.lo)}°</span>
+        </li>`).join("")}
+      </ul>
+    </div>
+    <p class="meta">
+      <span>Updated ${new Date(data.at).toLocaleTimeString()} · cached 10 min</span>
+      <span>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</span>
+    </p>`;
+}
+
+async function search(){
+  const name = cityInput.value.trim();
+  if(name.length < 2){
+    showState("empty", "A little more to go on", "Type at least two letters, then choose a matching city.");
+    cityInput.focus();
+    return;
+  }
+  showState("loading", "Looking for that place…", `Searching the gazetteer for “${name}”.`);
+  try{
+    const places = await findCity(name);
+    if(!places.length){
+      showState("empty", "No city found", `Nothing matched “${name}”. Try a different spelling, or a nearby larger city.`);
+      return;
+    }
+    if(places.length === 1){ loadPlace(places[0]); return; }
+    panel.innerHTML = `<div class="state" style="text-align:left">
+        <h2>Which one?</h2>
+        <p style="margin-bottom:14px">Several places match “${name}”.</p>
+        <div class="suggestions" style="margin:0">
+          ${places.map((place, index) => `<button type="button" data-place="${index}">${place.name}${place.admin ? `, ${place.admin}` : ""}${place.country ? ` · ${place.country}` : ""}</button>`).join("")}
+        </div>
+      </div>`;
+    panel.querySelectorAll("[data-place]").forEach(button => {
+      button.addEventListener("click", () => loadPlace(places[Number(button.dataset.place)]));
+    });
+  }catch(error){
+    showState("error", "Could not search right now",
+      `The place lookup failed (${error.message}). This is usually a network or rate-limit problem — try again shortly.`,
+      () => search());
+  }
+}
+
+searchBtn.addEventListener("click", search);
+cityInput.addEventListener("keydown", event => { if(event.key === "Enter"){ event.preventDefault(); search(); } });
+
+document.querySelectorAll("[data-unit]").forEach(button => {
+  button.addEventListener("click", () => {
+    unit = button.dataset.unit;
+    document.querySelectorAll("[data-unit]").forEach(item =>
+      item.setAttribute("aria-pressed", String(item === button)));
+    if(data) render();
+  });
+});
+
+["Lisbon", "Tokyo", "Nairobi", "Reykjavík"].forEach(name => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = name;
+  button.addEventListener("click", () => { cityInput.value = name; search(); });
+  suggestions.append(button);
+});
+
+// Remember the last city name only — no coordinates, no location permission.
+try{
+  const saved = localStorage.getItem("mio-weather-city");
+  if(saved) cityInput.value = saved;
+}catch(_){}
+cityInput.addEventListener("change", () => {
+  try{ localStorage.setItem("mio-weather-city", cityInput.value.trim()); }catch(_){}
+});
+</script>
+</body>
+</html>

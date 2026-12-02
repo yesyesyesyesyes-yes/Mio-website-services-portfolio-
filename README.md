@@ -15,13 +15,47 @@ published with GitHub Pages. No build step, no framework, no bundler.
 | Services | `services.html` | Three kinds of work, the process, and honest answers |
 | Contact | `contact.html` | A brief builder that opens a GitHub issue draft |
 
-Twelve project entries are listed as **concepts** with a written plan. Only this
-portfolio is published. Nothing on the site is presented as client work.
+Twelve project entries are listed. Eleven of them are now **working demos** under
+`demos/`, each in its own folder and self-contained (inline CSS and JavaScript,
+no build step, no dependencies). Only this portfolio is a published site in the
+portfolio sense. Nothing on the site is presented as client work.
+
+## The eleven demos
+
+Each demo is a single `index.html` with its own visual identity, and every one
+links back to `projects.html`.
+
+| Demo | Folder | What works |
+| --- | --- | --- |
+| Bookstore catalogue | `demos/bookstore/` | Search, category filters, book detail dialog, reading list in `localStorage` |
+| Café site | `demos/cafe/` | Categorised tab menu, opening hours, fictional address, CSS gallery |
+| Music library | `demos/music/` | Search, playlists, play queue, keyboard controls, original tones synthesised with Web Audio |
+| Task board | `demos/tasks/` | Create, edit, delete, columns, priority, due dates, filters, progress, local saving |
+| Weather dashboard | `demos/weather/` | City search and five-day forecast from the Open-Meteo API, °C/°F, loading and error states |
+| Course platform | `demos/courses/` | Catalogue, lesson views, completion tracking and progress saved in the browser |
+| Expense tracker | `demos/expenses/` | Add, edit, delete, categories, totals, six-month SVG chart, local saving |
+| Recipe collection | `demos/recipes/` | Search, meal filters, recipe detail views, print stylesheet |
+| Storefront interface | `demos/store/` | Catalogue, search, filters, sorting, cart drawer with quantity controls and totals |
+| School information site | `demos/school/` | Announcements, term events, contact details, downloadable sample `resources/*.txt` |
+| Event landing page | `demos/event/` | Schedule, speakers, venue details, registration form with validation and a demo notice |
+
+Notes that keep the demos honest:
+
+- Music never ships recorded audio: every track is a short original pattern
+  generated at play time by the Web Audio API.
+- Weather reads live data from Open-Meteo and shows a real failure state; it
+  never invents a temperature.
+- The storefront has a working cart but no checkout: pressing checkout says so.
+- The event form validates, then states that nothing was sent.
+- The school, café, event and store content is fictional and labelled as such.
 
 ## Structure
 
 ```
 styles.css        design tokens, type scale, layout primitives, footer
+
+Each demo in `demos/` is one self-contained HTML file: inline CSS and script,
+no shared assets, so a demo can be opened or moved without the rest of the site.
 components.css    header, navigation, buttons, filter bar, stepper, form, repo cards
 pages.css         page-specific layout and all twelve project illustrations
 animations.css    cosmos layers, reveals, transitions, pointer effects
@@ -41,6 +75,8 @@ js/github.js      public repository feed with caching and failure states
 js/services.js    process tabs
 js/contact.js     validation, issue-draft composition
 ```
+
+Demo pages do not use this stylesheet order; each one carries its own CSS.
 
 Load order for stylesheets matters: `styles.css` → `components.css` →
 `pages.css` → `animations.css` → `rtl.css` → `responsive.css`.

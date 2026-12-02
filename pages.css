@@ -562,6 +562,37 @@
   padding-top: 15px;
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
+.project-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.project-card__actions .details-toggle { margin-top: 0; }
+
+/* The demo link is the primary action on a project card, so it gets the solid
+   treatment the "Project notes" button used to be the only one to have. */
+.project-card__demo {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--accent-bright);
+  border-radius: 999px;
+  background: var(--accent-bright);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--fast), border-color var(--fast);
+}
+.project-card__demo span[aria-hidden="true"] { color: var(--bg); }
+.project-card__demo:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .project-card__foot .project-status { margin: 0; }
 .project-status {
   color: var(--quiet);

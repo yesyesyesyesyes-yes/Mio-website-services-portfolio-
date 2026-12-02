@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline Supply — storefront demo</title>
+<meta name="description" content="A demo storefront: product catalogue with search, filters, sorting and a working cart. No payments are taken.">
+<style>
+  :root{
+    --bone:#f4f1ea; --surface:#fff; --ink:#181817; --muted:#6d6a63; --line:#ddd8cd;
+    --amber:#c2761a; --amber-soft:#fbeed8; --char:#242322;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bone);color:var(--ink);font:15px/1.55 var(--sans)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{width:min(1200px,calc(100% - 36px));margin-inline:auto}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;z-index:40;text-decoration:none}
+  .skip:focus{top:12px}
+  header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .head{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;padding-block:12px}
+  .back{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .brand{font:800 17px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+  .brand span{color:var(--amber)}
+  .cart-btn{display:inline-flex;align-items:center;gap:9px;background:var(--char);color:#fff;border:1px solid var(--char);border-radius:4px;padding:10px 15px;font-size:13px;font-weight:600;cursor:pointer;min-height:42px}
+  .cart-btn:hover{background:#000}
+  .cart-btn .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--amber);font-size:11px}
+  main{padding-block:28px 70px}
+  .masthead{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:flex-end;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  h1{font:800 clamp(30px,5vw,46px)/1 var(--sans);letter-spacing:-.03em;margin:0;text-transform:uppercase}
+  .masthead p{margin:8px 0 0;color:var(--muted);max-width:44ch;font-size:14px}
+  .masthead .demo-tag{font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;background:var(--amber-soft);color:#7d4a07;border:1px solid #efd7ae;border-radius:99px;padding:7px 12px}
+  .toolbar{display:grid;gap:12px;padding-block:18px}
+  .row1{display:flex;flex-wrap:wrap;gap:10px}
+  .search{flex:1 1 240px}
+  .search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:11px 13px;font-size:14px}
+  .sort{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .sort select{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:9px 11px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);min-height:40px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);cursor:pointer;min-height:36px}
+  .chip[aria-pressed="true"]{background:var(--char);border-color:var(--char);color:#fff}
+  .countline{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);padding-block:4px 16px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .product{background:var(--surface);border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;flex-direction:column}
+  .product .art{position:relative;aspect-ratio:1;display:grid;place-items:center;background:#ece7dd}
+  .product .art .shape{width:56%;aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#d8cdb8,#b7a88c);box-shadow:0 14px 24px -18px #0007;position:relative}
+  .product:nth-child(3n+2) .art .shape{border-radius:50%}
+  .product:nth-child(3n) .art .shape{border-radius:6px 40px 6px 40px}
+  .product .art .shape::after{content:"";position:absolute;inset:22%;border:2px solid #ffffff70;border-radius:inherit}
+  .badge{position:absolute;left:10px;top:10px;background:#fff;border:1px solid var(--line);border-radius:3px;padding:3px 7px;font:700 9px/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+  .product .body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .product h2{font-size:14px;margin:0;font-weight:600;line-height:1.35}
+  .product .cat{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .product .price{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+  .product .price b{font-size:15px}
+  .product .add{background:var(--char);color:#fff;border:1px solid var(--char);border-radius:4px;padding:8px 11px;font-size:12px;font-weight:600;cursor:pointer;min-height:36px}
+  .product .add:hover{background:var(--amber);border-color:var(--amber)}
+  .empty{border:1px dashed var(--line);border-radius:6px;padding:52px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+  .empty h2{color:var(--ink);font-size:18px;margin:0 0 6px;text-transform:none;letter-spacing:0}
+  .drawer{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:30;display:flex;flex-direction:column;translate:100% 0;transition:translate .22s ease;box-shadow:-24px 0 60px -40px #000a}
+  .drawer[data-open="true"]{translate:0 0}
+  .scrim{position:fixed;inset:0;background:#18181780;z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim[data-open="true"]{opacity:1;pointer-events:auto}
+  .drawer header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:static}
+  .drawer h2{margin:0;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+  .drawer .close{background:transparent;border:1px solid var(--line);border-radius:4px;width:36px;height:36px;cursor:pointer;font-size:15px}
+  .items{list-style:none;margin:0;padding:6px 18px;overflow:auto;flex:1}
+  .item{display:grid;grid-template-columns:48px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .item .thumb{width:48px;height:48px;border-radius:4px;background:#ece7dd;position:relative}
+  .item .thumb::after{content:"";position:absolute;inset:26%;border-radius:4px;background:#b7a88c}
+  .item h3{margin:0;font-size:13px;font-weight:600}
+  .item .p{font:12px var(--mono);color:var(--muted)}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .qty button{background:transparent;border:0;width:28px;height:30px;cursor:pointer;font-size:14px;line-height:1}
+  .qty button:hover{background:var(--amber-soft)}
+  .qty span{min-width:26px;text-align:center;font:600 12px var(--mono)}
+  .item .rm{background:transparent;border:0;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;padding:4px 0;text-align:left}
+  .drawer .totals{padding:16px 18px;border-top:1px solid var(--line);background:#faf8f4}
+  .line{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  .line.total{font-size:16px;color:var(--ink);font-weight:700;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+  .checkout{width:100%;margin-top:10px;background:var(--char);color:#fff;border:1px solid var(--char);border-radius:4px;padding:13px;font-weight:600;cursor:pointer;min-height:46px}
+  .drawer .note{font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .empty-cart{padding:40px 6px;text-align:center;color:var(--muted);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:#fff;border-radius:4px;padding:10px 16px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  @media (max-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:720px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+  @media (max-width:400px){.grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to products</a>
+<header>
+  <div class="wrap head">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <span class="brand">Northline <span>Supply</span></span>
+    <button class="cart-btn" type="button" id="cartOpen" aria-expanded="false" aria-controls="cart">Cart <span class="n" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="masthead">
+    <div>
+      <h1>Objects for<br>daily use</h1>
+      <p>A twelve-item catalogue built as an interface study. Filters, sorting and the cart all work; no payment is taken and nothing is ordered.</p>
+    </div>
+    <span class="demo-tag">Demo store · fictional products</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="row1">
+      <div class="search">
+        <label class="skip" for="q">Search products</label>
+        <input id="q" type="search" placeholder="Search products…" autocomplete="off">
+      </div>
+      <label class="sort" for="sort">Sort
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    <div class="countline">
+      <span id="count" role="status" aria-live="polite"></span>
+      <span id="stockNote">Prices include tax. Free delivery over €60.</span>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="scrim" id="scrim" data-open="false"></div>
+<aside class="drawer" id="cart" data-open="false" aria-labelledby="cartTitle" aria-hidden="true">
+  <header>
+    <h2 id="cartTitle">Your cart</h2>
+    <button class="close" type="button" id="cartClose" aria-label="Close cart">✕</button>
+  </header>
+  <ul class="items" id="cartItems"></ul>
+  <div class="totals">
+    <p class="line"><span>Subtotal</span><span id="subtotal">€0.00</span></p>
+    <p class="line"><span>Delivery</span><span id="delivery">—</span></p>
+    <p class="line total"><span>Total</span><span id="total">€0.00</span></p>
+    <button class="checkout" type="button" id="checkout">Checkout</button>
+    <p class="note">Demo only: the cart is stored in this browser and checkout does not collect payment or address details.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PRODUCTS = [
+  {id:"p1", name:"Stoneware mug", cat:"kitchen", price:18, badge:"New"},
+  {id:"p2", name:"Linen tea towel", cat:"kitchen", price:14, badge:""},
+  {id:"p3", name:"Oak serving board", cat:"kitchen", price:42, badge:""},
+  {id:"p4", name:"Brass desk lamp", cat:"desk", price:96, badge:"Limited"},
+  {id:"p5", name:"Notebook, dot grid", cat:"desk", price:12, badge:""},
+  {id:"p6", name:"Fountain pen", cat:"desk", price:34, badge:""},
+  {id:"p7", name:"Wool throw", cat:"home", price:78, badge:""},
+  {id:"p8", name:"Ceramic vase", cat:"home", price:38, badge:"New"},
+  {id:"p9", name:"Cotton cushion", cat:"home", price:26, badge:""},
+  {id:"p10", name:"Canvas tote", cat:"everyday", price:22, badge:""},
+  {id:"p11", name:"Leather card holder", cat:"everyday", price:29, badge:""},
+  {id:"p12", name:"Enamel water bottle", cat:"everyday", price:24, badge:""}
+];
+const CATS = [
+  {key:"all", label:"Everything"},
+  {key:"kitchen", label:"Kitchen"},
+  {key:"desk", label:"Desk"},
+  {key:"home", label:"Home"},
+  {key:"everyday", label:"Everyday"}
+];
+const CART_KEY = "mio-store-cart";
+const FREE_DELIVERY = 60;
+const money = new Intl.NumberFormat(undefined, {style:"currency", currency:"EUR"});
+const catLabel = key => (CATS.find(cat => cat.key === key) || {}).label || key;
+
+const grid = document.getElementById("grid");
+const chips = document.getElementById("chips");
+const cart = document.getElementById("cart");
+const scrim = document.getElementById("scrim");
+const cartOpen = document.getElementById("cartOpen");
+const toast = document.getElementById("toast");
+
+let cat = "all";
+let query = "";
+let sort = "featured";
+let items = load();
+
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+    const clean = {};
+    if(raw && typeof raw === "object"){
+      for(const [id, qty] of Object.entries(raw)){
+        if(PRODUCTS.some(product => product.id === id) && Number.isInteger(qty) && qty > 0){
+          clean[id] = Math.min(qty, 20);
+        }
+      }
+    }
+    return clean;
+  }catch(_){ return {}; }
+}
+function persist(){
+  try{ localStorage.setItem(CART_KEY, JSON.stringify(items)); }catch(_){}
+  paintCartCount();
+}
+function paintCartCount(){
+  const count = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+  document.getElementById("cartCount").textContent = count;
+  cartOpen.setAttribute("aria-label", `Cart, ${count} item${count === 1 ? "" : "s"}`);
+}
+function flash(text){
+  toast.textContent = text;
+  toast.classList.add("show");
+  clearTimeout(flash.timeout);
+  flash.timeout = setTimeout(() => toast.classList.remove("show"), 1700);
+}
+
+function visibleProducts(){
+  let list = PRODUCTS.filter(product => {
+    if(cat !== "all" && product.cat !== cat) return false;
+    return !query || product.name.toLowerCase().includes(query);
+  });
+  if(sort === "price-asc") list = list.slice().sort((a, b) => a.price - b.price);
+  if(sort === "price-desc") list = list.slice().sort((a, b) => b.price - a.price);
+  if(sort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+  return list;
+}
+
+function renderGrid(){
+  const list = visibleProducts();
+  grid.innerHTML = list.map(product => `
+    <article class="product">
+      <div class="art" aria-hidden="true">
+        ${product.badge ? `<span class="badge">${product.badge}</span>` : ""}
+        <span class="shape"></span>
+      </div>
+      <div class="body">
+        <span class="cat">${catLabel(product.cat)}</span>
+        <h2>${product.name}</h2>
+        <div class="price">
+          <b>${money.format(product.price)}</b>
+          <button class="add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to cart">Add</button>
+        </div>
+      </div>
+    </article>`).join("");
+  if(!list.length){
+    grid.innerHTML = `<div class="empty"><h2>Nothing matches that</h2><p>Try a shorter search or a different category.</p></div>`;
+  }
+  const scope = cat === "all" ? "products" : `${catLabel(cat).toLowerCase()} products`;
+  document.getElementById("count").textContent = `${list.length} ${scope}${query ? ` matching “${query}”` : ""}`;
+}
+
+function cartEntries(){
+  return Object.entries(items)
+    .map(([id, qty]) => ({product: PRODUCTS.find(product => product.id === id), qty}))
+    .filter(entry => entry.product);
+}
+
+function renderCart(){
+  const entries = cartEntries();
+  const list = document.getElementById("cartItems");
+  if(!entries.length){
+    list.innerHTML = `<li class="empty-cart">Your cart is empty. Add something from the catalogue.<br><br>Items stay in the cart after a reload.</li>`;
+  }else{
+    list.innerHTML = entries.map(({product, qty}) => `
+      <li class="item">
+        <span class="thumb" aria-hidden="true"></span>
+        <div>
+          <h3>${product.name}</h3>
+          <span class="p">${money.format(product.price)} each</span><br>
+          <button class="rm" type="button" data-remove="${product.id}" aria-label="Remove ${product.name} from cart">Remove</button>
+        </div>
+        <div class="qty">
+          <button type="button" data-dec="${product.id}" aria-label="Decrease quantity of ${product.name}">−</button>
+          <span aria-live="polite">${qty}</span>
+          <button type="button" data-inc="${product.id}" aria-label="Increase quantity of ${product.name}">+</button>
+        </div>
+      </li>`).join("");
+  }
+  const subtotal = entries.reduce((sum, {product, qty}) => sum + product.price * qty, 0);
+  const delivery = subtotal === 0 ? null : subtotal >= FREE_DELIVERY ? 0 : 4.5;
+  document.getElementById("subtotal").textContent = money.format(subtotal);
+  document.getElementById("delivery").textContent = delivery === null ? "—" : delivery === 0 ? "Free" : money.format(delivery);
+  document.getElementById("total").textContent = money.format(subtotal + (delivery || 0));
+  document.getElementById("stockNote").textContent = subtotal > 0 && subtotal < FREE_DELIVERY
+    ? `${money.format(FREE_DELIVERY - subtotal)} more for free delivery.`
+    : "Prices include tax. Free delivery over €60.";
+  paintCartCount();
+}
+
+function setQty(id, delta){
+  const next = (items[id] || 0) + delta;
+  if(next <= 0) delete items[id];
+  else items[id] = Math.min(next, 20);
+  persist(); renderCart();
+}
+
+function openCart(open){
+  cart.dataset.open = String(open);
+  scrim.dataset.open = String(open);
+  cart.setAttribute("aria-hidden", String(!open));
+  cartOpen.setAttribute("aria-expanded", String(open));
+  if(open){
+    const first = cart.querySelector("[data-inc], [data-dec], .close");
+    document.getElementById("cartClose").focus();
+  }else{
+    cartOpen.focus();
+  }
+}
+
+chips.innerHTML = CATS.map(item =>
+  `<button class="chip" type="button" data-cat="${item.key}" aria-pressed="${item.key === "all"}">${item.label}</button>`
+).join("");
+
+chips.addEventListener("click", event => {
+  const button = event.target.closest("[data-cat]");
+  if(!button) return;
+  cat = button.dataset.cat;
+  [...chips.children].forEach(chip => chip.setAttribute("aria-pressed", String(chip === button)));
+  renderGrid();
+});
+
+document.getElementById("q").addEventListener("input", event => {
+  query = event.target.value.trim().toLowerCase();
+  renderGrid();
+});
+document.getElementById("sort").addEventListener("change", event => {
+  sort = event.target.value;
+  renderGrid();
+});
+
+grid.addEventListener("click", event => {
+  const button = event.target.closest("[data-add]");
+  if(!button) return;
+  const product = PRODUCTS.find(item => item.id === button.dataset.add);
+  if(!product) return;
+  items[product.id] = Math.min((items[product.id] || 0) + 1, 20);
+  persist(); renderCart();
+  flash(`${product.name} added to the cart`);
+});
+
+cart.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if(!button) return;
+  if(button.dataset.inc) setQty(button.dataset.inc, 1);
+  if(button.dataset.dec) setQty(button.dataset.dec, -1);
+  if(button.dataset.remove){
+    delete items[button.dataset.remove];
+    persist(); renderCart(); flash("Item removed");
+  }
+});
+
+cartOpen.addEventListener("click", () => openCart(true));
+document.getElementById("cartClose").addEventListener("click", () => openCart(false));
+scrim.addEventListener("click", () => openCart(false));
+document.addEventListener("keydown", event => {
+  if(event.key === "Escape" && cart.dataset.open === "true") openCart(false);
+});
+
+document.getElementById("checkout").addEventListener("click", () => {
+  const count = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+  if(!count){ flash("The cart is empty."); return; }
+  flash("Demo storefront — no payment page. Nothing was charged.");
+});
+
+persist();
+renderGrid();
+renderCart();
+</script>
+</body>
+</html>

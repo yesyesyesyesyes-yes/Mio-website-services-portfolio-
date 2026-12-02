@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larkspur Books — catalogue</title>
+<meta name="description" content="A demo bookstore catalogue with search, category filters, book details and a reading list saved in the browser.">
+<style>
+  :root{
+    --paper:#f6f0e4; --paper-2:#efe5d3; --ink:#241c15; --ink-soft:#584a3d;
+    --line:#d8c9b2; --accent:#9c4221; --accent-soft:#f0d9cb;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+  .wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:10px 14px;z-index:20;text-decoration:none}
+  .skip:focus{top:12px}
+  .demo-back{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink-soft);padding:14px 0}
+  header.site{border-bottom:1px solid var(--line);background:var(--paper-2)}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:6px 14px}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+  .brand b{font:700 22px/1 var(--serif);letter-spacing:.02em}
+  .brand small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+  .list-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--ink);color:var(--ink);
+    font:600 13px/1 var(--sans);padding:11px 15px;border-radius:999px;cursor:pointer}
+  .list-btn:hover{background:var(--ink);color:var(--paper)}
+  .list-btn .count{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px}
+  main{padding-block:32px 72px}
+  .masthead{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;padding-block:20px 28px}
+  h1{font:400 clamp(34px,6vw,58px)/1.04 var(--serif);margin:0;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--accent)}
+  .masthead p{max-width:38ch;margin:0;color:var(--ink-soft);font-size:15px}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-block:4px 20px;border-top:1px solid var(--line);padding-top:20px}
+  .search{flex:1 1 240px;position:relative}
+  .search input{width:100%;padding:12px 14px;border:1px solid var(--line);background:#fffdf8;font:15px var(--sans);color:var(--ink);border-radius:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:transparent;border:1px solid var(--line);color:var(--ink-soft);padding:8px 13px;border-radius:999px;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;min-height:36px}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .result-line{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline;padding-block:14px 20px;font-size:13px;color:var(--ink-soft);border-top:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+  .book{display:flex;flex-direction:column;gap:12px;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+  .book .cover{position:relative;aspect-ratio:3/4;border-radius:3px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+    background:var(--spine,#5b4636);box-shadow:0 12px 24px -18px #000a,inset 6px 0 0 #0000002e;transition:transform .18s ease,box-shadow .18s ease}
+  .book:hover .cover{transform:translateY(-3px);box-shadow:0 18px 30px -18px #000a,inset 6px 0 0 #0000002e}
+  .book .cover b{font:600 19px/1.2 var(--serif)}
+  .book .cover small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  .book .cover .mark{align-self:flex-end;font:italic 13px/1 var(--serif);opacity:.8}
+  .book h3{margin:0;font:600 16px/1.3 var(--sans)}
+  .book .meta{margin:0;color:var(--ink-soft);font-size:13px}
+  .book .price{font:600 13px/1 var(--sans);color:var(--accent)}
+  .empty{padding:56px 20px;text-align:center;border:1px dashed var(--line);border-radius:6px;color:var(--ink-soft)}
+  .empty h2{font:400 24px/1.2 var(--serif);color:var(--ink);margin:0 0 8px}
+  dialog{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--paper);color:var(--ink);width:min(640px,calc(100% - 32px));max-height:calc(100vh - 48px)}
+  dialog::backdrop{background:#241c15b8}
+  .detail{display:grid;grid-template-columns:170px 1fr;gap:24px;padding:28px}
+  .detail .cover{aspect-ratio:3/4;border-radius:3px;color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--spine,#5b4636);box-shadow:inset 6px 0 0 #0000002e}
+  .detail .cover b{font:600 17px/1.2 var(--serif)}
+  .detail h2{font:400 30px/1.1 var(--serif);margin:0 0 6px}
+  .detail .by{color:var(--ink-soft);margin:0 0 16px;font-size:14px}
+  .detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 18px;font-size:14px}
+  .detail dt{color:var(--ink-soft)}
+  .detail dd{margin:0}
+  .detail p.summary{margin:0 0 20px;font-size:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{font:600 13px/1 var(--sans);padding:12px 16px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;min-height:44px}
+  .btn--ghost{background:transparent;color:var(--ink)}
+  .btn--ghost:hover{background:var(--ink);color:var(--paper)}
+  .close{position:absolute;right:10px;top:10px}
+  .detail-wrap{position:relative}
+  @media (max-width:520px){.detail{grid-template-columns:1fr;padding:22px}.detail .cover{width:130px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to catalogue</a>
+<header class="site">
+  <div class="wrap">
+    <a class="demo-back" href="../../projects.html">← Mio portfolio</a>
+    <div class="bar">
+      <a class="brand" href="./"><b>Larkspur Books</b><small>Independent bookshop · demo</small></a>
+      <button class="list-btn" type="button" id="listToggle" aria-pressed="false">
+        Reading list <span class="count" id="listCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="masthead">
+    <h1>Twelve books,<br><em>chosen by hand.</em></h1>
+    <p>A fictional catalogue built as a front-end demo. Browse by shelf, open a book for details, and keep a reading list on this device.</p>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <label class="skip" for="q">Search books</label>
+      <input id="q" type="search" placeholder="Search title, author or theme…" autocomplete="off" aria-describedby="resultLine">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by shelf"></div>
+  </div>
+
+  <p class="result-line" id="resultLine" role="status" aria-live="polite">
+    <span id="resultText">Showing 12 books</span>
+    <span>Prices are fictional.</span>
+  </p>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <h2>Nothing on this shelf</h2>
+    <p>Try a shorter search or clear the filters.</p>
+    <button class="btn" type="button" id="reset">Clear filters</button>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="detail-wrap">
+    <div class="detail" id="detailBody"></div>
+  </div>
+</dialog>
+
+<script>
+const BOOKS = [
+  {id:"sea-glass", title:"Sea Glass Hours", author:"Nadia Vale", shelf:"fiction", price:"€14.00", pages:288, year:2021,
+   spine:"#3d6a72", blurb:"A lighthouse keeper catalogues the objects that wash ashore, and slowly learns that a record is not the same thing as a memory."},
+  {id:"small-machines", title:"Small Machines", author:"Tomas Reyer", shelf:"nonfiction", price:"€19.50", pages:336, year:2019,
+   spine:"#5b4636", blurb:"How ordinary tools — a pencil sharpener, a bicycle bell, a bread knife — are designed, copied and repaired across a century."},
+  {id:"paper-weather", title:"Paper Weather", author:"Ines Okada", shelf:"poetry", price:"€11.00", pages:96, year:2023,
+   spine:"#8a5a3b", blurb:"Forty short poems about forecasts, false forecasts, and the small ceremonies people invent to prepare for rain."},
+  {id:"the-long-kitchen", title:"The Long Kitchen", author:"Rosa Lind", shelf:"cooking", price:"€24.00", pages:264, year:2020,
+   spine:"#6b6134", blurb:"Slow food for small rooms: one-pot meals, sourdough notes and a chapter on cooking for a single person without waste."},
+  {id:"atlas-of-quiet", title:"Atlas of Quiet", author:"P. Merton", shelf:"nonfiction", price:"€22.00", pages:312, year:2018,
+   spine:"#4b5468", blurb:"Maps of places that are quiet on purpose — reading rooms, reservoirs at dawn, the last hour of a market."},
+  {id:"night-ferry", title:"Night Ferry", author:"Elin Marsh", shelf:"fiction", price:"€13.50", pages:248, year:2022,
+   spine:"#33365b", blurb:"Two strangers share a cabin on an overnight crossing and agree to tell each other only one true thing before morning."},
+  {id:"the-orchard-year", title:"The Orchard Year", author:"Dana Coates", shelf:"cooking", price:"€21.00", pages:224, year:2021,
+   spine:"#77503a", blurb:"Twelve months of fruit, from the first rhubarb to late apples, with notes on preserving and a very good tart."},
+  {id:"borrowed-lawns", title:"Borrowed Lawns", author:"S. Adeyemi", shelf:"poetry", price:"€12.00", pages:88, year:2024,
+   spine:"#3f5a44", blurb:"Poems about gardens that belong to other people, and the particular tenderness of being allowed to sit in one."},
+  {id:"city-of-cards", title:"City of Cards", author:"Marco Pell", shelf:"fiction", price:"€15.00", pages:402, year:2017,
+   spine:"#6e3b3b", blurb:"A city is rebuilt every spring out of paper, and the people who live in it argue about which version to keep."},
+  {id:"how-to-notice", title:"How to Notice", author:"Hana Fure", shelf:"nonfiction", price:"€17.00", pages:192, year:2023,
+   spine:"#4d6b63", blurb:"A short, practical book on attention: drawing the same street twice, keeping a one-line log, listening past the first sentence."},
+  {id:"salt-and-sundays", title:"Salt & Sundays", author:"L. Berge", shelf:"cooking", price:"€23.00", pages:280, year:2019,
+   spine:"#7a6238", blurb:"Coastal cooking for people who cook on Sundays and eat the rest of the week: brines, breads, and a lot of potatoes."},
+  {id:"the-cartographer-s-wife", title:"The Cartographer's Wife", author:"J. Nyland", shelf:"fiction", price:"€16.00", pages:356, year:2016,
+   spine:"#5a4557", blurb:"She draws the coast from memory while he surveys it from the sea. Neither map agrees, and both are correct."}
+];
+
+const SHELVES = [
+  {key:"all", label:"All shelves"},
+  {key:"fiction", label:"Fiction"},
+  {key:"nonfiction", label:"Non-fiction"},
+  {key:"poetry", label:"Poetry"},
+  {key:"cooking", label:"Cooking"}
+];
+
+const LIST_KEY = "mio-bookstore-list";
+const grid = document.getElementById("grid");
+const chips = document.getElementById("chips");
+const empty = document.getElementById("empty");
+const resultText = document.getElementById("resultText");
+const q = document.getElementById("q");
+const listToggle = document.getElementById("listToggle");
+const listCount = document.getElementById("listCount");
+const dialog = document.getElementById("detail");
+const detailBody = document.getElementById("detailBody");
+
+let shelf = "all";
+let onlyList = false;
+let query = "";
+
+function readList(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(LIST_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter(id => BOOKS.some(b => b.id === id)) : [];
+  }catch(_){ return []; }
+}
+function writeList(ids){
+  try{ localStorage.setItem(LIST_KEY, JSON.stringify(ids)); }catch(_){}
+  paintList(ids);
+}
+function paintList(ids = readList()){
+  listCount.textContent = ids.length;
+  listToggle.setAttribute("aria-pressed", String(onlyList));
+}
+
+function matches(book){
+  if(shelf !== "all" && book.shelf !== shelf) return false;
+  if(onlyList && !readList().includes(book.id)) return false;
+  if(!query) return true;
+  const haystack = `${book.title} ${book.author} ${book.shelf} ${book.blurb}`.toLowerCase();
+  return query.toLowerCase().split(/\s+/).every(word => haystack.includes(word));
+}
+
+function shelfLabel(key){
+  return (SHELVES.find(s => s.key === key) || {}).label || key;
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+}
+
+function render(){
+  const visible = BOOKS.filter(matches);
+  grid.innerHTML = visible.map(book => `
+    <button class="book" type="button" data-id="${book.id}" aria-label="Open details for ${book.title}">
+      <span class="cover" style="--spine:${book.spine}">
+        <small>${shelfLabel(book.shelf)}</small>
+        <b>${book.title}</b>
+        <span class="mark">Larkspur</span>
+      </span>
+      <h3>${book.title}</h3>
+      <p class="meta">${book.author} · ${book.year}</p>
+      <span class="price">${book.price}</span>
+    </button>`).join("");
+  empty.hidden = visible.length > 0;
+  grid.hidden = visible.length === 0;
+  const scope = onlyList ? "in your reading list" : shelf === "all" ? "on every shelf" : `on the ${shelfLabel(shelf).toLowerCase()} shelf`;
+  resultText.textContent = visible.length === 0
+    ? `No books ${scope}`
+    : `${visible.length} ${visible.length === 1 ? "book" : "books"} ${scope}`;
+}
+
+function openDetail(id){
+  const book = BOOKS.find(b => b.id === id);
+  if(!book) return;
+  const saved = readList().includes(book.id);
+  detailBody.innerHTML = `
+    <div class="cover" style="--spine:${book.spine}"><small>${shelfLabel(book.shelf)}</small><b>${book.title}</b><span class="mark">Larkspur</span></div>
+    <div>
+      <h2 id="detailTitle">${book.title}</h2>
+      <p class="by">${book.author}</p>
+      <dl>
+        <dt>Shelf</dt><dd>${shelfLabel(book.shelf)}</dd>
+        <dt>Published</dt><dd>${book.year}</dd>
+        <dt>Pages</dt><dd>${book.pages}</dd>
+        <dt>Price</dt><dd>${book.price}</dd>
+      </dl>
+      <p class="summary">${book.blurb}</p>
+      <div class="actions">
+        <button class="btn" type="button" id="saveBook" aria-pressed="${saved}">${saved ? "Remove from reading list" : "Add to reading list"}</button>
+        <button class="btn btn--ghost" type="button" id="closeDetail">Close</button>
+      </div>
+    </div>`;
+  const save = detailBody.querySelector("#saveBook");
+  save.addEventListener("click", () => {
+    const ids = readList();
+    const next = ids.includes(book.id) ? ids.filter(x => x !== book.id) : [...ids, book.id];
+    writeList(next);
+    save.textContent = next.includes(book.id) ? "Remove from reading list" : "Add to reading list";
+    save.setAttribute("aria-pressed", String(next.includes(book.id)));
+    render();
+  });
+  detailBody.querySelector("#closeDetail").addEventListener("click", () => dialog.close());
+  dialog.showModal();
+}
+
+chips.innerHTML = SHELVES.map(s =>
+  `<button class="chip" type="button" data-shelf="${s.key}" aria-pressed="${s.key === "all"}">${s.label}</button>`
+).join("");
+
+chips.addEventListener("click", event => {
+  const button = event.target.closest("[data-shelf]");
+  if(!button) return;
+  shelf = button.dataset.shelf;
+  [...chips.children].forEach(chip => chip.setAttribute("aria-pressed", String(chip === button)));
+  render();
+});
+
+q.addEventListener("input", () => { query = q.value.trim(); render(); });
+
+listToggle.addEventListener("click", () => {
+  onlyList = !onlyList;
+  paintList();
+  render();
+});
+
+grid.addEventListener("click", event => {
+  const button = event.target.closest("[data-id]");
+  if(button) openDetail(button.dataset.id);
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  shelf = "all"; onlyList = false; query = ""; q.value = "";
+  [...chips.children].forEach(chip => chip.setAttribute("aria-pressed", String(chip.dataset.shelf === "all")));
+  paintList(); render();
+});
+
+dialog.addEventListener("click", event => {
+  if(event.target === dialog) dialog.close();
+});
+
+paintList();
+render();
+</script>
+</body>
+</html>

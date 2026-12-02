@@ -35,9 +35,28 @@ export function initContact() {
     return form.querySelector(`[data-error-for="${name}"]`);
   }
 
+  // Trim, collapse line-breaking whitespace in single-line fields and drop
+  // control characters before any value goes near a URL.
+  function cleanLine(value, limit = Infinity) {
+    return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit);
+  }
+
+  function cleanMessage(value) {
+    return value
+      .replace(/\r\n/g, "\n")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+      .trim()
+      .slice(0, LIMITS.message.max);
+  }
+
+  // Validation reads the same cleaned value that collect() will send. Otherwise
+  // a field of control characters passes the check and then arrives empty.
   function messageFor(field) {
     const limit = LIMITS[field.name];
-    const value = field.value.trim();
+    // Measure the cleaned value in full; collect() only truncates afterwards.
+    const value = field.name === "message"
+      ? cleanMessage(field.value)
+      : cleanLine(field.value);
 
     if (field.name === "name") {
       if (!value) return t("contact.errNameEmpty");
@@ -80,22 +99,12 @@ export function initContact() {
     statusLine.className = `form-status${kind ? ` is-${kind}` : ""}`;
   }
 
-  // Trim, collapse line-breaking whitespace in single-line fields and drop
-  // control characters before any value goes near a URL.
-  function cleanLine(value, limit) {
-    return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit);
-  }
-
   function collect() {
     return {
       name: cleanLine(form.elements.name.value, LIMITS.name.max),
       handle: cleanLine(form.elements.handle.value, LIMITS.handle.max),
       project: form.elements.project ? form.elements.project.value : "",
-      message: form.elements.message.value
-        .replace(/\r\n/g, "\n")
-        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-        .trim()
-        .slice(0, LIMITS.message.max)
+      message: cleanMessage(form.elements.message.value)
     };
   }
 

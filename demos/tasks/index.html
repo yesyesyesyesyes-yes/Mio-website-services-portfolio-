@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task board — demo</title>
+<meta name="description" content="A demo task board with three status columns, priorities, due dates, filters, a progress summary and local saving.">
+<style>
+  :root{
+    --bg:#f4f5f7; --surface:#ffffff; --ink:#1b1f27; --muted:#6b7280; --line:#e2e5ea;
+    --indigo:#4353d6; --indigo-soft:#eef0fe; --amber:#b45309; --amber-soft:#fef3c7;
+    --red:#b42318; --red-soft:#fee4e2; --green:#067647; --green-soft:#dcfae6;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+  :focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{width:min(1240px,calc(100% - 32px));margin-inline:auto}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;z-index:20;text-decoration:none}
+  .skip:focus{top:12px}
+  header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:12px}
+  .back{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand b{font-size:17px;letter-spacing:-.01em}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--indigo);display:grid;place-items:center;color:#fff;font:700 12px/1 var(--sans)}
+  .new-btn{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:6px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
+  .new-btn:hover{background:#3341b8}
+  .summary{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding-block:14px 18px}
+  .summary p{margin:0;font-size:13px;color:var(--muted)}
+  .summary b{color:var(--ink)}
+  .meter{flex:1 1 180px;height:7px;border-radius:99px;background:var(--line);overflow:hidden;min-width:120px}
+  .meter i{display:block;height:100%;background:var(--green);width:0;transition:width .2s ease}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;padding-block:0 18px}
+  .filters input,.filters select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:42px;font-size:14px}
+  .filters input{flex:1 1 220px}
+  .filters .clear{background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;font-size:13px;min-height:42px}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;padding-bottom:60px}
+  .col{background:#eceef2;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:180px}
+  .col h2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;font:600 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#414856}
+  .col h2 span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:11px;color:var(--muted)}
+  .cards{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 13px;box-shadow:0 1px 2px #1018280a}
+  .card.overdue{border-color:#f9b4ae}
+  .card .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+  .card h3{margin:0;font-size:14px;line-height:1.4;font-weight:600}
+  .card p.desc{margin:5px 0 0;color:var(--muted);font-size:13px}
+  .pill{display:inline-block;border-radius:99px;padding:2px 8px;font:600 11px/1.6 var(--sans);letter-spacing:.02em;white-space:nowrap}
+  .pill--high{background:var(--red-soft);color:var(--red)}
+  .pill--med{background:var(--amber-soft);color:var(--amber)}
+  .pill--low{background:#eef2f6;color:#475467}
+  .due{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+  .due.late{color:var(--red);font-weight:600}
+  .card .tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  .card .tools button{background:transparent;border:1px solid transparent;border-radius:5px;padding:5px 8px;font-size:12px;color:var(--muted);cursor:pointer;min-height:32px}
+  .card .tools button:hover{background:var(--indigo-soft);color:var(--indigo);border-color:#c7cdfa}
+  .card .tools .del:hover{background:var(--red-soft);color:var(--red);border-color:#f9b4ae}
+  .blank{border:1px dashed #c9ced8;border-radius:8px;padding:18px;text-align:center;color:#8a93a3;font-size:13px}
+  dialog{border:1px solid var(--line);border-radius:10px;padding:0;width:min(520px,calc(100% - 24px));background:var(--surface);color:var(--ink)}
+  dialog::backdrop{background:#1b1f27b0}
+  form.pad{padding:22px}
+  form.pad h2{margin:0 0 16px;font-size:19px}
+  .field{display:grid;gap:6px;margin-bottom:14px}
+  .field label{font:600 12px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;min-height:42px;width:100%}
+  .field textarea{min-height:72px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .err{color:var(--red);font-size:12px;margin:0}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}
+  .actions .save{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:6px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:42px}
+  .actions .cancel{background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px 16px;cursor:pointer;min-height:42px}
+  .status{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:30}
+  .status.show{opacity:1}
+  @media (max-width:880px){.board{grid-template-columns:1fr}.col{min-height:0}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to board</a>
+<header>
+  <div class="wrap head">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <span class="brand"><span class="dot">T</span><b>Task board</b></span>
+    <button class="new-btn" type="button" id="newTask">+ New task</button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="summary">
+    <p><b id="doneCount">0</b> of <b id="totalCount">0</b> done</p>
+    <p id="overdueCount">No overdue tasks</p>
+    <div class="meter" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meterFill"></i></div>
+  </div>
+
+  <div class="filters">
+    <label class="skip" for="search">Search tasks</label>
+    <input id="search" type="search" placeholder="Search tasks…" autocomplete="off">
+    <label class="skip" for="priorityFilter">Filter by priority</label>
+    <select id="priorityFilter">
+      <option value="all">All priorities</option>
+      <option value="high">High</option>
+      <option value="med">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <button class="clear" type="button" id="clearDone">Clear done</button>
+  </div>
+
+  <div class="board" id="board">
+    <section class="col" data-status="todo" aria-labelledby="h-todo">
+      <h2 id="h-todo">Backlog <span data-count>0</span></h2>
+      <ul class="cards" data-cards></ul>
+    </section>
+    <section class="col" data-status="doing" aria-labelledby="h-doing">
+      <h2 id="h-doing">In progress <span data-count>0</span></h2>
+      <ul class="cards" data-cards></ul>
+    </section>
+    <section class="col" data-status="done" aria-labelledby="h-done">
+      <h2 id="h-done">Done <span data-count>0</span></h2>
+      <ul class="cards" data-cards></ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="taskDialog" aria-labelledby="dialogTitle">
+  <form class="pad" id="taskForm" novalidate>
+    <h2 id="dialogTitle">New task</h2>
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" name="title" required maxlength="80" autocomplete="off">
+      <p class="err" id="titleError" hidden>Please add a title.</p>
+    </div>
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" name="notes" maxlength="200"></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="high">High</option>
+          <option value="med" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="due">Due date (optional)</label>
+        <input id="due" name="due" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label for="status">Column</label>
+      <select id="status" name="status">
+        <option value="todo">Backlog</option>
+        <option value="doing">In progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="cancel" type="button" id="cancelTask">Cancel</button>
+      <button class="save" type="submit">Save task</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<script>
+const KEY = "mio-taskboard-v1";
+const DAY = 86400000;
+const iso = date => date.toISOString().slice(0, 10);
+
+const SEED = [
+  {id:"a1", title:"Draft the pricing section", notes:"Three tiers, no invented numbers.", priority:"high", due:iso(new Date(Date.now() + 2 * DAY)), status:"doing"},
+  {id:"a2", title:"Test the board at 320px", notes:"Check the tools row does not wrap badly.", priority:"med", due:iso(new Date(Date.now() + 5 * DAY)), status:"todo"},
+  {id:"a3", title:"Write the empty states", notes:"", priority:"low", due:"", status:"todo"},
+  {id:"a4", title:"Set up local storage", notes:"Version the key so old data can be ignored.", priority:"med", due:"", status:"done"}
+];
+
+let tasks = load();
+let filterText = "";
+let filterPriority = "all";
+let editing = null;
+
+const board = document.getElementById("board");
+const dialog = document.getElementById("taskDialog");
+const form = document.getElementById("taskForm");
+const statusEl = document.getElementById("status");
+
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if(Array.isArray(raw)) return raw.filter(t => t && typeof t.title === "string");
+  }catch(_){}
+  return SEED.slice();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(tasks)); }
+  catch(_){ flash("Could not save — storage is blocked."); }
+}
+function flash(text){
+  statusEl.textContent = text;
+  statusEl.classList.add("show");
+  clearTimeout(flash.timeout);
+  flash.timeout = setTimeout(() => statusEl.classList.remove("show"), 1800);
+}
+
+const escapeHtml = value => String(value).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+function isOverdue(task){
+  if(!task.due || task.status === "done") return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return new Date(task.due + "T00:00:00") < today;
+}
+
+function dueLabel(task){
+  if(!task.due) return "";
+  const date = new Date(task.due + "T00:00:00");
+  const text = date.toLocaleDateString(undefined, {day:"numeric", month:"short"});
+  return isOverdue(task) ? `Overdue · ${text}` : `Due ${text}`;
+}
+
+const PRIORITY_LABEL = {high:"High", med:"Medium", low:"Low"};
+
+function visible(task){
+  if(filterPriority !== "all" && task.priority !== filterPriority) return false;
+  if(!filterText) return true;
+  return `${task.title} ${task.notes || ""}`.toLowerCase().includes(filterText);
+}
+
+function render(){
+  const columns = {todo:[], doing:[], done:[]};
+  tasks.filter(visible).forEach(task => (columns[task.status] || columns.todo).push(task));
+
+  board.querySelectorAll("[data-status]").forEach(section => {
+    const status = section.dataset.status;
+    const list = section.querySelector("[data-cards]");
+    const items = columns[status];
+    section.querySelector("[data-count]").textContent = items.length;
+    list.innerHTML = items.map(task => `
+      <li class="card${isOverdue(task) ? " overdue" : ""}">
+        <div class="top">
+          <h3>${escapeHtml(task.title)}</h3>
+          <span class="pill pill--${task.priority}">${PRIORITY_LABEL[task.priority]}</span>
+        </div>
+        ${task.notes ? `<p class="desc">${escapeHtml(task.notes)}</p>` : ""}
+        ${task.due ? `<span class="due${isOverdue(task) ? " late" : ""}">${dueLabel(task)}</span>` : ""}
+        <div class="tools">
+          ${status !== "todo" ? `<button type="button" data-move="${task.id}" data-dir="-1" aria-label="Move ${escapeHtml(task.title)} back a column">← Move</button>` : ""}
+          ${status !== "done" ? `<button type="button" data-move="${task.id}" data-dir="1" aria-label="Move ${escapeHtml(task.title)} forward a column">Move →</button>` : ""}
+          <button type="button" data-edit="${task.id}" aria-label="Edit ${escapeHtml(task.title)}">Edit</button>
+          <button class="del" type="button" data-delete="${task.id}" aria-label="Delete ${escapeHtml(task.title)}">Delete</button>
+        </div>
+      </li>`).join("");
+    if(!items.length){
+      list.innerHTML = `<li class="blank">No tasks here${filterText || filterPriority !== "all" ? " for this filter" : ""}.</li>`;
+    }
+  });
+
+  const done = tasks.filter(task => task.status === "done").length;
+  document.getElementById("doneCount").textContent = done;
+  document.getElementById("totalCount").textContent = tasks.length;
+  const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  document.getElementById("meterFill").style.width = pct + "%";
+  document.getElementById("meter").setAttribute("aria-valuenow", String(pct));
+
+  const overdue = tasks.filter(isOverdue).length;
+  document.getElementById("overdueCount").textContent = overdue
+    ? `${overdue} overdue task${overdue === 1 ? "" : "s"}`
+    : "No overdue tasks";
+}
+
+function openEditor(task){
+  editing = task || null;
+  document.getElementById("dialogTitle").textContent = task ? "Edit task" : "New task";
+  form.elements.title.value = task ? task.title : "";
+  form.elements.notes.value = task ? task.notes || "" : "";
+  form.elements.priority.value = task ? task.priority : "med";
+  form.elements.due.value = task ? task.due || "" : "";
+  form.elements.status.value = task ? task.status : "todo";
+  document.getElementById("titleError").hidden = true;
+  dialog.showModal();
+  form.elements.title.focus();
+}
+
+document.getElementById("newTask").addEventListener("click", () => openEditor(null));
+document.getElementById("cancelTask").addEventListener("click", () => dialog.close());
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = form.elements.title.value.trim().replace(/\s+/g, " ");
+  if(!title){
+    document.getElementById("titleError").hidden = false;
+    form.elements.title.focus();
+    return;
+  }
+  const payload = {
+    title,
+    notes: form.elements.notes.value.trim().slice(0, 200),
+    priority: form.elements.priority.value,
+    due: form.elements.due.value || "",
+    status: form.elements.status.value
+  };
+  if(editing){
+    Object.assign(editing, payload);
+    flash("Task updated");
+  }else{
+    tasks.unshift({id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ...payload});
+    flash("Task added");
+  }
+  save(); render(); dialog.close();
+});
+
+form.elements.title.addEventListener("input", () => {
+  if(form.elements.title.value.trim()) document.getElementById("titleError").hidden = true;
+});
+
+board.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if(!button) return;
+  const order = ["todo", "doing", "done"];
+
+  if(button.dataset.move){
+    const task = tasks.find(item => item.id === button.dataset.move);
+    if(!task) return;
+    const next = order[Math.min(order.length - 1, Math.max(0, order.indexOf(task.status) + Number(button.dataset.dir)))];
+    task.status = next;
+    save(); render(); flash(`Moved to ${next === "todo" ? "backlog" : next === "doing" ? "in progress" : "done"}`);
+    return;
+  }
+  if(button.dataset.edit){
+    const task = tasks.find(item => item.id === button.dataset.edit);
+    if(task) openEditor(task);
+    return;
+  }
+  if(button.dataset.delete){
+    const task = tasks.find(item => item.id === button.dataset.delete);
+    if(!task) return;
+    if(!confirm(`Delete “${task.title}”?`)) return;
+    tasks = tasks.filter(item => item.id !== task.id);
+    save(); render(); flash("Task deleted");
+  }
+});
+
+document.getElementById("search").addEventListener("input", event => {
+  filterText = event.target.value.trim().toLowerCase();
+  render();
+});
+document.getElementById("priorityFilter").addEventListener("change", event => {
+  filterPriority = event.target.value;
+  render();
+});
+document.getElementById("clearDone").addEventListener("click", () => {
+  const done = tasks.filter(task => task.status === "done");
+  if(!done.length){ flash("Nothing in the done column."); return; }
+  if(!confirm(`Remove ${done.length} completed task${done.length === 1 ? "" : "s"}?`)) return;
+  tasks = tasks.filter(task => task.status !== "done");
+  save(); render(); flash("Completed tasks removed");
+});
+
+dialog.addEventListener("click", event => { if(event.target === dialog) dialog.close(); });
+
+save();
+render();
+</script>
+</body>
+</html>
