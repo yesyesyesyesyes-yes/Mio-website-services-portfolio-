@@ -163,7 +163,7 @@
   </form>
 </dialog>
 
-<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="status" id="statusMessage" role="status" aria-live="polite"></div>
 
 <script>
 const KEY = "mio-taskboard-v1";
@@ -185,7 +185,7 @@ let editing = null;
 const board = document.getElementById("board");
 const dialog = document.getElementById("taskDialog");
 const form = document.getElementById("taskForm");
-const statusEl = document.getElementById("status");
+const statusEl = document.getElementById("statusMessage");
 
 function load(){
   try{
@@ -241,15 +241,15 @@ function render(){
       <li class="card${isOverdue(task) ? " overdue" : ""}">
         <div class="top">
           <h3>${escapeHtml(task.title)}</h3>
-          <span class="pill pill--${task.priority}">${PRIORITY_LABEL[task.priority]}</span>
+          <span class="pill pill--${escapeHtml(task.priority)}">${escapeHtml(PRIORITY_LABEL[task.priority] || task.priority)}</span>
         </div>
         ${task.notes ? `<p class="desc">${escapeHtml(task.notes)}</p>` : ""}
         ${task.due ? `<span class="due${isOverdue(task) ? " late" : ""}">${dueLabel(task)}</span>` : ""}
         <div class="tools">
-          ${status !== "todo" ? `<button type="button" data-move="${task.id}" data-dir="-1" aria-label="Move ${escapeHtml(task.title)} back a column">← Move</button>` : ""}
-          ${status !== "done" ? `<button type="button" data-move="${task.id}" data-dir="1" aria-label="Move ${escapeHtml(task.title)} forward a column">Move →</button>` : ""}
-          <button type="button" data-edit="${task.id}" aria-label="Edit ${escapeHtml(task.title)}">Edit</button>
-          <button class="del" type="button" data-delete="${task.id}" aria-label="Delete ${escapeHtml(task.title)}">Delete</button>
+          ${status !== "todo" ? `<button type="button" data-move="${escapeHtml(task.id)}" data-dir="-1" aria-label="Move ${escapeHtml(task.title)} back a column">← Move</button>` : ""}
+          ${status !== "done" ? `<button type="button" data-move="${escapeHtml(task.id)}" data-dir="1" aria-label="Move ${escapeHtml(task.title)} forward a column">Move →</button>` : ""}
+          <button type="button" data-edit="${escapeHtml(task.id)}" aria-label="Edit ${escapeHtml(task.title)}">Edit</button>
+          <button class="del" type="button" data-delete="${escapeHtml(task.id)}" aria-label="Delete ${escapeHtml(task.title)}">Delete</button>
         </div>
       </li>`).join("");
     if(!items.length){

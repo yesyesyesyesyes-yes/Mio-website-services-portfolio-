@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/sitemap.xml

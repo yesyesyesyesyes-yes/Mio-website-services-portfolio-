@@ -336,7 +336,7 @@ export default {
   "ui.progressConcept": "Konsepto lang — may nakasulat na plano, wala pang build.",
   "ui.progressLive": "Live sa GitHub Pages. Nasuri sa Chromium sa 320, 390, 768 at 1440 pixels; hindi pa ganap na nasusubukan ang ibang browser.",
   "ui.scope": "Saklaw at pagbibigay",
-  "ui.status": "KALAGAYAN"
+  "ui.status": "KALAGAYAN",
   "stage.built": "GUMAGANANG DEMO",
   "ui.openDemo": "Buksan ang demo",
   "ui.progressDemo": "Gumaganang demo — nasubok ang behaviour; hindi production service.",

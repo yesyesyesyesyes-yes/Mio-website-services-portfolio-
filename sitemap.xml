@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Five pages, each one canonical and indexable. Kept in sync by hand: there
-     is no build step, and five <url> entries do not need a generator. -->
+<!-- Sixteen URLs (5 main pages + 11 demos), each one canonical and indexable.
+     Kept in sync by hand: there is no build step. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/</loc>

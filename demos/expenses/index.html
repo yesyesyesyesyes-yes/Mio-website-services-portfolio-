@@ -212,7 +212,7 @@ const form = document.getElementById("expenseForm");
 function load(){
   try{
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if(Array.isArray(raw)) return raw.filter(item => item && item.id && item.date && Number.isFinite(item.amount));
+    if(Array.isArray(raw)) return raw.filter(item => item && item.id && typeof item.date === "string" && typeof item.desc === "string" && Number.isFinite(item.amount));
   }catch(_){}
   const now = new Date();
   const d = offset => {
@@ -291,11 +291,11 @@ function render(){
   rows.innerHTML = monthItems().map(item => `<tr>
       <td>${new Date(item.date + "T00:00:00").toLocaleDateString(undefined, {day:"numeric", month:"short"})}</td>
       <td>${escapeHtml(item.desc)}</td>
-      <td><span class="cat-tag ${item.category}">${label(item.category)}</span></td>
+      <td><span class="cat-tag ${escapeHtml(item.category)}">${escapeHtml(label(item.category))}</span></td>
       <td class="amt">${money.format(item.amount)}</td>
       <td><div class="row-actions">
-        <button type="button" data-edit="${item.id}" aria-label="Edit ${escapeHtml(item.desc)}">Edit</button>
-        <button class="del" type="button" data-delete="${item.id}" aria-label="Delete ${escapeHtml(item.desc)}">Delete</button>
+        <button type="button" data-edit="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.desc)}">Edit</button>
+        <button class="del" type="button" data-delete="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.desc)}">Delete</button>
       </div></td>
     </tr>`).join("");
   empty.hidden = monthItems().length > 0;

@@ -336,7 +336,7 @@ export default {
   "ui.progressConcept": "فكرة فقط — خطة مكتوبة، ولا بناء بعد.",
   "ui.progressLive": "منشور على GitHub Pages. تم التحقق في Chromium عند 320 و390 و768 و1440 بكسل؛ المتصفحات الأخرى لم تُختبر بالكامل بعد.",
   "ui.scope": "النطاق والتسليم",
-  "ui.status": "الحالة"
+  "ui.status": "الحالة",
   "stage.built": "عرض عملي",
   "ui.openDemo": "افتح العرض",
   "ui.progressDemo": "عرض عملي — جُرّب السلوك؛ ليس خدمة إنتاجية.",

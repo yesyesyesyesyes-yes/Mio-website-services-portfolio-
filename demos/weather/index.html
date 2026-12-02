@@ -140,6 +140,10 @@ const WEATHER = {
   85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"
 };
 
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
 const panel = document.getElementById("panel");
 const cityInput = document.getElementById("city");
 const searchBtn = document.getElementById("searchBtn");
@@ -163,7 +167,7 @@ function cacheSet(key, value){
 
 function showState(kind, title, body, retry){
   const extra = kind === "loading" ? '<div class="spinner" aria-hidden="true"></div>' : "";
-  panel.innerHTML = `<div class="state">${extra}<h2>${title}</h2><p>${body}</p>${retry ? '<button class="retry" type="button" id="retry">Try again</button>' : ""}</div>`;
+  panel.innerHTML = `<div class="state">${extra}<h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p>${retry ? '<button class="retry" type="button" id="retry">Try again</button>' : ""}</div>`;
   if(retry) document.getElementById("retry").addEventListener("click", retry);
 }
 
@@ -262,14 +266,14 @@ function render(){
     <div class="now">
       <div>
         <div class="place">
-          <h2>${place.name}</h2>
-          <span>${[place.admin, place.country].filter(Boolean).join(", ")}</span>
+          <h2>${escapeHtml(place.name)}</h2>
+          <span>${escapeHtml([place.admin, place.country].filter(Boolean).join(", "))}</span>
         </div>
         <div class="temp"><b>${formatTemp(now.temperature_2m)}</b><span>${UNITS[unit].temp}</span></div>
-        <p class="cond">${conditions}</p>
+        <p class="cond">${escapeHtml(conditions)}</p>
         <p class="feels">Feels like ${formatTemp(now.apparent_temperature)}${UNITS[unit].temp} · ${UNITS[unit].label} selected</p>
       </div>
-      <div class="art" role="img" aria-label="${conditions}">${art}</div>
+      <div class="art" role="img" aria-label="${escapeHtml(conditions)}">${art}</div>
     </div>
     <dl class="stats">
       <div class="stat"><dt>Humidity</dt><dd>${Math.round(now.relative_humidity_2m)}%</dd></div>
@@ -281,7 +285,7 @@ function render(){
       <ul class="days">
         ${days.map(day => `<li class="day">
           <span class="name">${day.name}</span>
-          <span class="icon ${iconClass(day.code)}" role="img" aria-label="${WEATHER[day.code] || "Forecast"}"></span>
+          <span class="icon ${iconClass(day.code)}" role="img" aria-label="${escapeHtml(WEATHER[day.code] || "Forecast")}"></span>
           <span class="hi">${formatTemp(day.hi)}°</span>
           <span class="lo">${formatTemp(day.lo)}°</span>
         </li>`).join("")}
@@ -310,9 +314,9 @@ async function search(){
     if(places.length === 1){ loadPlace(places[0]); return; }
     panel.innerHTML = `<div class="state" style="text-align:left">
         <h2>Which one?</h2>
-        <p style="margin-bottom:14px">Several places match “${name}”.</p>
+        <p style="margin-bottom:14px">Several places match “${escapeHtml(name)}”.</p>
         <div class="suggestions" style="margin:0">
-          ${places.map((place, index) => `<button type="button" data-place="${index}">${place.name}${place.admin ? `, ${place.admin}` : ""}${place.country ? ` · ${place.country}` : ""}</button>`).join("")}
+          ${places.map((place, index) => `<button type="button" data-place="${index}">${escapeHtml(place.name)}${place.admin ? `, ${escapeHtml(place.admin)}` : ""}${place.country ? ` · ${escapeHtml(place.country)}` : ""}</button>`).join("")}
         </div>
       </div>`;
     panel.querySelectorAll("[data-place]").forEach(button => {

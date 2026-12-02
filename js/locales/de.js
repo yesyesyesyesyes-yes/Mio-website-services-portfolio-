@@ -336,7 +336,7 @@ export default {
   "ui.progressConcept": "Nur Konzept — schriftlicher Plan, noch kein Build.",
   "ui.progressLive": "Live auf GitHub Pages. In Chromium bei 320, 390, 768 und 1440 Pixeln geprüft; andere Browser noch nicht vollständig getestet.",
   "ui.scope": "Umfang und Übergabe",
-  "ui.status": "STATUS"
+  "ui.status": "STATUS",
   "stage.built": "LAUFENDE DEMO",
   "ui.openDemo": "Demo öffnen",
   "ui.progressDemo": "Laufende Demo — Verhalten getestet; kein Produktivdienst.",
