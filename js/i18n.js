@@ -56,7 +56,8 @@ const EN = {
   "contact.statusInvalid": "Please check the highlighted fields.",
   "contact.statusOpening": "Sending your message…",
   "contact.statusOpened": "Your message has been sent. I'll reply soon.",
-  "contact.statusBlocked": "Couldn't send right now. Please try again, or open a GitHub issue."
+  "contact.statusBlocked": "Couldn't send right now. Please try again, or open a GitHub issue.",
+  "contact.statusDraft": "The email service isn't available right now, so a GitHub issue draft is open — press Create there to send it."
 };
 
 let active = "en";

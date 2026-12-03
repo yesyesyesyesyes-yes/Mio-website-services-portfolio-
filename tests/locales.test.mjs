@@ -59,24 +59,38 @@ test("placeholders match per key", () => {
   }
 });
 
-test("contact flow copy no longer describes a GitHub issue draft", async () => {
+test("the form is configured with a github.com issue draft fallback", async () => {
   const html = await readFile(new URL("../contact.html", import.meta.url), "utf8");
 
-  assert.ok(!html.includes("data-issue-repo"), "contact.html still carries the issue repo attribute");
-  assert.ok(!/Open issue draft/.test(html), "the submit button still offers an issue draft");
-  assert.ok(!/draft GitHub issue/i.test(html), "the form note still promises an issue draft");
+  assert.match(
+    html,
+    /data-issue-repo="https:\/\/github\.com\/[^"]+\/issues\/new"/,
+    "contact.html has no GitHub issue draft fallback"
+  );
+  assert.ok(
+    /prefilled GitHub issue draft opens instead/.test(html),
+    "the form note does not explain the fallback"
+  );
 
   for (const code of CODES) {
     const dictionary = dictionaries[code];
     const submit = dictionary["contact.submit"];
     assert.ok(!/issue/i.test(submit), `${code} submit label still mentions an issue: ${submit}`);
+    assert.ok(dictionary["contact.statusDraft"], `${code} has no fallback status message`);
   }
 });
 
-test("the frontend posts to /api/contact and never builds an issue URL", async () => {
+test("the frontend posts to /api/contact and falls back to a guarded issue URL", async () => {
   const source = await readFile(new URL("../js/contact.js", import.meta.url), "utf8");
 
   assert.ok(source.includes('fetch("/api/contact"'), "contact.js does not post to /api/contact");
-  assert.ok(!source.includes("/issues/new"), "contact.js still builds a GitHub issue URL");
-  assert.ok(!source.includes("composeBody"), "contact.js still composes an issue body");
+  assert.ok(source.includes("/issues/new"), "contact.js has no issue draft fallback");
+  assert.ok(
+    source.includes('base.hostname !== "github.com"'),
+    "the fallback URL is not pinned to github.com"
+  );
+  assert.ok(
+    source.includes("openIssueDraft(payload)"),
+    "the fallback is not used when the endpoint fails"
+  );
 });

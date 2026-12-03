@@ -138,8 +138,11 @@
 
         <!-- contact.js validates the fields and POSTs the brief to the
              Cloudflare Pages Function at /api/contact, which sends it by email.
+             If that endpoint is unavailable (it does not exist on GitHub Pages),
+             the form falls back to a prefilled GitHub issue draft.
              Nothing is stored in the browser. -->
-        <form class="form-card" data-contact-form>
+        <form class="form-card" data-contact-form
+          data-issue-repo="https://github.com/yesyesyesyesyes-yes/Mio-website-services-portfolio-/issues/new">
           <div class="form-card__head">
             <h2 data-i18n="contact.formTitle">Project brief</h2>
             <p data-i18n="contact.formRequired">Fields marked with * are required.</p>
@@ -187,7 +190,7 @@
           </div>
 
           <div class="form-footer">
-            <p class="form-note" data-i18n="contact.formNote">Your brief goes straight to my inbox. Nothing is stored on this site.</p>
+            <p class="form-note" data-i18n="contact.formNote">Your brief goes straight to my inbox. If the email service is unavailable, a prefilled GitHub issue draft opens instead.</p>
             <button class="button button--solid" type="submit" data-submit>
               <span data-submit-label data-i18n="contact.submit">Send message</span>
               <span aria-hidden="true">↗</span>
