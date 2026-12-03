@@ -34,16 +34,15 @@ export async function onRequestPost(context) {
   const handle = clean(payload.handle, LIMITS.handle);
   const project = clean(payload.project, 60);
   const message = String(payload.message ?? '')
-    .replace(/\r\n/g, '\n')
+    .replace(/\r\n?/g, '\n')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
     .trim()
     .slice(0, LIMITS.message);
 
   if (name.length < 2) return json({ ok: false, error: 'name' }, 400);
   if (message.length < 20) return json({ ok: false, error: 'message' }, 400);
-  if (handle && !EMAIL_RE.test(handle) && handle.length > 0 && !/^[A-Za-z0-9_.-]{1,120}$/.test(handle)) {
-    // handle may be a GitHub username OR an email; accept either
-  }
+  // handle may be a GitHub username or an email; both are accepted, and the
+  // email form is used as reply_to when present.
 
   const to = env.CONTACT_TO;
   const apiKey = env.RESEND_API_KEY;

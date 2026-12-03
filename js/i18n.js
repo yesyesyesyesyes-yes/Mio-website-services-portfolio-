@@ -54,7 +54,7 @@ const EN = {
   "contact.errMessageShort": "A sentence or two helps me reply properly.",
   "contact.errMessageLong": "Please keep the message under 1,200 characters.",
   "contact.statusInvalid": "Please check the highlighted fields.",
-  "contact.statusOpening": "Opening a draft…",
+  "contact.statusOpening": "Sending your message…",
   "contact.statusOpened": "Your message has been sent. I'll reply soon.",
   "contact.statusBlocked": "Couldn't send right now. Please try again, or open a GitHub issue."
 };

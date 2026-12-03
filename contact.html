@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06081a">
   <title>Contact — Mio</title>
-  <meta name="description" content="How to get in touch with Mio about a small website, a landing page or a CSS layout problem — through a public GitHub issue, with no email address published.">
+  <meta name="description" content="How to get in touch with Mio about a small website, a landing page or a CSS layout problem — send a short brief straight to my inbox.">
   <link rel="canonical" href="https://yesyesyesyesyes-yes.github.io/Mio-website-services-portfolio-/contact.html">
 
   <meta property="og:type" content="website">
@@ -127,7 +127,7 @@
             </a>
           </div>
 
-          <p class="contact-note" data-i18n="contact.note">GitHub is the only contact channel I publish. A public issue is fine for most questions; anything personal belongs in a direct message there, not on this page.</p>
+          <p class="contact-note" data-i18n="contact.note">The form above is the quickest way to reach me. GitHub stays public for anyone who prefers it.</p>
 
           <ol class="mini-steps">
             <li data-i18n="contact.step1">You send a short brief — a paragraph is enough.</li>
@@ -136,10 +136,10 @@
           </ol>
         </div>
 
-        <!-- No backend and no email address. contact.js validates the fields and
-             opens a prefilled GitHub issue in a new tab; the visitor still has
-             to press "Create" there, so nothing is sent by itself. -->
-        <form class="form-card" data-contact-form data-issue-repo="https://github.com/yesyesyesyesyes-yes/Mio-website-services-portfolio-/issues/new">
+        <!-- contact.js validates the fields and POSTs the brief to the
+             Cloudflare Pages Function at /api/contact, which sends it by email.
+             Nothing is stored in the browser. -->
+        <form class="form-card" data-contact-form>
           <div class="form-card__head">
             <h2 data-i18n="contact.formTitle">Project brief</h2>
             <p data-i18n="contact.formRequired">Fields marked with * are required.</p>
@@ -157,7 +157,7 @@
               <label for="handle" data-i18n-html="contact.handleLabel">How to reach you <span class="optional">optional</span></label>
               <input id="handle" name="handle" type="text" autocomplete="off" maxlength="120"
                 aria-describedby="handle-hint handle-error">
-              <p class="field__hint" id="handle-hint" data-i18n="contact.handleHint">A GitHub username is enough. Don’t paste a private address here.</p>
+              <p class="field__hint" id="handle-hint" data-i18n="contact.handleHint">A GitHub username or email is enough. It’s only used to reply — never published.</p>
               <p class="field__error" id="handle-error" data-error-for="handle"></p>
             </div>
 
@@ -187,9 +187,9 @@
           </div>
 
           <div class="form-footer">
-            <p class="form-note" data-i18n="contact.formNote">Nothing is stored on this site. The brief opens as a draft GitHub issue that you choose to submit.</p>
+            <p class="form-note" data-i18n="contact.formNote">Your brief goes straight to my inbox. Nothing is stored on this site.</p>
             <button class="button button--solid" type="submit" data-submit>
-              <span data-submit-label data-i18n="contact.submit">Open issue draft</span>
+              <span data-submit-label data-i18n="contact.submit">Send message</span>
               <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -202,7 +202,7 @@
           </div>
 
           <noscript>
-            <p class="form-note" data-i18n="contact.noscript">This form needs JavaScript to compose the draft. You can write to me through the GitHub links instead.</p>
+            <p class="form-note" data-i18n="contact.noscript">This form needs JavaScript to send. You can write to me through the GitHub links instead.</p>
           </noscript>
         </form>
       </div>
