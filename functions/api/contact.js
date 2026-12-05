@@ -4,6 +4,8 @@
 
 const LIMITS = { name: 80, handle: 120, message: 1200 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// A brief is at most ~2 KB; anything larger is not a real submission.
+const MAX_BODY_BYTES = 16 * 1024;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -23,11 +25,35 @@ function clean(value, max) {
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  let payload;
+  // The form always sends JSON. Requiring that content type means a foreign
+  // page cannot post here with a simple HTML form or a text/plain fetch.
+  const contentType = request.headers.get('content-type') || '';
+  if (!/^application\/json\b/i.test(contentType)) {
+    return json({ ok: false, error: 'unsupported_media_type' }, 415);
+  }
+
+  // Read as text first so the size is known before parsing a megabyte of JSON.
+  let raw;
   try {
-    payload = await request.json();
+    raw = await request.text();
   } catch (_) {
     return json({ ok: false, error: 'invalid_json' }, 400);
+  }
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+    return json({ ok: false, error: 'payload_too_large' }, 413);
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch (_) {
+    return json({ ok: false, error: 'invalid_json' }, 400);
+  }
+
+  // JSON.parse("null") is valid JSON but not a brief. Reading .name off it used
+  // to throw a TypeError and return an opaque 500 instead of a clean 400.
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return json({ ok: false, error: 'invalid_payload' }, 400);
   }
 
   const name = clean(payload.name, LIMITS.name);

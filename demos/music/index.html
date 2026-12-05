@@ -23,7 +23,9 @@
   header{padding:12px 0 20px}
   header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
   .back{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-  .brand{display:flex;align-items:center;gap:10px;font:700 13px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
+  /* The library is the page's subject, so its name is the h1; margins are
+     reset so the header row keeps its height. */
+  .brand{display:flex;align-items:center;gap:10px;margin:0;font:700 13px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
   .brand i{width:9px;height:9px;background:var(--lime);border-radius:50%}
   .layout{display:grid;grid-template-columns:250px 1fr;gap:32px;align-items:start;padding-block:8px 40px}
   .side h2,.main h2{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
@@ -103,7 +105,7 @@
 <header>
   <div class="wrap">
     <a class="back" href="../../projects.html">← Mio portfolio</a>
-    <span class="brand"><i></i> Half Light</span>
+    <h1 class="brand"><i></i> Half Light</h1>
     <span class="count">Original tones, synthesised live</span>
   </div>
 </header>

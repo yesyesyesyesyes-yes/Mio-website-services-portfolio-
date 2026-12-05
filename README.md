@@ -13,7 +13,7 @@ published with GitHub Pages. No build step, no framework, no bundler.
 | About | `about.html` | What I am learning, how I work, skills and next steps |
 | Projects | `projects.html` | Twelve project concepts with filters, search and a GitHub feed |
 | Services | `services.html` | Three kinds of work, the process, and honest answers |
-| Contact | `contact.html` | A brief builder that opens a GitHub issue draft |
+| Contact | `contact.html` | A brief builder that sends email, with a GitHub issue draft as fallback |
 
 Twelve project entries are listed. Eleven of them are now **working demos** under
 `demos/`, each in its own folder and self-contained (inline CSS and JavaScript,
@@ -107,16 +107,24 @@ returned by the GitHub API (the owner writes those).
 ## Contact
 
 No email address, phone number or private account is published. The contact
-form validates the fields and opens a prefilled GitHub issue in a new tab; the
-visitor still has to submit it there. `js/contact.js` only ever opens an
-`https://github.com/.../issues/new` URL, and checks that before using it.
+form validates the fields and posts the brief to `/api/contact`, a Cloudflare
+Pages Function that sends it with Resend (see `BACKEND.md` for the environment
+variables it needs).
+
+When that endpoint is unavailable — it does not exist on GitHub Pages, the keys
+are missing, or the provider fails — the form opens a prefilled GitHub issue
+draft instead, so a brief is never silently lost. `js/contact.js` only ever
+opens an `https://github.com/.../issues/new` URL, and checks the host before
+using it.
 
 ## Data and privacy
 
 - The GitHub section calls the public GitHub API when the section is near the
   viewport. Responses are cached in `sessionStorage` for ten minutes.
 - No analytics, no tracking scripts, no cookies, no third-party fonts.
-- The contact form sends nothing from this site.
+- The contact form posts the brief you typed to this site's own `/api/contact`
+  endpoint, which forwards it by email. Nothing is stored in the browser, and
+  no provider key is ever sent to the page.
 
 ## Accessibility and performance
 
@@ -148,12 +156,13 @@ visitor still has to submit it there. `js/contact.js` only ever opens an
 
 - Tested mainly in Chromium (320, 390, 768, 1440 px). Firefox and Safari have
   not been fully checked.
-- The RTL rules and the demo layouts could not be measured in a browser in the
-  last environment: its headless Chromium crashes on this site's pages (and on
-  any native text input), so the RTL rules and the demos were checked at the
-  DOM and stylesheet level instead of by looking at rendered screenshots.
+- The Playwright/axe suite has since been run against the rendered pages and
+  all eleven demos; see `AUDIT_REPORT.md` for the results and for the checks
+  that are still blocked.
 - The weather demo's network calls were only tested against a fixture, not
   against the live Open-Meteo service from the demo itself.
 - Page metadata (`<title>`, description, Open Graph) stays in English.
-- No contact backend; the form depends on GitHub for delivery.
+- Real email delivery needs the Cloudflare Pages project and Resend keys from
+  `BACKEND.md`; until they are set, `/api/contact` answers 503 and the form
+  falls back to the GitHub issue draft.
 - Frame rate on low-end Android hardware has not been measured.

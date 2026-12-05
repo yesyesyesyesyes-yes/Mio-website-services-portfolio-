@@ -50,6 +50,53 @@ test("rejects a body that is not JSON", async () => {
   assert.deepEqual(await response.json(), { ok: false, error: "invalid_json" });
 });
 
+test("rejects a JSON null instead of throwing", async () => {
+  // JSON.parse("null") succeeds; the old code then read .name off null and the
+  // Worker answered with an unhandled 500.
+  const response = await onRequestPost(post("null"));
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { ok: false, error: "invalid_payload" });
+});
+
+test("rejects a JSON array or primitive as the payload", async () => {
+  for (const body of ["[]", '"hello"', "42", "true"]) {
+    const response = await onRequestPost(post(body));
+    assert.equal(response.status, 400, `${body} should be rejected`);
+    assert.equal((await response.json()).error, "invalid_payload", `${body} error code`);
+  }
+});
+
+test("answers 415 when the content type is not JSON", async () => {
+  await withFetch(
+    () => jsonResponse({ ok: true }),
+    async calls => {
+      for (const contentType of ["text/plain", "application/x-www-form-urlencoded", ""]) {
+        const request = new Request("https://example.com/api/contact", {
+          method: "POST",
+          headers: contentType ? { "content-type": contentType } : {},
+          body: JSON.stringify(VALID)
+        });
+        const response = await onRequestPost({ request, env: ENV });
+        assert.equal(response.status, 415, `${contentType || "no type"} should be refused`);
+        assert.equal((await response.json()).error, "unsupported_media_type");
+      }
+      assert.equal(calls.length, 0, "Resend must not be called for a refused request");
+    }
+  );
+});
+
+test("answers 413 for an oversized body", async () => {
+  await withFetch(
+    () => jsonResponse({ ok: true }),
+    async calls => {
+      const response = await onRequestPost(post({ ...VALID, message: "x".repeat(20 * 1024) }));
+      assert.equal(response.status, 413);
+      assert.equal((await response.json()).error, "payload_too_large");
+      assert.equal(calls.length, 0, "Resend must not be called for an oversized body");
+    }
+  );
+});
+
 test("rejects a name shorter than two characters", async () => {
   const response = await onRequestPost(post({ ...VALID, name: "A" }));
   assert.equal(response.status, 400);

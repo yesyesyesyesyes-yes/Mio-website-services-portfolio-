@@ -27,6 +27,35 @@ email sent through Resend.
 
 4. **Deploy** and submit a test message; confirm the email arrives.
 
+## Response contract
+
+`POST /api/contact` always answers JSON. The frontend treats any non-2xx
+response as "use the GitHub issue draft", so the exact code only matters for
+debugging:
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 200 | — | Resend accepted the message |
+| 400 | `invalid_json` | The body is not parseable JSON |
+| 400 | `invalid_payload` | Parsed JSON that is not an object (e.g. `null`, `[]`) |
+| 400 | `name` / `message` | A required field is missing or too short |
+| 413 | `payload_too_large` | Body over 16 KB |
+| 415 | `unsupported_media_type` | `Content-Type` is not `application/json` |
+| 502 | `send_failed` | Resend rejected the send; the provider body is logged, never returned |
+| 503 | `not_configured` | `RESEND_API_KEY` or `CONTACT_TO` is unset |
+
+## Abuse protection
+
+There is no rate limiting yet: Pages Functions have no built-in counter and
+this project has no KV or D1 binding. What is in place now is a JSON-only
+content type (a foreign page cannot post with a simple form), a 16 KB body
+cap, a hidden honeypot field in the form, and length limits on every field.
+
+Before treating the inbox as public, add one of:
+
+- a Cloudflare WAF rate-limiting rule on `/api/contact`, or
+- a D1/KV counter keyed by a hashed client IP (from `CF-Connecting-IP`).
+
 ## Local development
 ```
 npm install

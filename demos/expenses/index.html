@@ -7,7 +7,8 @@
 <meta name="description" content="A demo expense tracker: add or edit expenses, see category totals, a monthly bar chart and a running summary. Stored only in the browser.">
 <style>
   :root{
-    --bg:#f2f4f3; --surface:#fff; --ink:#152420; --muted:#64756f; --line:#dfe6e3;
+    /* #64 756f reached only 4.4:1 on the page background; #5d6d67 is 4.9:1. */
+    --bg:#f2f4f3; --surface:#fff; --ink:#152420; --muted:#5d6d67; --line:#dfe6e3;
     --teal:#0f766e; --teal-soft:#e3f2ef; --coral:#c2410c; --coral-soft:#fdece1;
     --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -56,6 +57,10 @@
   .listcard .listhead{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;padding:14px 20px}
   .listcard h2{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
   .listcard select{border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;background:#fff;min-height:36px}
+  /* Five columns do not fit a 320px screen. The wrapper scrolls instead of
+     pushing the whole page sideways, and stays keyboard-scrollable. */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-wrap:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   table{width:100%;border-collapse:collapse}
   th,td{text-align:left;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
   th{font:600 11px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fafcfb}
@@ -88,8 +93,9 @@
   .footnote{font-size:12px;color:var(--muted);margin-top:18px}
   @media (max-width:820px){.cards{grid-template-columns:1fr}}
   @media (max-width:560px){
-    th,td{padding:10px 12px}
+    th,td{padding:10px 8px}
     th:nth-child(3),td:nth-child(3){display:none}
+    .row-actions button{padding:5px 6px;font-size:11px}
     .monthnav h1{font-size:17px;min-width:0}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -140,12 +146,14 @@
         </select>
       </div>
     </div>
-    <table aria-labelledby="listHeading">
-      <thead>
-        <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="amt">Amount</th><th scope="col"><span class="skip">Actions</span></th></tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <div class="table-wrap" role="region" aria-labelledby="listHeading" tabindex="0">
+      <table aria-labelledby="listHeading">
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="amt">Amount</th><th scope="col"><span class="skip">Actions</span></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
     <div class="empty" id="empty" hidden>No expenses recorded for this month.</div>
   </div>
 
