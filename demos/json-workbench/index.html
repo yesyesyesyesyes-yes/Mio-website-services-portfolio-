@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON workbench — demo</title>
+<meta name="description" content="Format, validate, inspect and query JSON in the browser. Shows line and column for syntax errors, a collapsible tree, statistics, path queries and CSV export.">
+<style>
+  :root{
+    --bg:#08070e; --surface:#12111b; --surface-2:#171522; --line:#2a2738; --line-soft:#211f2c;
+    --ink:#f2f0f7; --body:#c9c4d8; --muted:#9a93ad; --accent:#a78bfa; --accent-2:#c4b5fd;
+    --ok:#8ee0a8; --warn:#f0c98a; --fail:#f0a2a2;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 78% -10%,rgba(167,139,250,.16),transparent 60%),var(--bg);color:var(--ink);font:15px/1.6 var(--sans);min-height:100vh}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .skip{position:absolute;left:12px;top:-64px;background:var(--ink);color:#0b0a12;padding:10px 14px;border-radius:8px;z-index:20;text-decoration:none;font-weight:600}
+  .skip:focus{top:12px}
+  .wrap{width:min(1240px,calc(100% - 32px));margin-inline:auto}
+  header{border-bottom:1px solid var(--line-soft)}
+  .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+  .back{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 0}
+  .back:hover{color:var(--accent-2)}
+  h1{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .dot{width:24px;height:24px;border-radius:7px;background:linear-gradient(140deg,var(--accent),#7c9cff);display:grid;place-items:center;color:#0b0a12;font:700 12px/1 var(--mono)}
+  .tag{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--accent-2);border:1px solid #3b3358;background:#1b1730;border-radius:999px;padding:5px 9px;text-transform:uppercase}
+  main{padding-block:22px 48px}
+  .lede{margin:0 0 18px;color:var(--muted);font-size:14px;max-width:70ch}
+  .lede code{font-family:var(--mono);font-size:13px;color:var(--body)}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+  .panel-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .panel-title{margin:0;font:600 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer;font-size:13px;font-weight:550;transition:background .15s,border-color .15s}
+  button:hover:not(:disabled){background:#211e2e;border-color:#3d3852}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#0b0a12}
+  button.primary:hover:not(:disabled){background:var(--accent-2);border-color:var(--accent-2)}
+  textarea,input[type=text],input[type=search]{width:100%;background:#0c0b13;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:13px/1.6 var(--mono);color:var(--ink);min-height:44px}
+  textarea{min-height:300px;resize:vertical;tab-size:2}
+  input::placeholder,textarea::placeholder{color:#6f6884}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+  .row label{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--body)}
+  .row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+  .views{display:flex;gap:6px;flex-wrap:wrap}
+  .views button{min-height:34px;padding:6px 11px;font-size:12px}
+  .views button[aria-pressed=true]{background:#241f3c;border-color:#4a4170;color:var(--accent-2)}
+  pre.out{margin:0;background:#0c0b13;border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.65 var(--mono);color:var(--body);overflow:auto;max-height:420px;white-space:pre;tab-size:2;min-height:120px}
+  .error{margin-top:10px;border:1px solid #5c2b33;background:#241318;border-radius:8px;padding:11px 13px;color:#ffd7d7;font-size:13px}
+  .error strong{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#f0a2a2;margin-bottom:3px}
+  .error code{font-family:var(--mono)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+  .stats li{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px}
+  .stats b{display:block;font:600 15px/1.3 var(--mono);color:var(--ink)}
+  .stats span{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .tree{font:12.5px/1.7 var(--mono);max-height:420px;overflow:auto;padding:4px 2px}
+  .tree ul{list-style:none;margin:0;padding-left:15px;border-left:1px solid var(--line-soft)}
+  .tree > ul{padding-left:0;border-left:0}
+  .tree li{margin:0;min-width:0}
+  .tree summary{cursor:pointer;padding:1px 0;overflow-wrap:anywhere}
+  .tree summary::marker{color:var(--accent)}
+  .tree .k{color:var(--accent-2)}
+  .tree .s{color:#a8e0bd}
+  .tree .n{color:#f0c98a}
+  .tree .b{color:#9fc4ff}
+  .tree .z{color:#8e87a4}
+  .tree .more{color:var(--muted);font-style:italic}
+  .status{min-height:22px;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+  .status:empty{display:none}
+  .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--muted);font-size:12.5px}
+  .mono-hint{font:11px/1.5 var(--mono);letter-spacing:.06em;color:#9a93ad;text-transform:uppercase}
+  .mono-hint code,.note code{color:var(--accent-2);font-size:11px;letter-spacing:.02em;text-transform:none}
+  @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}textarea{min-height:200px}}
+  @media (max-width:460px){.head{gap:8px}.tag{order:3}.panel{padding:12px}.toolbar button{flex:1 1 auto}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the workbench</a>
+<header>
+  <div class="wrap head">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <h1><span class="dot" aria-hidden="true">{ }</span> JSON workbench</h1>
+    <span class="tag">Runs locally</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="lede">Paste or type JSON to validate it, read the exact line and column of a syntax error, format or minify it,
+    walk the tree, pull one value out with a path such as <code>items[0].name</code>, and export flat arrays as CSV.
+    Everything happens in this tab.</p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 class="panel-title" id="input-title">Input</h2>
+        <span class="mono-hint" id="input-size">0 bytes</span>
+      </div>
+      <label class="skip" for="input">JSON input</label>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off"
+        aria-describedby="input-hint" placeholder='{"example": "Paste your JSON here"}'></textarea>
+      <p class="mono-hint" id="input-hint" style="margin:6px 0 0">Ctrl / ⌘ + Enter formats</p>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" type="button" id="format">Format</button>
+        <button type="button" id="minify">Minify</button>
+        <button type="button" id="sample">Load sample</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+      <div class="row">
+        <label for="sort"><input type="checkbox" id="sort"> Sort keys</label>
+        <label for="indent">Indent
+          <select id="indent" style="background:#0c0b13;border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-height:38px">
+            <option value="2" selected>2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="output-title">
+      <div class="panel-head">
+        <h2 class="panel-title" id="output-title">Result</h2>
+        <div class="views" role="group" aria-label="Result view">
+          <button type="button" data-view="text" aria-pressed="true">Output</button>
+          <button type="button" data-view="tree" aria-pressed="false">Tree</button>
+          <button type="button" data-view="query" aria-pressed="false">Query</button>
+        </div>
+      </div>
+
+      <div id="error" class="error" role="alert" hidden>
+        <strong>Invalid JSON</strong>
+        <span id="error-text"></span>
+        <span id="error-where"></span>
+      </div>
+
+      <div data-panel="text">
+        <pre class="out" id="output" tabindex="0" role="region" aria-label="Formatted JSON output">Nothing formatted yet.</pre>
+        <div class="row">
+          <button type="button" id="copy" disabled>Copy output</button>
+          <button type="button" id="download-json" disabled>Download .json</button>
+          <button type="button" id="download-csv" disabled>Export CSV</button>
+        </div>
+      </div>
+
+      <div data-panel="tree" hidden>
+        <div class="tree" id="tree" tabindex="0" role="region" aria-label="JSON tree"></div>
+      </div>
+
+      <div data-panel="query" hidden>
+        <label class="mono-hint" for="path">Path — <code>a.b[0]</code>, <code>$.a</code>, <code>["odd key"]</code></label>
+        <input id="path" type="text" placeholder="items[0].name" spellcheck="false" autocomplete="off" style="margin-top:6px">
+        <div class="row"><button type="button" id="run-query" class="primary">Read value</button></div>
+        <pre class="out" id="query-result" tabindex="0" role="region" aria-label="Query result" style="margin-top:10px">No query run yet.</pre>
+      </div>
+
+      <ul class="stats" id="stats" aria-label="Document statistics" style="margin-top:14px">
+        <li><b id="stat-keys">0</b><span>Keys</span></li>
+        <li><b id="stat-depth">0</b><span>Depth</span></li>
+        <li><b id="stat-nodes">0</b><span>Values</span></li>
+        <li><b id="stat-arrays">0</b><span>Arrays</span></li>
+        <li><b id="stat-objects">0</b><span>Objects</span></li>
+      </ul>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <p class="foot">No network calls, no storage, no analytics. Reloading the page discards the document.
+    Numbers beyond JavaScript's safe integer range are shown but flagged, because parsing them as a double can change their value.</p>
+</main>
+
+<script type="module">
+import * as json from "./logic.mjs";
+
+const $ = id => document.getElementById(id);
+const input = $("input");
+const output = $("output");
+const errorBox = $("error");
+const statusEl = $("status");
+
+let current = null;      // { value } after a successful parse
+let lastOutput = "";
+
+const SAMPLE = {
+  project: "Mio portfolio",
+  version: 3,
+  published: true,
+  tags: ["html", "css", "javascript"],
+  pages: [
+    { path: "/", title: "Home", sections: 6 },
+    { path: "/projects.html", title: "Projects", sections: 4 }
+  ],
+  meta: { locale: "en", rtl: false, updated: null }
+};
+
+function announce(text) {
+  statusEl.textContent = text;
+}
+
+function showError(error) {
+  errorBox.hidden = false;
+  $("error-text").textContent = error.message;
+  const where = error.line
+    ? `Line ${error.line}${error.column ? `, column ${error.column}` : ""}.`
+    : "";
+  $("error-where").textContent = where;
+}
+
+function clearError() {
+  errorBox.hidden = true;
+  $("error-text").textContent = "";
+  $("error-where").textContent = "";
+}
+
+function setStats(stats) {
+  $("stat-keys").textContent = stats ? stats.keys : 0;
+  $("stat-depth").textContent = stats ? stats.depth : 0;
+  $("stat-nodes").textContent = stats ? stats.nodes : 0;
+  $("stat-arrays").textContent = stats ? stats.array : 0;
+  $("stat-objects").textContent = stats ? stats.object : 0;
+}
+
+function resetResult(message) {
+  current = null;
+  lastOutput = "";
+  output.textContent = message;
+  $("tree").replaceChildren();
+  $("query-result").textContent = "No query run yet.";
+  $("copy").disabled = true;
+  $("download-json").disabled = true;
+  $("download-csv").disabled = true;
+  setStats(null);
+}
+
+function renderTree(value) {
+  const host = $("tree");
+  host.replaceChildren();
+
+  // A 20 000-node document would build 20 000 <details> elements and stall the
+  // frame; past the cap the pane explains itself rather than hanging.
+  const stats = json.statsOf(value);
+  if (stats.nodes > 5000) {
+    const note = document.createElement("p");
+    note.className = "empty";
+    note.textContent = `This document has ${stats.nodes.toLocaleString()} values, so the tree is skipped. Use a path query or the formatted output instead.`;
+    host.append(note);
+    return;
+  }
+
+  const list = document.createElement("ul");
+  list.append(nodeFor("", value, 0));
+  host.append(list);
+}
+
+const MAX_CHILDREN = 60;
+
+function nodeFor(key, value, depth) {
+  const item = document.createElement("li");
+  const type = json.typeOf(value);
+  const label = document.createElement("span");
+
+  if (depth > 0) {
+    label.className = "k";
+    label.textContent = `${key}: `;
+  }
+
+  if (type !== "object" && type !== "array") {
+    const leaf = document.createElement("span");
+    leaf.className = type === "string" ? "s" : type === "number" ? "n" : type === "boolean" ? "b" : "z";
+    leaf.textContent = type === "string" ? json.previewOf(value, 80) : String(value);
+    item.append(label, leaf);
+    return item;
+  }
+
+  const entries = type === "array"
+    ? value.map((entry, index) => [String(index), entry])
+    : Object.entries(value);
+
+  const details = document.createElement("details");
+  details.open = depth < 2;
+  const summary = document.createElement("summary");
+  summary.textContent = `${key ? `${key} ` : ""}${type === "array" ? `[${entries.length}]` : `{${entries.length}}`}`;
+  details.append(summary);
+
+  if (!entries.length) {
+    const empty = document.createElement("span");
+    empty.className = "more";
+    empty.textContent = type === "array" ? " empty array" : " empty object";
+    summary.append(empty);
+    item.append(details);
+    return item;
+  }
+
+  const children = document.createElement("ul");
+  for (const [childKey, childValue] of entries.slice(0, MAX_CHILDREN)) {
+    children.append(nodeFor(childKey, childValue, depth + 1));
+  }
+  if (entries.length > MAX_CHILDREN) {
+    const more = document.createElement("li");
+    more.className = "more";
+    more.textContent = `…and ${entries.length - MAX_CHILDREN} more`;
+    children.append(more);
+  }
+  details.append(children);
+  item.append(details);
+  return item;
+}
+
+let lastSource = null;
+
+function apply(result, verb) {
+  if (!result.ok) {
+    current = null;
+    lastOutput = "";
+    lastSource = null;
+    resetResult("Nothing formatted yet.");
+    showError(result.error);
+    announce(`Could not parse the JSON: ${result.error.message}`);
+    return;
+  }
+
+  clearError();
+  current = { value: result.value };
+  lastOutput = result.output;
+  lastSource = input.value;
+  $("query-result").textContent = "No query run yet.";
+  output.textContent = result.output;
+  $("copy").disabled = false;
+  $("download-json").disabled = false;
+  $("download-csv").disabled = !Array.isArray(result.value) || !result.value.length;
+  setStats(result.stats);
+  renderTree(result.value);
+
+  const size = json.byteLength(result.output);
+  const risks = json.findUnsafeNumbers(result.value);
+  const warning = risks.length
+    ? ` Warning: ${risks.slice(0, 2).join(" and ")}${risks.length > 2 ? " and others" : ""} exceed JavaScript's safe integer range and have been rounded — keep identifiers like these as strings.`
+    : "";
+  announce(`${verb}. ${result.stats.nodes} values, depth ${result.stats.depth}, ${size.toLocaleString()} bytes.${warning}`);
+}
+
+function run(kind) {
+  const text = input.value;
+  const indent = $("indent").value;
+  const sort = $("sort").checked;
+  if (!text.trim()) {
+    resetResult("Nothing formatted yet.");
+    clearError();
+    announce("The input is empty.");
+    return;
+  }
+  if (kind === "minify") apply(json.minifyJson(text, { sort }), "Minified");
+  else apply(json.formatJson(text, { indent, sort }), "Formatted");
+}
+
+$("format").addEventListener("click", () => run("format"));
+$("minify").addEventListener("click", () => run("minify"));
+
+$("sample").addEventListener("click", () => {
+  input.value = JSON.stringify(SAMPLE, null, 2);
+  input.dispatchEvent(new Event("input"));
+  run("format");
+  // focus() would otherwise scroll a long paste to its last line.
+  input.setSelectionRange(0, 0);
+  input.scrollTop = 0;
+  input.focus();
+});
+
+$("clear").addEventListener("click", () => {
+  input.value = "";
+  input.dispatchEvent(new Event("input"));
+  resetResult("Nothing formatted yet.");
+  clearError();
+  output.textContent = "Nothing formatted yet.";
+  announce("Input cleared.");
+  input.focus();
+});
+
+let sizeTimer = 0;
+input.addEventListener("input", () => {
+  /* This runs synchronously, before the debounced validation below. Clearing
+     the query result there instead would let a timer started by typing fire
+     after the visitor pressed "Read value" and wipe the answer they asked
+     for. */
+  $("query-result").textContent = "No query run yet.";
+
+  window.clearTimeout(sizeTimer);
+  sizeTimer = window.setTimeout(() => {
+    const bytes = json.byteLength(input.value);
+    $("input-size").textContent = `${bytes.toLocaleString()} byte${bytes === 1 ? "" : "s"}`;
+
+    // Re-validate while typing so a fixed document stops being reported as
+    // broken, but never re-format what the visitor typed.
+    const parsed = json.parseInput(input.value);
+    if (!parsed.ok) return;
+
+    clearError();
+    current = { value: parsed.value };
+    setStats(json.statsOf(parsed.value));
+    renderTree(parsed.value);
+    $("download-csv").disabled = !Array.isArray(parsed.value) || !parsed.value.length;
+
+    // The output pane still shows the previous result, and copying it now would
+    // copy something the input no longer says.
+    if (lastOutput && lastSource !== null && input.value !== lastSource) {
+      $("copy").disabled = true;
+      $("download-json").disabled = true;
+      announce("The document is valid. The output below is from the previous version — press Format to rebuild it.");
+    }
+  }, 220);
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    run("format");
+  }
+  /* Tab is deliberately left alone. Trapping it for indentation leaves a
+     keyboard visitor with no way out of a 300px text box except Shift+Tab,
+     which is a worse trade than losing tab-indentation in a paste box. */
+});
+
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.addEventListener("click", () => {
+    for (const other of document.querySelectorAll("[data-view]")) {
+      other.setAttribute("aria-pressed", String(other === button));
+    }
+    for (const panel of document.querySelectorAll("[data-panel]")) {
+      panel.hidden = panel.dataset.panel !== button.dataset.view;
+    }
+    if (button.dataset.view === "query") $("path").focus();
+    else if (button.dataset.view === "tree") $("tree").focus();
+    else output.focus();
+  });
+}
+
+$("run-query").addEventListener("click", () => {
+  if (!current) {
+    $("query-result").textContent = "Format a document first.";
+    announce("There is no parsed document to query.");
+    return;
+  }
+  const result = json.queryPath(current.value, $("path").value);
+  if (!result.ok) {
+    $("query-result").textContent = result.error;
+    announce(result.error);
+    return;
+  }
+  if (!result.found) {
+    $("query-result").textContent = `Not found at ${result.missingAt} — ${result.reason}`;
+    announce(`Nothing at ${result.missingAt}.`);
+    return;
+  }
+  $("query-result").textContent = JSON.stringify(result.value, null, 2);
+  announce(`Found a ${json.typeOf(result.value)} at ${result.path || "the root"}.`);
+});
+
+$("path").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    $("run-query").click();
+  }
+});
+
+async function copyText(text, label) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    announce(`${label} copied.`);
+  } catch (_) {
+    // Clipboard access needs a secure context; a selection is the fallback.
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.append(helper);
+    helper.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
+    helper.remove();
+    announce(copied ? `${label} copied.` : `Could not copy — select the text and press Ctrl/⌘ + C.`);
+  }
+}
+
+$("copy").addEventListener("click", () => copyText(lastOutput, "Output"));
+
+function download(contents, name, type) {
+  const blob = new Blob([contents], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Revoking immediately can cancel the download in some browsers.
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+$("download-json").addEventListener("click", () => {
+  if (!lastOutput) return;
+  download(lastOutput, "mio-document.json", "application/json");
+  announce("Download started.");
+});
+
+$("download-csv").addEventListener("click", () => {
+  if (!current) return;
+  const result = json.toCsv(current.value);
+  if (!result.ok) {
+    announce(result.error);
+    return;
+  }
+  download(result.output, "mio-export.csv", "text/csv;charset=utf-8");
+  announce(`CSV with ${result.rows} rows and ${result.columns} columns downloaded.`);
+});
+
+resetResult("Nothing formatted yet.");
+$("input-size").textContent = "0 bytes";
+</script>
+</body>
+</html>

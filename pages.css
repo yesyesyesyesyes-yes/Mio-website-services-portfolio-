@@ -622,7 +622,10 @@
 .project-art--recipes,
 .project-art--store,
 .project-art--school,
-.project-art--event {
+.project-art--event,
+.project-art--json,
+.project-art--regex,
+.project-art--palette {
   background:
     radial-gradient(ellipse at 72% 4%, var(--art-glow), transparent 62%),
     var(--art-bg);
@@ -638,6 +641,9 @@
 .project-art--store     { --art-bg: #12101b; --art-glow: rgba(167, 139, 250, .24); --art-ink: #e8e2ff; }
 .project-art--school    { --art-bg: #0f1420; --art-glow: rgba(120, 160, 230, .20); --art-ink: #dde7f8; }
 .project-art--event     { --art-bg: #171017; --art-glow: rgba(230, 140, 180, .22); --art-ink: #f7dbe8; }
+.project-art--json      { --art-bg: #0c0f18; --art-glow: rgba(120, 170, 230, .22); --art-ink: #dbe7ff; }
+.project-art--regex     { --art-bg: #160d18; --art-glow: rgba(190, 140, 240, .22); --art-ink: #edd9ff; }
+.project-art--palette   { --art-bg: #101318; --art-glow: rgba(240, 171, 252, .24); --art-ink: #ffe4fb; }
 
 .art-glyph {
   position: absolute;

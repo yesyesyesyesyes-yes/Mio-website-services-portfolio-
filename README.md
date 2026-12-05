@@ -11,19 +11,21 @@ published with GitHub Pages. No build step, no framework, no bundler.
 | --- | --- | --- |
 | Home | `index.html` | Introduction, two featured projects, what I can help with |
 | About | `about.html` | What I am learning, how I work, skills and next steps |
-| Projects | `projects.html` | Twelve project concepts with filters, search and a GitHub feed |
+| Projects | `projects.html` | Fifteen project concepts with filters, search and a GitHub feed |
 | Services | `services.html` | Three kinds of work, the process, and honest answers |
 | Contact | `contact.html` | A brief builder that sends email, with a GitHub issue draft as fallback |
 
-Twelve project entries are listed. Eleven of them are now **working demos** under
+Fifteen project entries are listed. Fourteen of them are now **working demos** under
 `demos/`, each in its own folder and self-contained (inline CSS and JavaScript,
 no build step, no dependencies). Only this portfolio is a published site in the
 portfolio sense. Nothing on the site is presented as client work.
 
-## The eleven demos
+## The fourteen demos
 
-Each demo is a single `index.html` with its own visual identity, and every one
-links back to `projects.html`.
+Each demo has its own visual identity and links back to `projects.html`. Eleven
+are a single `index.html`; the three developer tools also ship a sibling
+`logic.mjs` that holds the pure functions, so the same code the page runs is the
+code the unit tests import.
 
 | Demo | Folder | What works |
 | --- | --- | --- |
@@ -38,6 +40,9 @@ links back to `projects.html`.
 | Storefront interface | `demos/store/` | Catalogue, search, filters, sorting, cart drawer with quantity controls and totals |
 | School information site | `demos/school/` | Announcements, term events, contact details, downloadable sample `resources/*.txt` |
 | Event landing page | `demos/event/` | Schedule, speakers, venue details, registration form with validation and a demo notice |
+| JSON workbench | `demos/json-workbench/` | Validate with line/column errors, format, minify, sort keys, collapsible tree, path query, statistics, CSV export |
+| Regex playground | `demos/regex-playground/` | Live match highlighting, capture groups with offsets, replacement preview, a seven-pattern library, subject and match caps |
+| Palette architect | `demos/palette-architect/` | Six HSL harmony schemes, WCAG contrast per swatch, shade ramp, text/background checker, CSS variable export |
 
 Notes that keep the demos honest:
 
@@ -54,10 +59,12 @@ Notes that keep the demos honest:
 ```
 styles.css        design tokens, type scale, layout primitives, footer
 
-Each demo in `demos/` is one self-contained HTML file: inline CSS and script,
-no shared assets, so a demo can be opened or moved without the rest of the site.
+Each demo in `demos/` is self-contained: inline CSS and script, no shared
+assets, so a demo can be opened or moved without the rest of the site. The
+three tool demos add one local `logic.mjs` next to their `index.html`; it is a
+plain ES module with no imports, not a build step.
 components.css    header, navigation, buttons, filter bar, stepper, form, repo cards
-pages.css         page-specific layout and all twelve project illustrations
+pages.css         page-specific layout and all fifteen project illustrations
 animations.css    cosmos layers, reveals, transitions, pointer effects
 rtl.css           right-to-left corrections (active only for Arabic)
 responsive.css    three breakpoints, loaded last
@@ -138,10 +145,10 @@ using it.
 
 ## What has been tested
 
-- All five pages and all eleven demos return 200 on GitHub Pages, and the
+- All five pages and all fourteen demos return 200 on GitHub Pages, and the
   demo links, feature card and translated introduction are present in the
   served HTML.
-- Every local `href` and `src` in the five pages and eleven demos resolves to a
+- Every local `href` and `src` in the five pages and fourteen demos resolves to a
   file in the repository (150 references checked, 0 missing).
 - 60 functional checks passed against all eleven demos using a DOM-level
   runner (jsdom), covering search and filters, the book detail dialog, the
@@ -157,8 +164,8 @@ using it.
 - Tested mainly in Chromium (320, 390, 768, 1440 px). Firefox and Safari have
   not been fully checked.
 - The Playwright/axe suite has since been run against the rendered pages and
-  all eleven demos; see `AUDIT_REPORT.md` for the results and for the checks
-  that are still blocked.
+  all fourteen demos; see `AUDIT_REPORT.md` and `FEATURES.md` for the results
+  and for the checks that are still blocked.
 - The weather demo's network calls were only tested against a fixture, not
   against the live Open-Meteo service from the demo itself.
 - Page metadata (`<title>`, description, Open Graph) stays in English.

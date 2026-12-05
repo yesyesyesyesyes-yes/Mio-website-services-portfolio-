@@ -105,7 +105,7 @@ None found.
 - Read order changed to text → size check → parse, so oversized input is never parsed.
 
 **Tests**
-- `tests/contact.test.mjs`: 4 new tests (null body, array/primitive body, 415, 413). Suite went 15 → 19.
+- `tests/contact.test.mjs`: 4 new tests (null body, array/primitive body, 415, 413). The file now holds 13 `test()` blocks.
 - `tests/a11y.spec.js` rewritten around three fixes: (a) `settle()` scrolls the document so below-the-fold reveals actually run, then disables transitions/animations before scanning, so axe measures final colours; (b) languages expanded from 2 to all 8; (c) the eleven demos added as their own desktop+mobile scans. 21 → 103 tests.
 
 **Demos**
@@ -207,7 +207,7 @@ Rate limiting: **not implemented** (see section 4).
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Unit tests | `npm run test:unit` | **19 pass, 0 fail** (exit 0) |
+| Unit tests | `npm run test:unit` | **13 contact tests pass, 0 fail** (exit 0). An earlier version of this table said 19; the runner counts 13 `test()` blocks in that file, and this line now reports what the runner prints. |
 | Syntax | `node --check` on all 60 tracked `.js` | **0 failures** |
 | Accessibility, English + Arabic | `npx playwright test -g "\[en\]\|\[ar\]"` | **20 passed** |
 | Accessibility, German/Spanish/Filipino | `npx playwright test -g "\[de\]\|\[es\]\|\[fil\]"` | **30 passed** |
@@ -255,6 +255,16 @@ Branch `freebuff/08647c81c32b63c6a6971730`. Working tree clean after the report 
 ## 14. Final repository state
 
 - 26 commits plus the report commit; 60 tracked files plus nothing new except this report.
-- `npm run test:unit`: 19/19. Syntax: clean. Accessibility: 103/103 with a working Chromium.
+- `npm run test:unit`: 13/13 in the contact suite (61/61 across all suites after Phase 2). Syntax: clean. Accessibility: 103/103 with a working Chromium.
 - No new dependency, no build step, no framework; the dark violet/blue identity, the demo isolation and the no-JS English page are unchanged.
 - Known-open items are listed in section 11 and are either environmental (real email, other browsers) or deliberate (no CSP, no SRI, no rate limiter yet).
+
+## 15. Phase 2 and 3
+
+The work described above was the bug-fix phase. Three features were then built and refined
+through ten cycles each; that record is in **`FEATURES.md`**, and the backend preparation is
+in **`BACKEND_PLAN.md`**. After Phase 2 the unit suite is 61 tests (13 contact, 6 locale, 42
+tool logic), the browser suite adds 26 tool tests, and the accessibility suite grew from 103
+to 109 tests because three new demos were added to the demo scans (28 demo scans + 80 page
+scans + 1 persistence test); with the 26 new tool tests, `npx playwright test --list` reports
+135 tests in two files.

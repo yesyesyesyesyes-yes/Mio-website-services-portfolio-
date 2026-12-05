@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette architect — demo</title>
+<meta name="description" content="Build a colour palette from one base colour, see WCAG contrast for every swatch, check any text/background pair and export CSS custom properties.">
+<style>
+  :root{
+    --bg:#08070e; --surface:#12111b; --surface-2:#171522; --line:#2a2738; --line-soft:#211f2c;
+    --ink:#f2f0f7; --body:#c9c4d8; --muted:#9a93ad; --accent:#a78bfa; --accent-2:#c4b5fd;
+    --ok:#8ee0a8; --warn:#f0c98a; --fail:#f0a2a2;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 78% -10%,rgba(167,139,250,.16),transparent 60%),var(--bg);color:var(--ink);font:15px/1.6 var(--sans);min-height:100vh}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .skip{position:absolute;left:12px;top:-64px;background:var(--ink);color:#0b0a12;padding:10px 14px;border-radius:8px;z-index:20;text-decoration:none;font-weight:600}
+  .skip:focus{top:12px}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  .wrap{width:min(1240px,calc(100% - 32px));margin-inline:auto}
+  header{border-bottom:1px solid var(--line-soft)}
+  .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+  .back{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 0}
+  .back:hover{color:var(--accent-2)}
+  h1{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .dot{width:24px;height:24px;border-radius:7px;background:linear-gradient(140deg,#f0abfc,#a78bfa,#7c9cff);display:grid;place-items:center;color:#0b0a12;font:700 13px/1 var(--mono)}
+  .tag{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--accent-2);border:1px solid #3b3358;background:#1b1730;border-radius:999px;padding:5px 9px;text-transform:uppercase}
+  main{padding-block:22px 48px}
+  .lede{margin:0 0 18px;color:var(--muted);font-size:14px;max-width:72ch}
+  .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+  .panel-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .panel-title{margin:0;font:600 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer;font-size:13px;font-weight:550;transition:background .15s,border-color .15s}
+  button:hover:not(:disabled){background:#211e2e;border-color:#3d3852}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#0b0a12}
+  button.primary:hover:not(:disabled){background:var(--accent-2);border-color:var(--accent-2)}
+  input[type=text],select,textarea{width:100%;background:#0c0b13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13px/1.6 var(--mono);color:var(--ink);min-height:44px}
+  input[type=color]{width:100%;height:48px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#0c0b13;cursor:pointer}
+  input::placeholder,textarea::placeholder{color:#6f6884}
+  .field{display:grid;gap:6px;margin-bottom:12px}
+  .field label,.mono-hint{font:11px/1.5 var(--mono);letter-spacing:.08em;color:#9a93ad;text-transform:uppercase}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .row > *{min-width:0}
+  .scheme-note{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+  .swatch{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column}
+  .swatch-chip{height:76px;display:grid;place-items:center;font:600 15px/1 var(--mono);letter-spacing:.04em}
+  .swatch-body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .swatch-body b{font:600 12.5px/1.4 var(--mono);overflow-wrap:anywhere}
+  .swatch-body dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font:11.5px/1.5 var(--mono);color:var(--muted)}
+  .swatch-body dt{color:#9a93ad}
+  .swatch-body dd{margin:0;color:var(--body)}
+  .badge{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 8px;border:1px solid}
+  .badge[data-tone=pass]{color:#b6f0c8;border-color:#2f5e3c;background:#13251a}
+  .badge[data-tone=warn]{color:#f7dfae;border-color:#5c4a24;background:#241e11}
+  .badge[data-tone=fail]{color:#ffc9c9;border-color:#5c2b33;background:#241318}
+  .copy{width:100%;min-height:34px;padding:6px 9px;font-size:12px;font-weight:550;margin-top:auto}
+  .ramp{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:4px}
+  .ramp div{height:56px;border-radius:6px;border:1px solid #ffffff14;display:grid;align-items:end;justify-content:center;padding-bottom:3px;font:600 9px/1 var(--mono)}
+  .ramp-label{margin:8px 0 0;font:11px/1.5 var(--mono);letter-spacing:.06em;color:#9a93ad;text-transform:uppercase}
+  .contrast-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sample{margin-top:12px;border-radius:10px;border:1px solid var(--line);padding:14px;display:grid;gap:6px}
+  .sample p{margin:0}
+  .sample .big{font-size:24px;font-weight:600;line-height:1.25}
+  .sample .small{font-size:14px}
+  .sample .tiny{font-size:12px;font-weight:500}
+  .ratio{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .ratio b{font:600 26px/1 var(--mono);letter-spacing:-.02em}
+  .ratio span{color:var(--muted);font-size:12.5px}
+  .error{margin:0 0 10px;border:1px solid #5c2b33;background:#241318;border-radius:8px;padding:9px 11px;color:#ffd7d7;font-size:12.5px}
+  textarea#css{min-height:150px;margin-top:8px;font-size:12.5px;line-height:1.7}
+  .status{min-height:22px;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+  .status:empty{display:none}
+  .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--muted);font-size:12.5px}
+  /* One column: the two wrapper divs stop being boxes (display:contents) so
+     the panels can be ordered by reading importance — base colour, harmony,
+     palette, export, then the contrast checker. */
+  @media (max-width:860px){
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .grid > div{display:contents}
+    [data-block="base"]{order:1}
+    [data-block="harmony"]{order:2}
+    [data-block="palette"]{order:3}
+    [data-block="export"]{order:4}
+    [data-block="contrast"]{order:5}
+    [data-block]{margin-top:0!important}
+  }
+  @media (max-width:460px){.head{gap:8px}.tag{order:3}.panel{padding:12px}.ramp div{height:44px}.contrast-pair{grid-template-columns:minmax(0,1fr)}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the palette</a>
+<header>
+  <div class="wrap head">
+    <a class="back" href="../../projects.html">← Mio portfolio</a>
+    <h1><span class="dot" aria-hidden="true">◐</span> Palette architect</h1>
+    <span class="tag">Runs locally</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="lede">Start from one colour. The palette is generated in HSL so the hues stay related, and every swatch ships with its
+    real WCAG contrast ratio rather than a guess — plus a checker for your own text and background pair.</p>
+
+  <div class="grid">
+    <div>
+      <section class="panel" data-block="base" aria-labelledby="base-title">
+        <div class="panel-head">
+          <h2 class="panel-title" id="base-title">Base colour</h2>
+          <button type="button" id="random">Random</button>
+        </div>
+        <p class="error" id="base-error" role="alert" hidden>That is not a colour I can read. Try <code>#a78bfa</code> or <code>rgb(167 139 250)</code>.</p>
+        <div class="field">
+          <label for="base-picker">Pick a colour</label>
+          <input type="color" id="base-picker" value="#a78bfa">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="base-hex">Hex or rgb()</label>
+          <input type="text" id="base-hex" value="#a78bfa" spellcheck="false" autocomplete="off" aria-describedby="base-error">
+        </div>
+      </section>
+
+      <section class="panel" data-block="harmony" aria-labelledby="scheme-title" style="margin-top:18px">
+        <div class="panel-head">
+          <h2 class="panel-title" id="scheme-title">Harmony</h2>
+    
+      <section class="panel" data-block="contrast" aria-labelledby="contrast-title" style="margin-top:18px">
+        <div class="panel-head">
+          <h2 class="panel-title" id="contrast-title">Contrast checker</h2>
+          <button type="button" id="swap">Swap</button>
+        </div>
+        <div class="contrast-pair">
+          <div class="field" style="margin-bottom:0">
+            <label for="fg">Text</label>
+            <input type="text" id="fg" value="#f2f0f7" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="bg">Background</label>
+            <input type="text" id="bg" value="#12111b" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <div class="ratio">
+          <b id="ratio-value">—</b>
+          <span class="badge" id="ratio-badge" data-tone="pass">AAA</span>
+        </div>
+        <div class="sample" id="sample" aria-hidden="true">
+          <p class="big">Aa — large heading</p>
+          <p class="small">Body copy at 16px sits at the 4.5:1 threshold.</p>
+          <p class="tiny">Small print at 12px needs the same 4.5:1.</p>
+        </div>
+        <p class="status" id="contrast-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="scheme">Scheme</label>
+          <select id="scheme"></select>
+        </div>
+        <p class="scheme-note" id="scheme-note"></p>
+      </section>
+
+    </div>
+
+    <div>
+      <section class="panel" data-block="palette" aria-labelledby="palette-title">
+        <div class="panel-head">
+          <h2 class="panel-title" id="palette-title">Palette</h2>
+          <span class="mono-hint" id="palette-label">Analogous · 5 colours</span>
+        </div>
+        <ul class="swatches" id="swatches"></ul>
+        <p class="ramp-label" id="ramp-label">Shade ramp — same hue, nine lightness steps</p>
+        <div class="ramp" id="ramp" aria-hidden="true"></div>
+        <p class="status" id="palette-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" data-block="export" aria-labelledby="export-title" style="margin-top:18px">
+        <div class="panel-head">
+          <h2 class="panel-title" id="export-title">Export</h2>
+          <div class="row">
+            <button type="button" id="copy-css">Copy CSS</button>
+            <button type="button" id="download-css">Download .css</button>
+          </div>
+        </div>
+        <label class="sr-only" for="css">CSS custom properties</label>
+        <textarea id="css" readonly spellcheck="false"></textarea>
+        <p class="status" id="export-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">Contrast uses the WCAG 2.x relative-luminance formula. Ratios are computed here; nothing is uploaded and no colour leaves the page.</p>
+</main>
+
+<script type="module">
+import * as pa from "./logic.mjs";
+
+const $ = id => document.getElementById(id);
+const swatches = $("swatches");
+const ramp = $("ramp");
+const schemeSelect = $("scheme");
+const baseHex = $("base-hex");
+const basePicker = $("base-picker");
+
+for (const scheme of pa.SCHEMES) {
+  const option = document.createElement("option");
+  option.value = scheme.id;
+  option.textContent = scheme.label;
+  schemeSelect.append(option);
+}
+schemeSelect.value = "analogous";
+
+let palette = null;
+
+function announce(element, text) {
+  element.textContent = text;
+}
+
+function schemeLabel() {
+  const scheme = pa.SCHEMES.find(item => item.id === schemeSelect.value);
+  return scheme ? scheme.label : "Analogous";
+}
+
+function renderPalette() {
+  swatches.replaceChildren();
+  $("palette-label").textContent = `${schemeLabel()} · ${palette.colors.length} colours`;
+
+  for (const [index, color] of palette.colors.entries()) {
+    const item = document.createElement("li");
+    item.className = "swatch";
+
+    const chip = document.createElement("div");
+    chip.className = "swatch-chip";
+    chip.style.background = color.hex;
+    // The hex sits on its own colour only when that is legible; otherwise the
+    // label moves to the card body, which has a fixed dark background.
+    const ink = pa.readableTextOn(color.rgb);
+    const ratio = pa.contrastRatio(color.rgb, ink === "#ffffff" ? { r: 255, g: 255, b: 255 } : { r: 0, g: 0, b: 0 });
+    if (ratio >= 4.5) {
+      chip.style.color = ink;
+      chip.textContent = color.hex;
+      chip.setAttribute("aria-hidden", "true");
+    } else {
+      chip.setAttribute("aria-hidden", "true");
+    }
+
+    const body = document.createElement("div");
+    body.className = "swatch-body";
+
+    const hex = document.createElement("b");
+    hex.textContent = color.hex;
+
+    const list = document.createElement("dl");
+    const onWhite = pa.contrastLevel(color.onWhite);
+    const onBlack = pa.contrastLevel(color.onBlack);
+    const rows = [
+      ["On white", `${color.onWhite.toFixed(2)}:1 · ${onWhite.label}`],
+      ["On black", `${color.onBlack.toFixed(2)}:1 · ${onBlack.label}`],
+      ["HSL", pa.hslText(color.hsl)],
+    ];
+    for (const [term, value] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = term;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      list.append(dt, dd);
+    }
+
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy";
+    copy.textContent = "Copy hex";
+    copy.setAttribute("aria-label", `Copy ${color.hex}, swatch ${index + 1} of ${palette.colors.length}`);
+    copy.addEventListener("click", () => copyText(color.hex, `Swatch ${index + 1} (${color.hex}) copied.`, $("palette-status")));
+
+    body.append(hex, list, copy);
+    item.append(chip, body);
+    swatches.append(item);
+  }
+
+  ramp.replaceChildren();
+  const shades = pa.shadeRamp(basePicker.value);
+  if (shades.ok) {
+    for (const step of shades.steps) {
+      const cell = document.createElement("div");
+      cell.style.background = step.hex;
+      cell.style.color = pa.readableTextOn(pa.parseColor(step.hex));
+      cell.textContent = String(step.lightness);
+      ramp.append(cell);
+    }
+  }
+
+  const css = pa.toCssVariables(palette.colors);
+  $("css").value = css;
+  announce($("palette-status"), pa.describePalette(palette, schemeLabel()));
+}
+
+function renderContrast() {
+  const fg = pa.parseColor($("fg").value);
+  const bg = pa.parseColor($("bg").value);
+  const badge = $("ratio-badge");
+
+  if (!fg || !bg) {
+    $("ratio-value").textContent = "—";
+    badge.textContent = "Check input";
+    badge.dataset.tone = "fail";
+    // Leaving the last valid pair on screen next to a "check input" badge would
+    // suggest the ratio shown still belongs to the text in the fields.
+    const sample = $("sample");
+    sample.style.background = "#12111b";
+    sample.style.color = "#9a93ad";
+    announce($("contrast-status"), "Both fields need a colour, for example #f2f0f7.");
+    return;
+  }
+
+  const ratio = pa.contrastRatio(fg, bg);
+  const level = pa.contrastLevel(ratio);
+  $("ratio-value").textContent = `${ratio.toFixed(2)}:1`;
+  badge.textContent = level.label;
+  badge.dataset.tone = level.tone;
+  $("ratio-value").style.color = level.tone === "fail" ? "#f0a2a2" : level.tone === "warn" ? "#f0c98a" : "#8ee0a8";
+
+  const sample = $("sample");
+  sample.style.background = pa.toHex(bg);
+  sample.style.color = pa.toHex(fg);
+
+  const verdict = level.label === "Fail"
+    ? "below the 4.5:1 minimum for body text"
+    : level.label === "AA large"
+      ? "passes only for large or bold text"
+      : `passes ${level.label} for body text`;
+  announce($("contrast-status"), `${ratio.toFixed(2)} to 1 — ${verdict}.`);
+}
+
+function applyBase(input, { sync }) {
+  const rgb = pa.parseColor(input);
+  $("base-error").hidden = Boolean(rgb);
+  if (!rgb) return false;
+
+  const hex = pa.toHex(rgb);
+  if (sync === "text") basePicker.value = hex;
+  else baseHex.value = hex;
+
+  const result = pa.buildPalette(rgb, schemeSelect.value);
+  if (!result.ok) return false;
+  palette = result;
+  renderPalette();
+  return true;
+}
+
+baseHex.addEventListener("input", () => applyBase(baseHex.value, { sync: "text" }));
+baseHex.addEventListener("change", () => {
+  if (!applyBase(baseHex.value, { sync: "text" })) baseHex.select();
+});
+basePicker.addEventListener("input", () => applyBase(basePicker.value, { sync: "picker" }));
+
+$("random").addEventListener("click", () => {
+  const hue = Math.round(Math.random() * 360);
+  const rgb = pa.hslToRgb({ h: hue, s: 60 + Math.round(Math.random() * 25), l: 55 + Math.round(Math.random() * 12) });
+  const hex = pa.toHex(rgb);
+  basePicker.value = hex;
+  baseHex.value = hex;
+  applyBase(hex, { sync: "text" });
+  announce($("palette-status"), `Random base ${hex}. ${pa.describePalette(palette, schemeLabel())}`);
+  basePicker.focus();
+});
+
+schemeSelect.addEventListener("change", () => {
+  const scheme = pa.SCHEMES.find(item => item.id === schemeSelect.value);
+  $("scheme-note").textContent = scheme ? scheme.note : "";
+  applyBase(basePicker.value, { sync: "text" });
+  announce($("palette-status"), `${schemeLabel()} palette applied. ${pa.describePalette(palette, schemeLabel())}`);
+});
+
+for (const id of ["fg", "bg"]) {
+  $(id).addEventListener("input", renderContrast);
+  $(id).addEventListener("blur", () => {
+    const rgb = pa.parseColor($(id).value);
+    if (rgb) $(id).value = pa.toHex(rgb);
+    renderContrast();
+  });
+}
+
+$("swap").addEventListener("click", () => {
+  const fg = $("fg").value;
+  $("fg").value = $("bg").value;
+  $("bg").value = fg;
+  renderContrast();
+  announce($("contrast-status"), `Swapped. ${$("contrast-status").textContent}`);
+});
+
+async function copyText(text, message, statusElement) {
+  try {
+    await navigator.clipboard.writeText(text);
+    announce(statusElement, message);
+  } catch (_) {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.append(helper);
+    helper.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
+    helper.remove();
+    announce(statusElement, copied ? message : "Could not copy — select the text and press Ctrl/⌘ + C.");
+  }
+}
+
+$("copy-css").addEventListener("click", () => copyText($("css").value, "CSS custom properties copied.", $("export-status")));
+
+$("download-css").addEventListener("click", () => {
+  const blob = new Blob([`${$("css").value}\n`], { type: "text/css" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "mio-palette.css";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  announce($("export-status"), "Stylesheet download started.");
+});
+
+$("scheme-note").textContent = pa.SCHEMES[0].note;
+applyBase("#a78bfa", { sync: "text" });
+renderContrast();
+</script>
+</body>
+</html>
