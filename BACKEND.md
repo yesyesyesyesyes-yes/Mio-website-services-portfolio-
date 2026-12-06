@@ -25,7 +25,14 @@ email sent through Resend.
    - `CONTACT_TO` — the email address that receives enquiries.
    - `CONTACT_FROM` — (optional) verified sender, e.g. `Portfolio <hello@yourdomain.com>`.
 
-4. **Deploy** and submit a test message; confirm the email arrives.
+4. **(Optional) KV namespace for rate limiting**
+   - Create a KV namespace (`npx wrangler kv namespace create CONTACT_RATE_LIMIT`).
+   - Bind it to the Pages project as `CONTACT_RATE_LIMIT` (Settings → Functions →
+     KV namespace bindings) for both Preview and Production.
+   - Without the binding the endpoint still validates and sends; it just has no
+     counter, and only the WAF rule below limits abuse.
+
+5. **Deploy** and submit a test message; confirm the email arrives.
 
 ## Response contract
 
@@ -41,20 +48,39 @@ debugging:
 | 400 | `name` / `message` | A required field is missing or too short |
 | 413 | `payload_too_large` | Body over 16 KB |
 | 415 | `unsupported_media_type` | `Content-Type` is not `application/json` |
+| 429 | `rate_limited` | More than five accepted briefs from one client in ten minutes; includes `Retry-After` |
 | 502 | `send_failed` | Resend rejected the send; the provider body is logged, never returned |
 | 503 | `not_configured` | `RESEND_API_KEY` or `CONTACT_TO` is unset |
 
 ## Abuse protection
 
-There is no rate limiting yet: Pages Functions have no built-in counter and
-this project has no KV or D1 binding. What is in place now is a JSON-only
-content type (a foreign page cannot post with a simple form), a 16 KB body
-cap, a hidden honeypot field in the form, and length limits on every field.
+In place now:
 
-Before treating the inbox as public, add one of:
+- A JSON-only content type, so a foreign page cannot post here with a simple
+  HTML form.
+- A 16 KB body cap and length limits on every field.
+- A hidden honeypot field in the form.
+- A fixed-window counter in the optional `CONTACT_RATE_LIMIT` KV namespace:
+  five accepted briefs per client per ten minutes, then `429` with
+  `Retry-After`. Only accepted briefs count — invalid payloads are refused
+  before the counter is touched.
 
-- a Cloudflare WAF rate-limiting rule on `/api/contact`, or
-- a D1/KV counter keyed by a hashed client IP (from `CF-Connecting-IP`).
+The counter key is `contact:<window>:<sha256(window:ip)[0..12]>`. The IP comes
+from `CF-Connecting-IP`, is never stored raw, and the key expires with the
+window. KV is eventually consistent, so simultaneous requests can slightly
+exceed the limit; treat this as a speed bump, not an exact quota.
+
+Two limits are deliberate:
+
+- **No binding, no limit.** If the namespace is not bound the endpoint behaves
+  exactly as it did before, rather than failing closed on a project that has not
+  been given one.
+- **No IP, one shared bucket.** A request without `CF-Connecting-IP` is counted
+  as `unknown`, so it shares an allowance rather than bypassing the limit.
+
+For a hard limit independent of application code, add a Cloudflare WAF
+rate-limiting rule on `/api/contact` as well. The two compose fine; the WAF rule
+still applies when the Function is not reached.
 
 ## Local development
 ```

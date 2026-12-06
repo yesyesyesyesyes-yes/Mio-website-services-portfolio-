@@ -188,6 +188,127 @@ test("strips control characters and trims before composing the email", async () 
   );
 });
 
+/* --------------------------------------------------------------------------
+   Rate limiting (the optional CONTACT_RATE_LIMIT KV binding)
+   -------------------------------------------------------------------------- */
+
+function fakeKV() {
+  const store = new Map();
+  return {
+    store,
+    async get(key) { return store.has(key) ? store.get(key) : null; },
+    async put(key, value) { store.set(key, value); }
+  };
+}
+
+function postFrom(ip, body, env) {
+  const init = {
+    method: "POST",
+    headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+    body: JSON.stringify(body ?? VALID)
+  };
+  return { request: new Request("https://example.com/api/contact", init), env };
+}
+
+async function withFixedNow(now, run) {
+  const realNow = Date.now;
+  Date.now = () => now;
+  try { return await run(); } finally { Date.now = realNow; }
+}
+
+test("limits one client to five accepted briefs per window", async () => {
+  const kv = fakeKV();
+  const env = { ...ENV, CONTACT_RATE_LIMIT: kv };
+  await withFixedNow(1_700_000_000_000, () => withFetch(
+    () => jsonResponse({ id: "limited" }),
+    async calls => {
+      for (let i = 0; i < 5; i++) {
+        const response = await onRequestPost(postFrom("203.0.113.9", VALID, env));
+        assert.equal(response.status, 200, `request ${i + 1} should be sent`);
+      }
+      assert.equal(calls.length, 5);
+
+      const blocked = await onRequestPost(postFrom("203.0.113.9", VALID, env));
+      assert.equal(blocked.status, 429);
+      assert.deepEqual(await blocked.json(), { ok: false, error: "rate_limited" });
+      const retryAfter = Number(blocked.headers.get("retry-after"));
+      assert.ok(retryAfter > 0 && retryAfter <= 600, `retry-after should point inside the window, got ${retryAfter}`);
+      assert.equal(calls.length, 5, "a blocked request must not reach Resend");
+    }
+  ));
+});
+
+test("one client's limit does not block another", async () => {
+  const kv = fakeKV();
+  const env = { ...ENV, CONTACT_RATE_LIMIT: kv };
+  await withFixedNow(1_700_000_100_000, () => withFetch(
+    () => jsonResponse({ id: "ok" }),
+    async () => {
+      for (let i = 0; i < 5; i++) await onRequestPost(postFrom("198.51.100.4", VALID, env));
+      assert.equal((await onRequestPost(postFrom("198.51.100.4", VALID, env))).status, 429);
+      assert.equal((await onRequestPost(postFrom("198.51.100.5", VALID, env))).status, 200);
+    }
+  ));
+});
+
+test("the window resets after ten minutes", async () => {
+  const kv = fakeKV();
+  const env = { ...ENV, CONTACT_RATE_LIMIT: kv };
+  await withFetch(
+    () => jsonResponse({ id: "ok" }),
+    async () => {
+      await withFixedNow(1_700_000_000_000, async () => {
+        for (let i = 0; i < 5; i++) await onRequestPost(postFrom("203.0.113.20", VALID, env));
+        assert.equal((await onRequestPost(postFrom("203.0.113.20", VALID, env))).status, 429);
+      });
+      await withFixedNow(1_700_000_000_000 + 601_000, async () => {
+        assert.equal((await onRequestPost(postFrom("203.0.113.20", VALID, env))).status, 200);
+      });
+    }
+  );
+});
+
+test("without the KV binding there is no counter and no false block", async () => {
+  await withFixedNow(1_700_000_200_000, () => withFetch(
+    () => jsonResponse({ id: "ok" }),
+    async () => {
+      for (let i = 0; i < 8; i++) {
+        assert.equal((await onRequestPost(postFrom("203.0.113.30", VALID, ENV))).status, 200);
+      }
+    }
+  ));
+});
+
+test("refused payloads do not use up the allowance", async () => {
+  const kv = fakeKV();
+  const env = { ...ENV, CONTACT_RATE_LIMIT: kv };
+  await withFixedNow(1_700_000_300_000, () => withFetch(
+    () => jsonResponse({ id: "ok" }),
+    async () => {
+      for (let i = 0; i < 10; i++) {
+        assert.equal((await onRequestPost(postFrom("203.0.113.40", { name: "A" }, env))).status, 400);
+      }
+      assert.equal(kv.store.size, 0, "no counter is written for a rejected body");
+      assert.equal((await onRequestPost(postFrom("203.0.113.40", VALID, env))).status, 200);
+    }
+  ));
+});
+
+test("the counter key holds a hash, not the client address", async () => {
+  const kv = fakeKV();
+  const env = { ...ENV, CONTACT_RATE_LIMIT: kv };
+  await withFixedNow(1_700_000_400_000, () => withFetch(
+    () => jsonResponse({ id: "ok" }),
+    async () => {
+      await onRequestPost(postFrom("203.0.113.55", VALID, env));
+      const keys = [...kv.store.keys()];
+      assert.equal(keys.length, 1);
+      assert.ok(!keys[0].includes("203.0.113.55"), `key leaked the address: ${keys[0]}`);
+      assert.match(keys[0], /^contact:\d+:[0-9a-f]{24}$/);
+    }
+  ));
+});
+
 test("a GitHub username is accepted and only used as reply_to when it is an email", async () => {
   await withFetch(
     () => jsonResponse({ id: "email-4" }),

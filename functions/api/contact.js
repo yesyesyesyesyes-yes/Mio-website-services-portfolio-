@@ -7,11 +7,49 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // A brief is at most ~2 KB; anything larger is not a real submission.
 const MAX_BODY_BYTES = 16 * 1024;
 
-function json(data, status = 200) {
+// Five accepted briefs per client per ten minutes. The counter lives in the
+// optional CONTACT_RATE_LIMIT KV namespace; without that binding there is no
+// counter and the endpoint falls back to the WAF rule described in BACKEND.md.
+const RATE_LIMIT_MAX = 5;
+const RATE_WINDOW_SECONDS = 10 * 60;
+
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
   });
+}
+
+async function clientKey(request, window) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const bytes = new TextEncoder().encode(`${window}:${ip}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = [...new Uint8Array(digest)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  return `contact:${window}:${hex}`;
+}
+
+/* A fixed-window counter. KV is eventually consistent, so two requests in the
+   same instant can both read the same count; this is a speed bump, not an
+   exact limiter. It is cheap, needs no extra service and is easy to reason
+   about. Counts are keyed by a hash of the client IP and the window, so the
+   store never holds a raw address, and keys expire with the window. */
+async function allowRequest(env, request, now = Date.now()) {
+  const store = env.CONTACT_RATE_LIMIT;
+  if (!store || typeof store.get !== 'function' || typeof store.put !== 'function') {
+    return { allowed: true };
+  }
+
+  const window = Math.floor(now / (RATE_WINDOW_SECONDS * 1000));
+  const key = await clientKey(request, window);
+  const used = Number(await store.get(key)) || 0;
+
+  if (used >= RATE_LIMIT_MAX) {
+    const elapsed = Math.floor((now % (RATE_WINDOW_SECONDS * 1000)) / 1000);
+    return { allowed: false, retryAfter: Math.max(1, RATE_WINDOW_SECONDS - elapsed) };
+  }
+
+  await store.put(key, String(used + 1), { expirationTtl: RATE_WINDOW_SECONDS });
+  return { allowed: true };
 }
 
 function clean(value, max) {
@@ -69,6 +107,13 @@ export async function onRequestPost(context) {
   if (message.length < 20) return json({ ok: false, error: 'message' }, 400);
   // handle may be a GitHub username or an email; both are accepted, and the
   // email form is used as reply_to when present.
+
+  // Only accepted briefs count towards the limit: a malformed payload is
+  // refused above without touching the counter.
+  const limit = await allowRequest(env, request);
+  if (!limit.allowed) {
+    return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': String(limit.retryAfter) });
+  }
 
   const to = env.CONTACT_TO;
   const apiKey = env.RESEND_API_KEY;

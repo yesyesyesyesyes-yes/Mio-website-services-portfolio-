@@ -199,7 +199,11 @@ Remaining, deliberate:
 | Provider failure | 502 `send_failed`, provider body not echoed — **verified** (unit) |
 | Real delivery | **Blocked** — needs a Cloudflare Pages project and Resend keys |
 
-Rate limiting: **not implemented** (see section 4).
+Rate limiting: **implemented** as an optional `CONTACT_RATE_LIMIT` KV counter
+(five accepted briefs per client per ten minutes, `429` + `Retry-After`), with
+seven unit tests using a fake namespace. **Inert until the binding exists** in
+the Pages project; the WAF rule remains the recommended hard limit. See
+`FEATURES.md` §7.
 
 ---
 
@@ -207,7 +211,7 @@ Rate limiting: **not implemented** (see section 4).
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Unit tests | `npm run test:unit` | **13 contact tests pass, 0 fail** (exit 0). An earlier version of this table said 19; the runner counts 13 `test()` blocks in that file, and this line now reports what the runner prints. |
+| Unit tests | `npm run test:unit` | **83 tests pass, 0 fail** (exit 0). This includes 20 in `tests/contact.test.mjs`; the earlier note about the 13-versus-19 count is kept below for history. |
 | Syntax | `node --check` on all 60 tracked `.js` | **0 failures** |
 | Accessibility, English + Arabic | `npx playwright test -g "\[en\]\|\[ar\]"` | **20 passed** |
 | Accessibility, German/Spanish/Filipino | `npx playwright test -g "\[de\]\|\[es\]\|\[fil\]"` | **30 passed** |
@@ -225,7 +229,10 @@ Note on the environment: the suite needs a browser with the libraries described 
 
 ## 11. Remaining issues and technical debt
 
-1. **Rate limiting on `/api/contact`** — needs a WAF rule or a KV/D1 counter. Highest remaining risk, documented in `BACKEND.md`.
+1. **Rate limiting on `/api/contact`** — a fixed-window KV counter is implemented in
+   the Function and unit-tested with a fake namespace, but it is inert until the
+   `CONTACT_RATE_LIMIT` binding exists in the Pages project. A WAF rule is still
+   recommended as the hard limit. See `BACKEND.md` and `FEATURES.md` §7.
 2. **Three.js without SRI** — self-hosting is the only real fix for a dynamic import; not done.
 3. **No CSP** — by decision, because inline scripts and styles are the architecture.
 4. **Firefox and Safari unverified**, as are real mobile devices.

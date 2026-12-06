@@ -3,66 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Half Light — music library</title>
-<meta name="description" content="A demo music library with search, playlists, a play queue and keyboard controls, playing original tones synthesised in the browser.">
+<title>Half Light — listening room</title>
+<meta name="description" content="A classical listening room of public-domain piano concertos streamed from Wikimedia Commons, plus original sketches synthesised in the browser.">
 <style>
   :root{
-    --bg:#0c0d0f; --panel:#14161a; --panel-2:#1b1e23; --line:#262a31;
-    --text:#f2f4f0; --muted:#9aa2a8; --lime:#c8f560; --lime-dim:#8fae43;
-    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --bg:#0b0c0e; --panel:#131519; --panel-2:#191c21; --line:#262a31; --line-soft:#1e2228;
+    --text:#f2f4f0; --muted:#a3abb1; --dim:#8a9299; --lime:#c8f560; --lime-dim:#8fae43;
+    --amber:#e8c98a; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --player-h:116px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);padding-bottom:104px}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);padding-bottom:calc(var(--player-h) + 24px)}
   a{color:var(--lime)}
   :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
   button{font:inherit;color:inherit}
   .wrap{width:min(1180px,calc(100% - 36px));margin-inline:auto}
-  .skip{position:absolute;left:12px;top:-60px;background:var(--lime);color:#0c0d0f;padding:10px 14px;z-index:30;text-decoration:none}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--lime);color:#0c0d0f;padding:10px 14px;z-index:40;text-decoration:none}
   .skip:focus{top:12px}
-  header{padding:12px 0 20px}
+  header{padding:14px 0 22px;border-bottom:1px solid var(--line-soft)}
   header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
   .back{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-  /* The library is the page's subject, so its name is the h1; margins are
-     reset so the header row keeps its height. */
+  .back:hover{color:var(--text)}
   .brand{display:flex;align-items:center;gap:10px;margin:0;font:700 13px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
   .brand i{width:9px;height:9px;background:var(--lime);border-radius:50%}
-  .layout{display:grid;grid-template-columns:250px 1fr;gap:32px;align-items:start;padding-block:8px 40px}
-  .side h2,.main h2{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
-  .playlists{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:2px}
-  .playlists button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:10px 12px;cursor:pointer;min-height:42px;align-items:center}
-  .playlists button:hover{background:var(--panel)}
-  .playlists button[aria-current="true"]{background:var(--panel-2);color:var(--lime)}
-  .playlists small{color:var(--muted);font-family:var(--mono);font-size:11px}
-  .side-note{font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+  .tag{font:11px var(--mono);color:var(--dim)}
+  .intro{padding:26px 0 6px;max-width:70ch}
+  .intro h2{font:600 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .intro p{margin:0;color:#c9d0d4;font-size:14.5px}
+  .intro p + p{margin-top:8px;color:var(--muted);font-size:13px}
+  .layout{display:grid;grid-template-columns:238px 1fr;gap:36px;align-items:start;padding-block:22px 44px}
+  .side h2,.main h2,.section-head h2{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+  .filters{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:2px}
+  .filters button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:10px 12px;cursor:pointer;min-height:44px;align-items:center;color:var(--text)}
+  .filters button:hover{background:var(--panel)}
+  .filters button[aria-current="true"]{background:var(--panel-2);color:var(--lime)}
+  .filters small{color:var(--dim);font:11px var(--mono)}
+  .side-note{font-size:12px;color:var(--muted);line-height:1.65;border-top:1px solid var(--line);padding-top:16px}
   .side-note kbd{font:11px var(--mono);background:var(--panel-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--text)}
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
   .search{position:relative;flex:1 1 240px}
-  .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--text);padding:12px 14px;font:14px var(--sans)}
-  .search input::placeholder{color:#6f777d}
+  .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--text);padding:12px 14px;font:14px var(--sans);min-height:44px}
+  .search input::placeholder{color:var(--dim)}
   .count{font:12px var(--mono);color:var(--muted);white-space:nowrap}
-  .tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  .track{display:grid;grid-template-columns:34px 1fr 92px 78px 40px;gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
-  .track:hover{background:#121418}
-  .track.is-playing{background:#171a12}
-  .track .idx{font:12px var(--mono);color:var(--muted);text-align:right}
+  .work{border:1px solid var(--line-soft);border-radius:6px;background:linear-gradient(180deg,#121418 0%,#0e1013 100%);margin-bottom:16px;overflow:hidden}
+  .work-head{padding:18px 18px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line-soft)}
+  .eyebrow{margin:0;font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+  .work-head h3{margin:0;font:600 20px/1.25 var(--sans);letter-spacing:-.01em}
+  .work-head h3 span{display:block;font:400 13px/1.5 var(--mono);color:var(--muted);letter-spacing:0;margin-top:4px}
+  .performers{margin:0;color:#c2c9cd;font-size:13px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:4px;font:11px var(--mono);color:var(--dim)}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);text-decoration:none;font:10.5px var(--mono);letter-spacing:.04em}
+  .chip:hover{border-color:var(--lime-dim);color:var(--lime)}
+  .chip--lic{border-color:#3a3323;color:var(--amber)}
+  .play-all{justify-self:start;background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text);cursor:pointer;min-height:36px}
+  .play-all:hover{border-color:var(--lime);color:var(--lime)}
+  .movements{list-style:none;margin:0;padding:0}
+  .track{display:grid;grid-template-columns:26px minmax(0,1fr) 58px 40px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line-soft);cursor:default}
+  .movements li:last-child{border-bottom:0}
+  .track:hover{background:#14171b}
+  .track.is-playing{background:#171b12}
+  .track .idx{font:11px var(--mono);color:var(--dim);text-align:right}
   .track.is-playing .idx{color:var(--lime)}
-  .track .title{display:block;font-weight:600;font-size:14px}
-  .track .artist{display:block;color:var(--muted);font-size:12px}
-  .track .album{font:12px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .track .dur{font:12px var(--mono);color:var(--muted);text-align:right}
-  .play-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;font-size:12px}
+  .track .title{display:block;font-weight:600;font-size:14px;line-height:1.35}
+  .track .sub{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+  .track .dur{font:11.5px var(--mono);color:var(--muted);text-align:right}
+  .play-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;font-size:11px;flex:0 0 auto}
   .play-btn:hover{border-color:var(--lime);color:var(--lime)}
   .track.is-playing .play-btn{background:var(--lime);color:#0c0d0f;border-color:var(--lime)}
-  .empty{padding:48px 16px;text-align:center;color:var(--muted);border-bottom:1px solid var(--line)}
-  .queue{margin-top:34px}
+  .work-note{margin:0;padding:10px 18px 14px;font-size:11.5px;color:var(--dim);border-top:1px solid var(--line-soft);line-height:1.6}
+  .group-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin:30px 0 14px}
+  .group-head h2{margin:0}
+  .group-head p{margin:0;font:11px var(--mono);color:var(--dim)}
+  .empty{padding:46px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+  .empty button{margin-top:14px;background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;min-height:40px}
+  .queue{margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
   .queue ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:q}
-  .queue li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:4px;font-size:13px;color:var(--muted)}
-  .queue li::before{counter-increment:q;content:counter(q);font:11px var(--mono);color:#5f666c;margin-right:10px}
+  .queue li button{display:flex;width:100%;justify-content:flex-start;gap:12px;align-items:baseline;background:transparent;border:0;border-radius:4px;padding:8px 10px;font-size:13px;color:var(--muted);text-align:left;cursor:pointer;min-height:38px}
+  .queue li button:hover{background:var(--panel);color:var(--text)}
+  .queue li button::before{counter-increment:q;content:counter(q);font:11px var(--mono);color:var(--dim)}
   .queue li span:first-of-type{flex:1;color:var(--text)}
-  .player{position:fixed;left:0;right:0;bottom:0;background:#0f1114ee;border-top:1px solid var(--line);backdrop-filter:blur(12px);z-index:20}
+  .queue li em{font-style:normal;font:11px var(--mono);color:var(--dim)}
+  .footer{margin-top:40px;border-top:1px solid var(--line);padding-top:22px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .footer h2{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  details{margin:0 0 18px;border:1px solid var(--line-soft);border-radius:6px;background:#101216}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:13px;min-height:44px;display:flex;align-items:center}
+  summary:hover{color:var(--lime)}
+  .credits{list-style:none;margin:0;padding:0 16px 16px;display:grid;gap:12px}
+  .credits li{border-top:1px solid var(--line-soft);padding-top:12px;font-size:12px;color:var(--muted)}
+  .credits b{display:block;color:var(--text);font-size:12.5px;margin-bottom:3px}
+  .credits a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  .credits a:hover{color:var(--lime)}
+  .credits ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .elsewhere{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .elsewhere li{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+  .elsewhere span{font-size:12px;color:var(--muted)}
+  .elsewhere span b{color:#c9d0d4;font-weight:600}
+  .player{position:fixed;left:0;right:0;bottom:0;background:#0d0f12f2;border-top:1px solid var(--line);backdrop-filter:blur(12px);z-index:30}
   .player .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:12px}
-  .now{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 200px}
+  .now{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 220px}
   .viz{display:flex;align-items:flex-end;gap:2px;height:26px;width:34px;flex:0 0 auto}
   .viz i{flex:1;background:var(--lime-dim);height:20%;border-radius:1px}
   .player.is-playing .viz i{animation:bar .9s ease-in-out infinite alternate;background:var(--lime)}
@@ -77,74 +116,120 @@
   .controls{display:flex;align-items:center;gap:6px}
   .controls button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer}
   .controls button:hover{border-color:var(--lime);color:var(--lime)}
-  .controls .main{width:44px;height:44px;background:var(--lime);color:#0c0d0f;border-color:var(--lime);font-size:14px}
-  .seek{display:flex;align-items:center;gap:10px;flex:1 1 240px;font:11px var(--mono);color:var(--muted)}
-  .seek input{flex:1;accent-color:var(--lime)}
+  .controls .main{width:44px;height:44px;background:var(--lime);color:#0c0d0f;border-color:var(--lime);font-size:13px}
+  .seek{display:flex;align-items:center;gap:10px;flex:1 1 220px;font:11px var(--mono);color:var(--muted)}
+  .seek input{flex:1;min-width:0;accent-color:var(--lime);height:24px}
   .vol{display:flex;align-items:center;gap:8px;font:11px var(--mono);color:var(--muted)}
   .vol input{width:80px;accent-color:var(--lime)}
   .status{font:11px var(--mono);color:var(--muted);flex:0 0 auto}
-  @media (max-width:860px){
-    .layout{grid-template-columns:1fr;gap:22px}
-    .playlists{display:flex;flex-wrap:wrap}
-    .playlists li{flex:0 0 auto}
-    .playlists button{padding:9px 12px}
+  .notice{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0 0;border-top:1px solid #4a2f2f;background:#2a1a1a;margin-top:0;padding-inline:18px;font-size:12px;color:#ffd9d9}
+  .notice[hidden]{display:none}
+  .notice a{color:#ffe7a8}
+  .notice button{background:transparent;border:1px solid #7a5151;border-radius:4px;padding:5px 10px;color:#ffd9d9;cursor:pointer;min-height:32px}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:20px}
+    .filters{display:flex;flex-wrap:wrap;gap:4px}
+    .filters li{flex:0 0 auto}
+    .filters button{padding:9px 12px}
     .side-note{display:none}
-    .track{grid-template-columns:28px 1fr 62px 38px}
-    .track .album{display:none}
+    .side h2{margin-bottom:8px}
   }
-  @media (max-width:520px){
+  @media (max-width:560px){
+    /* The player grows to 146 px when its controls wrap; reserve room so the
+       last row of the page is not left hidden behind it. */
+    :root{--player-h:170px}
+    .track{grid-template-columns:20px minmax(0,1fr) 36px;padding:10px 12px}
     .track .dur{display:none}
-    .track{grid-template-columns:24px 1fr 36px}
-    .status{display:none}
+    .work-head{padding:14px}
+    .work-head h3{font-size:17px}
+    .status,.vol{display:none}
+    .player .wrap{gap:8px 12px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to library</a>
+<a class="skip" href="#main">Skip to the library</a>
 <header>
   <div class="wrap">
     <a class="back" href="../../projects.html">← Mio portfolio</a>
     <h1 class="brand"><i></i> Half Light</h1>
-    <span class="count">Original tones, synthesised live</span>
+    <span class="tag" id="tag">7 concertos · 21 movements · public domain and CC</span>
   </div>
 </header>
 
+<div class="wrap intro">
+  <h2>Listening room</h2>
+  <p>Piano concertos played from real recordings, grouped by work and movement. The audio is streamed from Wikimedia Commons under the licence shown on each work; nothing is rehosted here.</p>
+  <p>Nine original studio sketches follow the concertos. Those are not recordings — each one is a short pattern generated in the browser with the Web Audio API.</p>
+</div>
+
 <div class="wrap layout">
   <aside class="side">
-    <h2>Playlists</h2>
-    <ul class="playlists" id="playlists"></ul>
+    <h2 id="collectionHeading">Collections</h2>
+    <ul class="filters" id="collections" aria-labelledby="collectionHeading"></ul>
+    <h2 id="composerHeading">Composers</h2>
+    <ul class="filters" id="composers" aria-labelledby="composerHeading"></ul>
     <p class="side-note">
       Keyboard: <kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> seek · <kbd>N</kbd> next ·
       <kbd>P</kbd> previous · <kbd>/</kbd> search.
-      <br><br>Every track is an original short pattern generated with the Web Audio API — no recorded or licensed audio is used.
     </p>
   </aside>
 
   <main class="main" id="main">
-    <h2 id="listHeading">All tracks</h2>
+    <h2 id="listHeading">All music</h2>
     <div class="toolbar">
       <div class="search">
-        <label class="skip" for="q">Search tracks</label>
-        <input id="q" type="search" placeholder="Search title, artist or album…" autocomplete="off" aria-describedby="count">
+        <label class="skip" for="q">Search the library</label>
+        <input id="q" type="search" placeholder="Search composer, work or movement…" autocomplete="off" aria-describedby="count">
       </div>
       <span class="count" id="count" role="status" aria-live="polite"></span>
     </div>
-    <ul class="tracks" id="tracks" aria-labelledby="listHeading"></ul>
-    <div class="empty" id="empty" hidden>No tracks match that search.</div>
+
+    <div id="results"></div>
+    <div class="empty" id="empty" hidden>
+      <p>Nothing matches that search.</p>
+      <button type="button" id="clear">Clear search</button>
+    </div>
 
     <section class="queue" aria-labelledby="queueHeading">
       <h2 id="queueHeading">Up next</h2>
       <ol id="queue"></ol>
     </section>
+
+    <footer class="footer">
+      <h2>Sources and licences</h2>
+      <p>
+        Every recorded movement is a file on Wikimedia Commons. The licence is taken from that
+        file's own page, and the duration comes from the file's metadata. Where the page does not
+        name a performer, the entry says so rather than filling the gap. Audio is streamed directly
+        from <code>upload.wikimedia.org</code>; this site downloads and re-publishes nothing.
+      </p>
+      <details>
+        <summary>Recording credits, file by file</summary>
+        <ul class="credits" id="credits"></ul>
+      </details>
+      <details>
+        <summary>Works not in this collection</summary>
+        <p style="margin:0 16px 10px;font-size:12px;color:var(--dim)">
+          These links open an archive.org search in a new tab. No audio is embedded here for these works.
+        </p>
+        <ul class="credits" id="elsewhere" style="gap:6px"></ul>
+      </details>
+    </footer>
   </main>
 </div>
 
 <div class="player" id="player">
+  <div class="notice" id="notice" hidden>
+    <span id="noticeText">This recording could not be loaded.</span>
+    <a id="noticeLink" href="#" target="_blank" rel="noopener">Open the source file</a>
+    <button type="button" id="retry">Retry</button>
+  </div>
   <div class="wrap">
     <div class="now">
       <span class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="now-text"><b id="nowTitle">Nothing playing</b><span id="nowMeta">Choose a track to start</span></span>
+      <span class="now-text"><b id="nowTitle">Nothing playing</b><span id="nowMeta">Choose a movement to start</span></span>
     </div>
     <div class="controls">
       <button type="button" id="prev" aria-label="Previous track">◀◀</button>
@@ -153,305 +238,469 @@
     </div>
     <div class="seek">
       <span id="elapsed">0:00</span>
-      <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek within track">
-      <span id="duration">0:24</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within track">
+      <span id="duration">0:00</span>
     </div>
     <div class="vol">
       <label for="vol">VOL</label>
       <input id="vol" type="range" min="0" max="100" value="70">
     </div>
-    <span class="status" id="status" role="status" aria-live="polite">Audio ready</span>
+    <span class="status" id="status" role="status" aria-live="polite">Ready</span>
   </div>
 </div>
 
-<script>
-/* Tracks are short patterns, not files. Each one is a list of [midi, beats]
-   notes plus a drum pattern, played with oscillators and noise. Original
-   compositions written for this demo. */
-const TRACKS = [
-  {id:"t1", title:"Slow Signal", artist:"Half Light", album:"Night Bus", playlist:"Evening", bpm:84, bars:4,
-   root:57, scale:[0,2,3,5,7,10], melody:[0,2,4,3,2,0,-1,2], drums:{kick:[1,0,0,0,1,0,0,0], hat:[0,1,0,1,0,1,0,1]}},
-  {id:"t2", title:"Paper Lanterns", artist:"Half Light", album:"Night Bus", playlist:"Evening", bpm:96, bars:4,
-   root:60, scale:[0,2,4,7,9], melody:[0,2,4,2,4,5,4,2], drums:{kick:[1,0,1,0,1,0,1,0], hat:[0,1,0,1,0,1,0,1]}},
-  {id:"t3", title:"Friday Static", artist:"Rell & Omi", album:"Two Rooms", playlist:"Evening", bpm:108, bars:4,
-   root:55, scale:[0,3,5,7,10], melody:[0,1,2,3,2,1,0,-1], drums:{kick:[1,0,0,1,0,0,1,0], hat:[1,1,1,1,1,1,1,1]}},
-  {id:"t4", title:"Quiet Machinery", artist:"Half Light", album:"Field Notes", playlist:"Focus", bpm:72, bars:4,
-   root:52, scale:[0,2,5,7,9], melody:[0,1,3,2,1,0,1,3], drums:{kick:[1,0,0,0,0,0,1,0], hat:[0,1,0,0,0,1,0,0]}},
-  {id:"t5", title:"Blue Hour", artist:"Sena Vey", album:"Field Notes", playlist:"Focus", bpm:66, bars:4,
-   root:59, scale:[0,2,3,5,7,8,10], melody:[0,2,1,0,3,2,1,0], drums:{kick:[1,0,0,0,0,0,0,0], hat:[0,0,1,0,0,0,1,0]}},
-  {id:"t6", title:"A Small Delay", artist:"Sena Vey", album:"Field Notes", playlist:"Focus", bpm:88, bars:4,
-   root:62, scale:[0,2,4,7,9], melody:[0,3,2,4,3,1,0,2], drums:{kick:[1,0,0,1,1,0,0,0], hat:[0,1,0,1,0,0,1,1]}},
-  {id:"t7", title:"Long Way Round", artist:"Rell & Omi", album:"Two Rooms", playlist:"Late", bpm:100, bars:4,
-   root:50, scale:[0,3,5,6,7,10], melody:[0,2,3,5,3,2,0,-1], drums:{kick:[1,0,1,0,0,1,0,0], hat:[1,0,1,0,1,0,1,1]}},
-  {id:"t8", title:"Tape Loop", artist:"Half Light", album:"Two Rooms", playlist:"Late", bpm:92, bars:4,
-   root:57, scale:[0,2,3,7,8,10], melody:[0,2,3,2,0,3,2,1], drums:{kick:[1,0,0,0,0,1,0,0], hat:[0,1,0,1,0,1,0,1]}},
-  {id:"t9", title:"Northbound", artist:"Sena Vey", album:"Night Bus", playlist:"Late", bpm:78, bars:4,
-   root:53, scale:[0,2,4,5,7,9,11], melody:[0,2,4,5,4,2,0,-1], drums:{kick:[1,0,0,0,1,0,0,0], hat:[0,0,1,0,0,0,1,0]}}
-];
-const PLAYLISTS = ["All tracks","Evening","Focus","Late"];
+<script type="module">
+import {
+  CONCERTOS, SKETCHES, ELSEWHERE, catalogue, composerNames, filterWorks, filterSketches,
+  formatTime, nextKey, performerLine, sketchSeconds, totalSeconds, upcoming, workLabel
+} from './logic.mjs';
 
 const el = id => document.getElementById(id);
-const listEl = el("tracks");
-const queueEl = el("queue");
-const player = el("player");
-const statusEl = el("status");
+const player = el('player');
+const audioEl = new Audio();
+audioEl.preload = 'metadata';
 
-let playlist = "All tracks";
-let query = "";
-let current = -1;
-let queue = [];
+let collection = 'all';
+let composer = 'all';
+let query = '';
+let currentKey = null;
 let playing = false;
+/* A load that has already failed can still emit a late "playing" event from the
+   pending play() call. That event must not turn the error banner back into
+   "Playing", so the flag gates the success handlers. */
+let failed = false;
+let visible = [];
+let synth = { ctx: null, master: null, timer: null, startedAt: 0, entry: null };
 
-/* ---------- audio ---------- */
-let ctx = null, master = null, timer = null, startedAt = 0, noteIndex = 0;
-const TRACK_SECONDS = 24;
-
-function audio(){
-  if(!ctx){
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain();
-    master.gain.value = Number(el("vol").value) / 100 * 0.6;
-    master.connect(ctx.destination);
-  }
-  return ctx;
+/* ---------- catalogue and filtering ---------- */
+function view() {
+  const includeConcertos = collection !== 'sketches';
+  const includeSketches = collection !== 'concertos';
+  const works = includeConcertos ? filterWorks(CONCERTOS, { query, composer }) : [];
+  const sketches = includeSketches ? filterSketches(SKETCHES, query) : [];
+  return { works, sketches, entries: catalogue(works, sketches) };
 }
 
-function midiToHz(note){ return 440 * Math.pow(2, (note - 69) / 12); }
-
-function blip(freq, when, length, gain = 0.18, type = "triangle"){
-  const osc = ctx.createOscillator();
-  const env = ctx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  env.gain.setValueAtTime(0, when);
-  env.gain.linearRampToValueAtTime(gain, when + 0.02);
-  env.gain.exponentialRampToValueAtTime(0.0001, when + length);
-  osc.connect(env).connect(master);
-  osc.start(when);
-  osc.stop(when + length + 0.02);
-}
-
-function noise(when, length, gain = 0.06){
-  const frames = Math.floor(ctx.sampleRate * length);
-  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for(let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  const env = ctx.createGain();
-  env.gain.value = gain;
-  src.connect(env).connect(master);
-  src.start(when);
-}
-
-function scheduleTrack(){
-  const track = TRACKS[current];
-  if(!track) return;
-  const beat = 60 / track.bpm;
-  const start = ctx.currentTime + 0.06;
-  startedAt = start;
-  noteIndex = 0;
-
-  const totalBeats = track.bars * 4;
-  for(let b = 0; b < totalBeats; b++){
-    const when = start + b * beat;
-    const step = b % 8;
-    if(track.drums.kick[step]) blip(58, when, 0.22, 0.3, "sine");
-    if(track.drums.hat[step]) noise(when, 0.05, 0.05);
-    if(b % 2 === 0){
-      const degree = track.melody[(b / 2) % track.melody.length];
-      const semis = degree < 0 ? -12 : track.scale[degree % track.scale.length];
-      blip(midiToHz(track.root + semis + (degree >= track.scale.length ? 12 : 0)), when, beat * 0.9, 0.14);
-      blip(midiToHz(track.root - 12 + track.scale[0]), when, beat * 1.8, 0.09, "sine");
-    }
-  }
-  if(timer) clearInterval(timer);
-  timer = setInterval(() => {
-    if(!playing) return;
-    if(ctx.currentTime - startedAt >= totalBeats * beat){
-      if(playing) playIndex(nextIndex(), true);
-    }
-  }, 250);
+function entryFor(key) {
+  return visible.find(entry => entry.key === key) || catalogue().find(entry => entry.key === key) || null;
 }
 
 /* ---------- rendering ---------- */
-function filtered(){
-  return TRACKS.filter(track => {
-    if(playlist !== "All tracks" && track.playlist !== playlist) return false;
-    if(!query) return true;
-    return `${track.title} ${track.artist} ${track.album}`.toLowerCase().includes(query.toLowerCase());
-  });
+function renderFilters() {
+  const counts = {
+    all: CONCERTOS.reduce((n, work) => n + work.movements.length, 0) + SKETCHES.length,
+    concertos: CONCERTOS.reduce((n, work) => n + work.movements.length, 0),
+    sketches: SKETCHES.length
+  };
+  const collections = [
+    ['all', 'All music'],
+    ['concertos', 'Recorded concertos'],
+    ['sketches', 'Studio sketches']
+  ];
+  el('collections').innerHTML = collections.map(([id, label]) =>
+    `<li><button type="button" data-collection="${id}" aria-current="${String(id === collection)}">${label}<small>${counts[id]}</small></button></li>`
+  ).join('');
+
+  const names = composerNames(CONCERTOS);
+  el('composers').innerHTML = [
+    `<li><button type="button" data-composer="all" aria-current="${String(composer === 'all')}">All composers<small>${names.length}</small></button></li>`,
+    ...names.map(name => {
+      const works = CONCERTOS.filter(work => work.composer === name);
+      return `<li><button type="button" data-composer="${name}" aria-current="${String(name === composer)}">${name}<small>${works.length}</small></button></li>`;
+    })
+  ].join('');
 }
 
-function render(){
-  const visible = filtered();
-  listEl.innerHTML = visible.map(track => {
-    const index = TRACKS.indexOf(track);
-    const isPlaying = index === current;
-    return `<li class="track${isPlaying ? " is-playing" : ""}">
-      <span class="idx">${String(index + 1).padStart(2, "0")}</span>
-      <span><span class="title">${track.title}</span><span class="artist">${track.artist}</span></span>
-      <span class="album">${track.album}</span>
-      <span class="dur">0:24</span>
-      <button class="play-btn" type="button" data-play="${index}" aria-label="${isPlaying && playing ? "Pause" : "Play"} ${track.title}">${isPlaying && playing ? "❚❚" : "▶"}</button>
+function renderWork(work) {
+  const isCurrentWork = currentKey && currentKey.includes(`:${work.id}:`);
+  /* Each fact is its own element: adjacent text nodes would collapse into one
+     anonymous flex item and read as "18551612". */
+  const facts = [
+    `<span>Composed ${work.year}</span>`,
+    `<span>${formatTime(totalSeconds(work.movements))} total</span>`,
+    `<a class="chip chip--lic" href="${work.licence.url || work.movements[0].page}" target="_blank" rel="noopener">${work.licence.label}</a>`,
+    `<a class="chip" href="${work.movements[0].page}" target="_blank" rel="noopener">Source ↗</a>`
+  ];
+  const movements = work.movements.map((movement, index) => {
+    const key = `c:${work.id}:${movement.id}`;
+    const isPlaying = key === currentKey;
+    return `<li class="track${isPlaying ? ' is-playing' : ''}">
+      <span class="idx">${index + 1}</span>
+      <span><span class="title">${movement.title}</span><span class="sub">${performerLine(work)}</span></span>
+      <span class="dur">${formatTime(movement.seconds)}</span>
+      <button class="play-btn" type="button" data-play="${key}" aria-label="${isPlaying && playing ? 'Pause' : 'Play'} ${movement.title}">${isPlaying && playing ? '❚❚' : '▶'}</button>
     </li>`;
-  }).join("");
-  el("empty").hidden = visible.length > 0;
-  el("count").textContent = `${visible.length} of ${TRACKS.length} tracks`;
-  el("listHeading").textContent = playlist;
+  }).join('');
+
+  return `<article class="work" data-work="${work.id}">
+    <header class="work-head">
+      <p class="eyebrow">${work.composer}</p>
+      <h3>${workLabel(work)}<span>${work.movements.length} track${work.movements.length === 1 ? '' : 's'}</span></h3>
+      <p class="performers">${performerLine(work)}${work.recorded ? ` · recorded ${work.recorded}` : ''}</p>
+      <div class="facts">${facts.join('')}</div>
+      <button class="play-all" type="button" data-play-work="${work.id}">${isCurrentWork && playing ? 'Pause work' : 'Play work'}</button>
+    </header>
+    <ol class="movements">${movements}</ol>
+    ${work.note ? `<p class="work-note">${work.note}</p>` : ''}
+  </article>`;
 }
 
-function renderQueue(){
-  const upNext = queue.slice(current + 1, current + 7);
-  queueEl.innerHTML = upNext.length
-    ? upNext.map(index => `<li><span>${TRACKS[index].title}</span><span>${TRACKS[index].artist}</span></li>`).join("")
-    : `<li><span>Queue is empty — the list will loop after the last track.</span></li>`;
+function renderSketches(entries) {
+  if (!entries.length) return '';
+  const rows = entries.map(entry => {
+    const isPlaying = entry.key === currentKey;
+    return `<li class="track${isPlaying ? ' is-playing' : ''}">
+      <span class="idx">${String(entry.trackNumber).padStart(2, '0')}</span>
+      <span><span class="title">${entry.title}</span><span class="sub">${entry.subtitle}</span></span>
+      <span class="dur">${formatTime(entry.seconds)}</span>
+      <button class="play-btn" type="button" data-play="${entry.key}" aria-label="${isPlaying && playing ? 'Pause' : 'Play'} ${entry.title}">${isPlaying && playing ? '❚❚' : '▶'}</button>
+    </li>`;
+  }).join('');
+  return `<div class="group-head"><h2>Studio sketches</h2><p>Generated live · no audio files</p></div>
+    <article class="work" data-work="sketches"><ol class="movements">${rows}</ol></article>`;
 }
 
-function setPlayer(track){
-  el("nowTitle").textContent = track.title;
-  el("nowMeta").textContent = `${track.artist} — ${track.album}`;
-  el("duration").textContent = "0:24";
-  document.title = playing ? `${track.title} — Half Light` : "Half Light — music library";
+function render() {
+  const { works, sketches, entries } = view();
+  visible = entries;
+
+  const html = works.map(renderWork).join('') +
+    renderSketches(entries.filter(entry => entry.kind === 'synth'));
+  el('results').innerHTML = html;
+  el('empty').hidden = entries.length > 0;
+  el('results').hidden = entries.length === 0;
+
+  const label = collection === 'sketches' ? 'Studio sketches' : collection === 'concertos' ? 'Recorded concertos' : 'All music';
+  el('listHeading').textContent = composer === 'all' ? label : composer;
+  el('count').textContent = `${entries.length} track${entries.length === 1 ? '' : 's'}`;
+  renderQueue(entries);
 }
 
-function playIndex(index, auto = false){
-  if(!audio()) return;
-  if(ctx.state === "suspended") ctx.resume();
-  current = index;
-  playing = true;
-  const track = TRACKS[current];
-  setPlayer(track);
-  player.classList.add("is-playing");
-  el("toggle").textContent = "❚❚";
-  el("toggle").setAttribute("aria-label", "Pause");
-  el("toggle").setAttribute("aria-pressed", "true");
-  statusEl.textContent = auto ? "Next track" : "Playing";
-  scheduleTrack();
-  render(); renderQueue();
+function renderQueue(entries) {
+  const next = currentKey ? upcoming(entries, currentKey, 6) : entries.slice(0, 6);
+  el('queue').innerHTML = next.length
+    ? next.map(entry => `<li><button type="button" data-play="${entry.key}">
+        <span>${entry.title}</span><em>${entry.groupMeta} — ${formatTime(entry.seconds)}</em>
+      </button></li>`).join('')
+    : '<li><span>Nothing queued.</span></li>';
 }
 
-function toggle(){
-  if(current < 0){ playIndex(filtered().length ? TRACKS.indexOf(filtered()[0]) : 0); return; }
-  if(playing){
-    playing = false;
-    if(ctx) ctx.suspend();
-    if(timer) clearInterval(timer);
-    el("toggle").textContent = "▶";
-    el("toggle").setAttribute("aria-label", "Play");
-    el("toggle").setAttribute("aria-pressed", "false");
-    player.classList.remove("is-playing");
-    statusEl.textContent = "Paused";
-    render();
-  }else{
-    playing = true;
-    if(ctx) ctx.resume();
-    scheduleTrack();
-    el("toggle").textContent = "❚❚";
-    el("toggle").setAttribute("aria-label", "Pause");
-    el("toggle").setAttribute("aria-pressed", "true");
-    player.classList.add("is-playing");
-    statusEl.textContent = "Playing";
-    render();
+function renderCredits() {
+  el('credits').innerHTML = CONCERTOS.map(work => `<li>
+    <b>${work.composer} — ${workLabel(work)}</b>
+    ${performerLine(work)}${work.recorded ? ` · recorded ${work.recorded}` : ''}<br>
+    ${work.source}. Licence: ${work.licence.label}.
+    <ul>${work.movements.map(movement =>
+      `<li><a href="${movement.page}" target="_blank" rel="noopener">${movement.title} file page ↗</a></li>`
+    ).join('')}</ul>
+  </li>`).join('');
+
+  el('elsewhere').innerHTML = ELSEWHERE.map(item => `<li>
+    <span><b>${item.composer}</b> — ${item.work}</span>
+    <a href="https://archive.org/search?query=${encodeURIComponent(item.query)}" target="_blank" rel="noopener">Search archive.org ↗</a>
+  </li>`).join('');
+}
+
+/* ---------- player state ---------- */
+function currentEntry() {
+  return currentKey ? entryFor(currentKey) : null;
+}
+
+function setNow(entry) {
+  el('nowTitle').textContent = entry.title;
+  el('nowMeta').textContent = `${entry.groupMeta} — ${entry.groupTitle}`;
+  document.title = `${entry.title} — Half Light`;
+}
+
+function setTransport(isPlaying) {
+  playing = isPlaying;
+  player.classList.toggle('is-playing', isPlaying);
+  el('toggle').textContent = isPlaying ? '❚❚' : '▶';
+  el('toggle').setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+  el('toggle').setAttribute('aria-pressed', String(isPlaying));
+  el('status').textContent = isPlaying ? 'Playing' : 'Paused';
+  /* The rows carry their own play/pause state, and the audio promise resolves
+     after the first render, so they are re-synced here rather than left on the
+     "Play" they showed before the file started. */
+  if (visible.length) render();
+}
+
+function showNotice(message, page) {
+  el('noticeText').textContent = message;
+  const link = el('noticeLink');
+  if (page) { link.href = page; link.hidden = false; } else { link.hidden = true; }
+  el('notice').hidden = false;
+}
+
+function hideNotice() {
+  el('notice').hidden = true;
+}
+
+/* ---------- audio element ---------- */
+function stopSynth() {
+  if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
+  if (synth.ctx && synth.ctx.state === 'running') synth.ctx.suspend().catch(() => {});
+  synth.entry = null;
+}
+
+function playEntry(entry, { auto = false } = {}) {
+  if (!entry) return;
+  stopSynth();
+  hideNotice();
+  currentKey = entry.key;
+  setNow(entry);
+  el('elapsed').textContent = '0:00';
+  el('seek').value = '0';
+  el('duration').textContent = formatTime(entry.seconds);
+
+  if (entry.kind === 'audio') {
+    failed = false;
+    if (audioEl.src !== entry.url) audioEl.src = entry.url;
+    audioEl.volume = Number(el('vol').value) / 100;
+    audioEl.play().then(() => {
+      if (failed) return;
+      setTransport(true);
+      if (auto) el('status').textContent = 'Next movement';
+    }).catch(error => {
+      failed = true;
+      setTransport(false);
+      showNotice(`Playback did not start (${error.name || 'error'}). The file is streamed from Wikimedia Commons.`, entry.page);
+      el('status').textContent = 'Recording unavailable';
+    });
+  } else {
+    startSynth(entry);
+    setTransport(true);
+    if (auto) el('status').textContent = 'Next sketch';
   }
+  render();
 }
 
-function nextIndex(){
-  const visible = filtered().map(track => TRACKS.indexOf(track));
-  if(!queue.length) return 0;
-  const at = queue.indexOf(current);
-  return queue[(at + 1) % queue.length] ?? 0;
+function pause() {
+  if (currentEntry()?.kind === 'audio') audioEl.pause();
+  if (synth.ctx && synth.ctx.state === 'running') synth.ctx.suspend().catch(() => {});
+  if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
+  setTransport(false);
+  render();
 }
 
-function step(delta){
-  const visible = filtered().map(track => TRACKS.indexOf(track));
-  if(!visible.length) return;
-  const at = visible.indexOf(current);
-  const next = visible[(at + delta + visible.length) % visible.length];
-  playIndex(next);
+function resume() {
+  const entry = currentEntry();
+  if (!entry) { playEntry(visible[0] || null); return; }
+  if (entry.kind === 'audio') {
+    audioEl.play().catch(error => {
+      setTransport(false);
+      showNotice(`Could not resume (${error.name || 'error'}).`, entry.page);
+    });
+  } else {
+    startSynth(entry, synth.startedAt ? synth.offset : 0);
+  }
+  setTransport(true);
+  render();
+}
+
+function toggle() {
+  if (!currentKey) { playEntry(visible[0] || null); return; }
+  if (playing) pause(); else resume();
+}
+
+/* ---------- synth engine for the sketches ---------- */
+function midiToHz(note) { return 440 * Math.pow(2, (note - 69) / 12); }
+
+function audioContext() {
+  if (!synth.ctx) {
+    synth.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    synth.master = synth.ctx.createGain();
+    synth.master.gain.value = Number(el('vol').value) / 100 * 0.6;
+    synth.master.connect(synth.ctx.destination);
+  }
+  return synth.ctx;
+}
+
+function startSynth(entry, offset = 0) {
+  const ctx = audioContext();
+  ctx.resume();
+  const sketch = SKETCHES.find(item => item.id === entry.sketch?.id) || entry.sketch;
+  if (!sketch) return;
+  synth.entry = entry;
+  const beat = 60 / sketch.bpm;
+  const total = sketchSeconds(sketch);
+  const start = ctx.currentTime + 0.05 - offset;
+  synth.startedAt = start;
+  synth.offset = offset;
+
+  const blip = (freq, when, length, gain = 0.16, type = 'triangle') => {
+    if (when < ctx.currentTime - 0.05) return;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    env.gain.setValueAtTime(0, Math.max(when, ctx.currentTime));
+    env.gain.linearRampToValueAtTime(gain, Math.max(when, ctx.currentTime) + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, Math.max(when, ctx.currentTime) + length);
+    osc.connect(env).connect(synth.master);
+    osc.start(Math.max(when, ctx.currentTime));
+    osc.stop(Math.max(when, ctx.currentTime) + length + 0.02);
+  };
+  const noise = (when, length, gain = 0.05) => {
+    if (when < ctx.currentTime - 0.05) return;
+    const frames = Math.floor(ctx.sampleRate * length);
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const env = ctx.createGain();
+    env.gain.value = gain;
+    src.connect(env).connect(synth.master);
+    src.start(Math.max(when, ctx.currentTime));
+  };
+
+  const beats = sketch.bars * 4;
+  for (let b = 0; b < beats; b++) {
+    const when = start + b * beat;
+    if (when + beat < ctx.currentTime) continue;
+    const step = b % 8;
+    if (sketch.drums.kick[step]) blip(58, when, 0.22, 0.3, 'sine');
+    if (sketch.drums.hat[step]) noise(when, 0.05, 0.05);
+    if (b % 2 === 0) {
+      const degree = sketch.melody[(b / 2) % sketch.melody.length];
+      const semis = degree < 0 ? -12 : sketch.scale[degree % sketch.scale.length];
+      blip(midiToHz(sketch.root + semis + (degree >= sketch.scale.length ? 12 : 0)), when, beat * 0.9, 0.14);
+      blip(midiToHz(sketch.root - 12 + sketch.scale[0]), when, beat * 1.8, 0.08, 'sine');
+    }
+  }
+
+  if (synth.timer) clearInterval(synth.timer);
+  synth.timer = setInterval(() => {
+    if (!playing) return;
+    const at = ctx.currentTime - synth.startedAt;
+    if (at >= total) playEntry(entryFor(nextKey(visible, currentKey, 1)), { auto: true });
+  }, 250);
+}
+
+/* ---------- transport ---------- */
+function scrub(percent) {
+  const entry = currentEntry();
+  if (!entry) return;
+  const total = entry.kind === 'audio' && Number.isFinite(audioEl.duration) ? audioEl.duration : entry.seconds;
+  const target = (percent / 1000) * total;
+  if (entry.kind === 'audio') {
+    if (Number.isFinite(audioEl.duration)) audioEl.currentTime = target;
+  } else {
+    if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
+    synth.offset = target;
+    startSynth(entry, target);
+  }
+  el('elapsed').textContent = formatTime(target);
+}
+
+function step(delta) {
+  if (!visible.length) return;
+  const key = currentKey ? nextKey(visible, currentKey, delta) : visible[0].key;
+  playEntry(entryFor(key));
 }
 
 /* ---------- events ---------- */
-el("playlists").innerHTML = PLAYLISTS.map(name =>
-  `<li><button type="button" data-list="${name}" aria-current="${name === playlist}">${name}<small>${name === "All tracks" ? TRACKS.length : TRACKS.filter(t => t.playlist === name).length}</small></button></li>`
-).join("");
-
-el("playlists").addEventListener("click", event => {
-  const button = event.target.closest("[data-list]");
-  if(!button) return;
-  playlist = button.dataset.list;
-  queue = filtered().map(track => TRACKS.indexOf(track));
-  [...el("playlists").querySelectorAll("button")].forEach(item =>
-    item.setAttribute("aria-current", String(item === button)));
-  render(); renderQueue();
+audioEl.addEventListener('loadedmetadata', () => {
+  if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+    el('duration').textContent = formatTime(audioEl.duration);
+  }
 });
-
-listEl.addEventListener("click", event => {
-  const button = event.target.closest("[data-play]");
-  if(!button) return;
-  const index = Number(button.dataset.play);
-  if(index === current){ toggle(); return; }
-  queue = filtered().map(track => TRACKS.indexOf(track));
-  playIndex(index);
+audioEl.addEventListener('timeupdate', () => {
+  const entry = currentEntry();
+  if (!entry || entry.kind !== 'audio') return;
+  const total = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : entry.seconds;
+  el('elapsed').textContent = formatTime(audioEl.currentTime);
+  el('seek').value = String(Math.round((audioEl.currentTime / total) * 1000));
 });
-
-el("q").addEventListener("input", event => {
-  query = event.target.value.trim();
-  queue = filtered().map(track => TRACKS.indexOf(track));
-  render(); renderQueue();
+audioEl.addEventListener('ended', () => {
+  playEntry(entryFor(nextKey(visible, currentKey, 1)), { auto: true });
 });
-
-el("toggle").addEventListener("click", toggle);
-el("next").addEventListener("click", () => playIndex(nextIndex()));
-el("prev").addEventListener("click", () => {
-  if(ctx && ctx.currentTime - startedAt > 3){ scheduleTrack(); return; }
-  step(-1);
+audioEl.addEventListener('error', () => {
+  const entry = currentEntry();
+  failed = true;
+  setTransport(false);
+  showNotice('This recording could not be loaded. The file is streamed from Wikimedia Commons, which may be rate-limiting requests.', entry?.page);
+  el('status').textContent = 'Recording unavailable';
 });
-
-el("vol").addEventListener("input", event => {
-  if(master) master.gain.value = Number(event.target.value) / 100 * 0.6;
-});
-
-el("seek").addEventListener("input", event => {
-  if(!ctx || !playing || current < 0) return;
-  const track = TRACKS[current];
-  const total = track.bars * 4 * (60 / track.bpm);
-  const target = (Number(event.target.value) / 100) * total;
-  startedAt = ctx.currentTime - target;
-  noteIndex = target;
-  statusEl.textContent = `Seek ${Math.round(event.target.value)}%`;
-  scheduleTrack();
-  startedAt = ctx.currentTime - target;
-  el("elapsed").textContent = fmt(target);
-});
+audioEl.addEventListener('waiting', () => { el('status').textContent = 'Buffering…'; });
+audioEl.addEventListener('playing', () => { if (!failed) el('status').textContent = 'Playing'; });
 
 setInterval(() => {
-  if(!playing || !ctx || current < 0) return;
-  const track = TRACKS[current];
-  const total = track.bars * 4 * (60 / track.bpm);
-  const at = Math.min(total, Math.max(0, ctx.currentTime - startedAt));
-  el("elapsed").textContent = fmt(at);
-  el("seek").value = String(Math.round((at / total) * 100));
+  const entry = currentEntry();
+  if (!playing || !entry || entry.kind !== 'synth' || !synth.ctx) return;
+  const at = Math.min(entry.seconds, Math.max(0, synth.ctx.currentTime - synth.startedAt));
+  el('elapsed').textContent = formatTime(at);
+  el('seek').value = String(Math.round((at / entry.seconds) * 1000));
 }, 250);
 
-function fmt(seconds){
-  const total = Math.max(0, Math.round(seconds));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-document.addEventListener("keydown", event => {
-  const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if(event.key === "/" && !inField){ event.preventDefault(); el("q").focus(); return; }
-  if(inField) return;
-  if(event.key === " "){ event.preventDefault(); toggle(); }
-  if(event.key === "n" || event.key === "N") playIndex(nextIndex());
-  if(event.key === "p" || event.key === "P") step(-1);
-  if(event.key === "ArrowRight") el("seek").stepUp(5), el("seek").dispatchEvent(new Event("input"));
-  if(event.key === "ArrowLeft") el("seek").stepDown(5), el("seek").dispatchEvent(new Event("input"));
+document.addEventListener('click', event => {
+  const collectionButton = event.target.closest('[data-collection]');
+  if (collectionButton) {
+    collection = collectionButton.dataset.collection;
+    if (collection !== 'all') composer = 'all';
+    renderFilters(); render(); return;
+  }
+  const composerButton = event.target.closest('[data-composer]');
+  if (composerButton) {
+    composer = composerButton.dataset.composer;
+    if (composer !== 'all') collection = 'concertos';
+    renderFilters(); render(); return;
+  }
+  const workButton = event.target.closest('[data-play-work]');
+  if (workButton) {
+    const work = CONCERTOS.find(item => item.id === workButton.dataset.playWork);
+    if (!work) return;
+    const firstKey = `c:${work.id}:${work.movements[0].id}`;
+    if (currentKey && currentKey.includes(`:${work.id}:`) && playing) { pause(); return; }
+    playEntry(entryFor(firstKey) || catalogue([work], []).find(e => e.key === firstKey));
+    return;
+  }
+  const playButton = event.target.closest('[data-play]');
+  if (playButton) {
+    const key = playButton.dataset.play;
+    if (key === currentKey) { toggle(); return; }
+    playEntry(entryFor(key));
+  }
 });
 
-queue = TRACKS.map((_, index) => index);
-render(); renderQueue();
+el('q').addEventListener('input', event => {
+  query = event.target.value;
+  render();
+});
+el('clear').addEventListener('click', () => {
+  query = '';
+  el('q').value = '';
+  render();
+});
+el('toggle').addEventListener('click', toggle);
+el('next').addEventListener('click', () => step(1));
+el('prev').addEventListener('click', () => step(-1));
+el('retry').addEventListener('click', () => { const entry = currentEntry(); if (entry) playEntry(entry); });
+el('seek').addEventListener('input', event => scrub(Number(event.target.value)));
+el('vol').addEventListener('input', event => {
+  const level = Number(event.target.value) / 100;
+  audioEl.volume = level;
+  if (synth.master) synth.master.gain.value = level * 0.6;
+});
+
+document.addEventListener('keydown', event => {
+  const tag = document.activeElement?.tagName || '';
+  const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || document.activeElement?.isContentEditable;
+  if (event.key === '/' && !inField) { event.preventDefault(); el('q').focus(); return; }
+  if (inField) return;
+  if (tag === 'BUTTON' || tag === 'A') return;
+  if (event.key === ' ') { event.preventDefault(); toggle(); }
+  if (event.key === 'n' || event.key === 'N') step(1);
+  if (event.key === 'p' || event.key === 'P') step(-1);
+  if (event.key === 'ArrowRight') { event.preventDefault(); scrub(Math.min(1000, Number(el('seek').value) + 20)); }
+  if (event.key === 'ArrowLeft') { event.preventDefault(); scrub(Math.max(0, Number(el('seek').value) - 20)); }
+});
+
+renderFilters();
+renderCredits();
+render();
+el('tag').textContent = `${CONCERTOS.length} concertos · ${CONCERTOS.reduce((n, work) => n + work.movements.length, 0)} movements · public domain and CC`;
 </script>
 </body>
 </html>

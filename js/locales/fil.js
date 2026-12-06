@@ -217,7 +217,7 @@ export default {
   "project.regex.explores": "Ipakita kung saan tumutugma at kung saan humihinto ang pattern, at pigilan ang mabagal na pattern na i-freeze ang tab.",
   "project.regex.planned": "Live na highlight, listahan ng matches na may groups, preview ng replacement at maliit na library ng pattern.",
   "project.music.title": "Aklatan ng musika",
-  "project.music.desc": "Koleksyong may paghahanap, playlist at bar ng tumutugtog — unang proyektong nangangailangan ng tunay na state, hindi layout lang.",
+  "project.music.desc": "Pitong piano concerto mula sa Wikimedia Commons, nakaayos ayon sa akda at movement, may paghahanap, queue at gumaganang playback controls.",
   "project.music.explores": "Paghahanap sa listahan, pagsala nang walang framework, at pagpapanatiling kita ang player bar nang hindi natatakpan ang nilalaman.",
   "project.music.planned": "Paghahanap ng kanta, maayos na playlist, queue ng tugtog at keyboard shortcut na gumagana kahit walang mouse.",
   "project.portfolio.title": "Portfolio ni Mio",

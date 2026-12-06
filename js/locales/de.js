@@ -217,7 +217,7 @@ export default {
   "project.regex.explores": "Zeigen, wo ein Muster trifft und wo es aufhört, und verhindern, dass ein langsames Muster den Tab einfriert.",
   "project.regex.planned": "Live-Markierung, Trefferliste mit Gruppen, Ersetzungsvorschau und eine kleine Mustersammlung.",
   "project.music.title": "Musikbibliothek",
-  "project.music.desc": "Eine durchsuchbare Sammlung mit Playlists und einer Leiste für den laufenden Titel — das erste Projekt, das echten Zustand braucht, nicht nur Layout.",
+  "project.music.desc": "Sieben Klavierkonzerte von Wikimedia Commons, nach Werk und Satz geordnet, mit Suche, Warteschlange und funktionierender Steuerleiste.",
   "project.music.explores": "In einer Liste suchen, ohne Framework filtern und eine Player-Leiste sichtbar halten, ohne Inhalte zu verdecken.",
   "project.music.planned": "Titelsuche, sortierbare Playlists, Warteschlange und Tastenkürzel, die ohne Maus funktionieren.",
   "project.portfolio.title": "Mio-Portfolio",

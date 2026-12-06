@@ -217,7 +217,7 @@ export default {
   "project.regex.explores": "Mostrar dónde coincide un patrón y dónde deja de hacerlo, y evitar que un patrón lento congele la pestaña.",
   "project.regex.planned": "Resaltado en vivo, lista de coincidencias con grupos, vista previa del reemplazo y una pequeña biblioteca de patrones.",
   "project.music.title": "Biblioteca musical",
-  "project.music.desc": "Una colección con búsqueda, listas y una barra de reproducción: el primer proyecto que necesita estado real, no solo maqueta.",
+  "project.music.desc": "Siete conciertos para piano de Wikimedia Commons, ordenados por obra y movimiento, con búsqueda, cola y controles de reproducción.",
   "project.music.explores": "Buscar en una lista, filtrar sin framework y mantener una barra de reproducción visible sin tapar el contenido.",
   "project.music.planned": "Búsqueda de pistas, listas ordenables, cola de reproducción y atajos de teclado que funcionan sin ratón.",
   "project.portfolio.title": "Portafolio de Mio",

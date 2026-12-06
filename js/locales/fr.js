@@ -217,7 +217,7 @@ export default {
   "project.regex.explores": "Montrer où un motif correspond et où il s’arrête, et empêcher un motif lent de figer l’onglet.",
   "project.regex.planned": "Surlignage en direct, liste des correspondances avec groupes, aperçu du remplacement et une petite bibliothèque de motifs.",
   "project.music.title": "Bibliothèque musicale",
-  "project.music.desc": "Une collection avec recherche, playlists et barre de lecture : le premier projet qui demande un vrai état, pas seulement une mise en page.",
+  "project.music.desc": "Sept concertos pour piano de Wikimedia Commons, classés par œuvre et mouvement, avec recherche, file d’attente et commandes de lecture.",
   "project.music.explores": "Chercher dans une liste, filtrer sans framework et garder une barre de lecture visible sans masquer le contenu.",
   "project.music.planned": "Recherche de pistes, playlists triables, file de lecture et raccourcis clavier utilisables sans souris.",
   "project.portfolio.title": "Portfolio de Mio",
