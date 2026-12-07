@@ -220,7 +220,7 @@ Measured horizontal overflow at 390 px: 0.
 **Complexity.** Medium: two playback engines behind one transport, and 21 remote
 files whose metadata is only known after load.
 
-**Testing.** 16 unit tests over the catalogue and helpers, 13 browser tests over
+**Testing.** 16 unit tests over the catalogue and helpers, 14 browser tests over
 rendering, filtering, search, transport wiring, error handling, credits and
 keyboard, 2 axe scans. Real decoding and playback were checked separately against
 the live Commons file and are reported in `FEATURES.md`.

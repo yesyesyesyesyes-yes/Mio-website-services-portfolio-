@@ -211,17 +211,20 @@ the Pages project; the WAF rule remains the recommended hard limit. See
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Unit tests | `npm run test:unit` | **83 tests pass, 0 fail** (exit 0). This includes 20 in `tests/contact.test.mjs`; the earlier note about the 13-versus-19 count is kept below for history. |
+| Unit tests | `npm run test:unit` | **83 tests pass, 0 fail** (exit 0): 42 tools, 19 contact, 16 music, 6 locales. The earlier note about the 13-versus-19 count is kept below for history. |
+| Full browser suite | `npx playwright test` (all 149) | **149 passed, 0 failed** (7.6 min, exit 0), run against the final music player and contact Function |
 | Syntax | `node --check` on all 60 tracked `.js` | **0 failures** |
 | Accessibility, English + Arabic | `npx playwright test -g "\[en\]\|\[ar\]"` | **20 passed** |
 | Accessibility, German/Spanish/Filipino | `npx playwright test -g "\[de\]\|\[es\]\|\[fil\]"` | **30 passed** |
 | Accessibility, French/Japanese/Russian | `npx playwright test -g "\[fr\]\|\[ja\]\|\[ru\]"` | **30 passed** |
-| Accessibility, demos | `npx playwright test -g "demo "` | **22 passed** |
+| Accessibility, demos | `npx playwright test -g "demo "` | **28 passed** (14 demos × 2 viewports) |
 | Language persistence | part of the suite | **1 passed** |
 | Whitespace / conflict markers | `git diff --check` | clean |
 | Credential scan | `git diff` grep for key/token/secret/password | no secrets |
 
-Total accessibility tests: **103**.
+Total accessibility tests: **109** (5 pages × 8 languages × 2 viewports, 14 demos × 2,
+and the language-persistence check). The per-group counts above are taken from
+`npx playwright test --list`; all of them passed as part of the 149/149 run.
 
 Note on the environment: the suite needs a browser with the libraries described in section 7. In CI (`ubuntu-latest`) `npx playwright install --with-deps chromium` handles that; locally it required the manual `/tmp` setup.
 

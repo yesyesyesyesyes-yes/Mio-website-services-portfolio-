@@ -281,8 +281,10 @@ function view() {
   return { works, sketches, entries: catalogue(works, sketches) };
 }
 
+const ALL_ENTRIES = catalogue();
+
 function entryFor(key) {
-  return visible.find(entry => entry.key === key) || catalogue().find(entry => entry.key === key) || null;
+  return visible.find(entry => entry.key === key) || ALL_ENTRIES.find(entry => entry.key === key) || null;
 }
 
 /* ---------- rendering ---------- */
@@ -437,9 +439,13 @@ function hideNotice() {
 }
 
 /* ---------- audio element ---------- */
+/* Closing the context discards every note already scheduled for the outgoing
+   sketch. Suspending it would keep those notes queued, and they would all fire
+   at once the next time a sketch resumes the context. A new one is created on
+   demand by audioContext(). */
 function stopSynth() {
   if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
-  if (synth.ctx && synth.ctx.state === 'running') synth.ctx.suspend().catch(() => {});
+  if (synth.ctx) { synth.ctx.close().catch(() => {}); synth.ctx = null; synth.master = null; }
   synth.entry = null;
 }
 
@@ -467,12 +473,12 @@ function playEntry(entry, { auto = false } = {}) {
       showNotice(`Playback did not start (${error.name || 'error'}). The file is streamed from Wikimedia Commons.`, entry.page);
       el('status').textContent = 'Recording unavailable';
     });
+    render();
   } else {
     startSynth(entry);
     setTransport(true);
     if (auto) el('status').textContent = 'Next sketch';
   }
-  render();
 }
 
 function pause() {
@@ -480,7 +486,6 @@ function pause() {
   if (synth.ctx && synth.ctx.state === 'running') synth.ctx.suspend().catch(() => {});
   if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
   setTransport(false);
-  render();
 }
 
 function resume() {
@@ -491,11 +496,16 @@ function resume() {
       setTransport(false);
       showNotice(`Could not resume (${error.name || 'error'}).`, entry.page);
     });
+  } else if (synth.entry === entry && synth.ctx && synth.ctx.state === 'suspended') {
+    /* Suspending froze the already-scheduled notes, so resuming the context
+       continues them where they stopped. Re-scheduling here would replay the
+       sketch over the top of itself. */
+    synth.ctx.resume();
+    watchSynth(entry);
   } else {
-    startSynth(entry, synth.startedAt ? synth.offset : 0);
+    startSynth(entry);
   }
   setTransport(true);
-  render();
 }
 
 function toggle() {
@@ -516,17 +526,28 @@ function audioContext() {
   return synth.ctx;
 }
 
+/* Stops the sketch at its end and moves on, using the same queue as the
+   recordings. It runs from startSynth and from resume, because pausing clears
+   the timer. */
+function watchSynth(entry) {
+  if (synth.timer) clearInterval(synth.timer);
+  synth.timer = setInterval(() => {
+    if (!playing || !synth.ctx) return;
+    if (synth.ctx.currentTime - synth.startedAt >= sketchSeconds(entry.sketch)) {
+      playEntry(entryFor(nextKey(visible, currentKey, 1)), { auto: true });
+    }
+  }, 250);
+}
+
 function startSynth(entry, offset = 0) {
+  const sketch = entry.sketch;
+  if (!sketch) return;
   const ctx = audioContext();
   ctx.resume();
-  const sketch = SKETCHES.find(item => item.id === entry.sketch?.id) || entry.sketch;
-  if (!sketch) return;
   synth.entry = entry;
   const beat = 60 / sketch.bpm;
-  const total = sketchSeconds(sketch);
   const start = ctx.currentTime + 0.05 - offset;
   synth.startedAt = start;
-  synth.offset = offset;
 
   const blip = (freq, when, length, gain = 0.16, type = 'triangle') => {
     if (when < ctx.currentTime - 0.05) return;
@@ -570,12 +591,7 @@ function startSynth(entry, offset = 0) {
     }
   }
 
-  if (synth.timer) clearInterval(synth.timer);
-  synth.timer = setInterval(() => {
-    if (!playing) return;
-    const at = ctx.currentTime - synth.startedAt;
-    if (at >= total) playEntry(entryFor(nextKey(visible, currentKey, 1)), { auto: true });
-  }, 250);
+  watchSynth(entry);
 }
 
 /* ---------- transport ---------- */
@@ -587,8 +603,6 @@ function scrub(percent) {
   if (entry.kind === 'audio') {
     if (Number.isFinite(audioEl.duration)) audioEl.currentTime = target;
   } else {
-    if (synth.timer) { clearInterval(synth.timer); synth.timer = null; }
-    synth.offset = target;
     startSynth(entry, target);
   }
   el('elapsed').textContent = formatTime(target);
@@ -653,7 +667,7 @@ document.addEventListener('click', event => {
     if (!work) return;
     const firstKey = `c:${work.id}:${work.movements[0].id}`;
     if (currentKey && currentKey.includes(`:${work.id}:`) && playing) { pause(); return; }
-    playEntry(entryFor(firstKey) || catalogue([work], []).find(e => e.key === firstKey));
+    playEntry(entryFor(firstKey));
     return;
   }
   const playButton = event.target.closest('[data-play]');

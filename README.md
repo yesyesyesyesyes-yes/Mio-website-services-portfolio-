@@ -155,15 +155,15 @@ using it.
 - Every local `href` and `src` in the five pages and fourteen demos resolves to a
   file in the repository (150 references checked, 0 missing).
 - 83 unit tests pass (`npm run test:unit`): the three developer tools, the
-  contact Function (20, including the rate-limit counter with a fake KV), the
+  contact Function (19, including the rate-limit counter with a fake KV), the
   music catalogue and helpers (16), and translation parity.
 - Playwright tests cover the five pages in eight languages, the fourteen demos,
-  the three developer tools and the music player; the suite now has 149 tests.
-  The full run before the last two fixes passed 147 of 148: the one failure was a
+  the three developer tools and the music player; the suite has 149 tests, and
+  the last full run passed **149 of 149** (7.6 min, exit 0) after the music and
+  rate-limit work was final. An earlier run passed 147 of 148: the failure was a
   real race in the new audio error state (a late `playing` event could overwrite
-  the error). After the fix the music file passed 26/26 over two repeats, then
-  14/14 with the focused-button keyboard case added; the other files were not
-  changed and were not re-run.
+  the error). After that fix the music file passed 26/26 over two repeats, then
+  14/14 with the focused-button keyboard case added.
 - One live Wikimedia Commons recording was played in Chromium: metadata loaded,
   playback advanced, seeking to 50% landed at 2:30 of 4:59, pause worked, no
   console errors, and the page had no horizontal overflow at 390 px.
